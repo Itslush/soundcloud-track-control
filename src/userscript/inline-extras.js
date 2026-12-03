@@ -86,18 +86,74 @@ export function parseTrackKey(href) {
   }
 }
 
+export const KEEP_TEMPO_STORAGE = 'soundcloud.tempo.keepTempo';
+export const KEEP_PITCH_STORAGE = 'soundcloud.tempo.keepPitch';
+
+export function readKeepTempo() {
+  try {
+    return localStorage.getItem(KEEP_TEMPO_STORAGE) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function readKeepPitch() {
+  try {
+    return localStorage.getItem(KEEP_PITCH_STORAGE) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+export function resolveNextTrackState({
+  applySaved,
+  saved,
+  currentRate,
+  clamp,
+  keepTempo,
+  keepPitch,
+  readKeyShift,
+  readPitchSetting,
+}) {
+  const fallbackRate = keepTempo ? clamp(currentRate) : 1;
+  const fallbackShift = keepPitch ? readKeyShift() : 0;
+  return {
+    rate: applySaved ? clamp(saved?.rate ?? fallbackRate) : fallbackRate,
+    keyShift:
+      applySaved && saved?.keyShift !== undefined
+        ? saved.keyShift
+        : fallbackShift,
+    preserveKey:
+      applySaved && saved?.preserve !== undefined
+        ? saved.preserve
+        : readPitchSetting(),
+  };
+}
+
 export function readCrossfadeNextSettings(
   url,
-  { parseTrackKey, tempoStore, applySaved, readSavedEntry, readPitchSetting, readKeyShift },
+  {
+    parseTrackKey,
+    tempoStore,
+    applySaved,
+    readSavedEntry,
+    readPitchSetting,
+    readKeyShift,
+    keepTempo = false,
+    keepPitch = true,
+    currentRate = 1,
+  },
 ) {
   const key = parseTrackKey(url);
   if (!key) throw new Error('The next track identity is unavailable.');
   const saved = applySaved ? readSavedEntry(key) : null;
   const savedCues = tempoStore.cues(key);
+  const fallbackRate = keepTempo ? currentRate : 1;
+  const fallbackShift = keepPitch ? readKeyShift() : 0;
   return {
-    rate: saved ? saved.rate : 1,
+    rate: saved ? saved.rate : fallbackRate,
     preserve: saved?.preserve ?? readPitchSetting(),
-    shift: saved?.keyShift ?? readKeyShift(),
+    shift: saved?.keyShift ?? fallbackShift,
     variable: Boolean(tempoStore.timeline(key)?.enabled),
     cue: savedCues?.[0] ?? 0,
   };
@@ -177,7 +233,8 @@ export function createInlineExtras({
     const fx = normalizeFxSettings(preset.fx);
     try {
       localStorage.setItem(FX_STORAGE, JSON.stringify(fx));
-      localStorage.setItem(storageKeys.KEY_SHIFT_STORAGE, String(preset.keyShift));
+      if (readKeepPitch())
+        localStorage.setItem(storageKeys.KEY_SHIFT_STORAGE, String(preset.keyShift));
       localStorage.setItem(storageKeys.PITCH_STORAGE, String(Boolean(preset.preserve)));
     } catch {}
     wasmAudio.setFx(fx);
@@ -197,7 +254,8 @@ export function createInlineExtras({
     previousPresetSnapshot = null;
     try {
       localStorage.setItem(FX_STORAGE, JSON.stringify(snap.fx));
-      localStorage.setItem(storageKeys.KEY_SHIFT_STORAGE, String(snap.keyShift));
+      if (readKeepPitch())
+        localStorage.setItem(storageKeys.KEY_SHIFT_STORAGE, String(snap.keyShift));
       localStorage.setItem(storageKeys.PITCH_STORAGE, String(Boolean(snap.preserve)));
     } catch {}
     wasmAudio.setFx(snap.fx);
@@ -290,6 +348,8 @@ export function createInlineExtras({
     if (key === null || key?.startsWith(keys.TRACK_STORAGE))
       keys.scheduleArtwork();
     if (key === null || key === keys.SAVED_STORAGE) keys.reloadSaved();
+    if (key === null || key === KEEP_TEMPO_STORAGE) keys.reloadKeepTempo?.();
+    if (key === null || key === KEEP_PITCH_STORAGE) keys.reloadKeepPitch?.();
     if (key === null || key === pitchSettingsKey) keys.reloadPitchUi();
     if (key === null || key === tempoIncrementKey) mutations.render();
     if (

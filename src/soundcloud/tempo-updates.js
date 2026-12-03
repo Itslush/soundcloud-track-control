@@ -29,9 +29,12 @@ export function showReleaseNotice(ui, VERSION, WEBSITE) {
       max-width: calc(100vw - 32px);
       box-sizing: border-box;
       padding: 12px 16px;
-      border: 1px solid var(--tempo-track, #888);
-      border-radius: 4px;
-      background: var(--tempo-surface, #303030);
+      border: 1px solid var(--tempo-glass-border, color-mix(in srgb, var(--tempo-fg, #fff) 16%, transparent));
+      border-radius: 12px;
+      background: var(--tempo-glass-bg, var(--tempo-surface, #303030));
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      backdrop-filter: blur(20px) saturate(175%);
+      box-shadow: 0 12px 32px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 12%);
       color: var(--tempo-fg, #fff);
       font-size: 13px;
       line-height: 1.5;
@@ -39,9 +42,9 @@ export function showReleaseNotice(ui, VERSION, WEBSITE) {
     }
     .release-notice a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
     .release-notice button {
-      padding: 6px 9px;
-      border: 1px solid var(--tempo-track, #888);
-      border-radius: 3px;
+      padding: 6px 10px;
+      border: 1px solid var(--tempo-capsule-border, var(--tempo-track, #888));
+      border-radius: 7px;
       background: transparent;
       color: inherit;
       cursor: pointer;

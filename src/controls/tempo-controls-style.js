@@ -22,7 +22,7 @@ export const controlsStyle = `
 
         .controls {
           display: grid;
-          grid-template-columns: 54px 20px minmax(0, 1fr) 104px 28px 28px;
+          grid-template-columns: 56px 18px minmax(0, 1fr) 100px 28px 28px;
           align-items: center;
           gap: 4px;
           width: 100%;
@@ -31,7 +31,7 @@ export const controlsStyle = `
           font-size: 12px;
         }
 
-        .controls.hide-key { grid-template-columns: 54px 20px minmax(0, 1fr) 28px 28px; }
+        .controls.hide-key { grid-template-columns: 56px 18px minmax(0, 1fr) 28px 28px; }
 
         button,
         input,
@@ -47,8 +47,8 @@ export const controlsStyle = `
         button:focus-visible,
         input:focus-visible,
         select:focus-visible {
-          outline: 2px solid var(--tempo-fg);
-          outline-offset: 2px;
+          outline: 2px solid var(--tempo-accent);
+          outline-offset: 1px;
         }
 
         .field {
@@ -57,20 +57,18 @@ export const controlsStyle = `
           justify-content: flex-end;
           gap: 2px;
           height: 28px;
-          padding: 0 3px 0 5px;
+          padding: 0 4px 0 3px;
           border: 1px solid var(--tempo-capsule-border);
           border-right: 0;
           border-radius: 7px 0 0 7px;
-          box-shadow: var(--tempo-capsule-shadow);
           font-variant-numeric: tabular-nums;
-        }
-
-        .field:focus-within {
-          border-color: color-mix(in srgb, var(--tempo-accent) 70%, transparent);
+          transition: border-color 140ms var(--tempo-ease-out);
         }
 
         .field #rate-number {
-          width: 36px;
+          width: 39px;
+          height: 22px;
+          padding: 0 3px 0 4px;
           text-align: right;
         }
 
@@ -92,37 +90,44 @@ export const controlsStyle = `
           transform: translateY(var(--tempo-rail-offset, 0px));
         }
         .controls:has(.slider-wrap:not([data-style='slider'])) {
-          grid-template-columns: 54px 20px 36px 104px 28px 28px;
+          grid-template-columns: 56px 18px 32px 100px 28px 28px;
         }
         .controls.hide-key:has(.slider-wrap:not([data-style='slider'])) {
-          grid-template-columns: 54px 20px 36px 28px 28px;
+          grid-template-columns: 56px 18px 32px 28px 28px;
         }
         .quick-key {
+          position: relative;
           display: inline-grid;
-          grid-template-columns: 38px 12px 20px;
+          grid-template-columns: 40px 13px 22px;
           align-items: center;
-          gap: 4px;
+          gap: 3px;
           height: 28px;
-          margin-left: 16px;
-          padding: 0 2px 0 6px;
+          margin-left: 14px;
+          padding: 0 0 0 3px;
           border: 1px solid var(--tempo-capsule-border);
           border-radius: 7px;
-          box-shadow: var(--tempo-capsule-shadow);
           font-size: 12px;
           line-height: 26px;
+          transition: border-color 140ms var(--tempo-ease-out);
         }
-        .quick-key:focus-within {
-          border-color: color-mix(in srgb, var(--tempo-accent) 70%, transparent);
+        .quick-key::before {
+          content: '';
+          position: absolute;
+          left: -10px;
+          top: 5px;
+          bottom: 5px;
+          width: 1px;
+          background: color-mix(in srgb, var(--tempo-fg) 14%, transparent);
+          pointer-events: none;
         }
         @media (max-width: 340px) {
-          .controls { grid-template-columns: 46px 18px minmax(24px, 1fr) 94px 26px 26px; gap: 2px; }
-          .controls:has(.slider-wrap:not([data-style='slider'])) { grid-template-columns: 46px 18px 32px 94px 26px 26px; }
-          .controls.hide-key, .controls.hide-key:has(.slider-wrap:not([data-style='slider'])) { grid-template-columns: 46px 18px minmax(24px, 1fr) 26px 26px; }
-          .controls.hide-key:has(.slider-wrap:not([data-style='slider'])) { grid-template-columns: 46px 18px 32px 26px 26px; }
-          .field { padding: 0 2px 0 4px; }
-          .field #rate-number { width: 30px; }
-          .step { width: 18px; }
-          .quick-key { grid-template-columns: 32px 12px 18px; gap: 3px; padding: 0 2px 0 5px; }
+          .controls { grid-template-columns: 48px 18px minmax(24px, 1fr) 92px 26px 26px; gap: 2px; }
+          .controls:has(.slider-wrap:not([data-style='slider'])) { grid-template-columns: 48px 18px 32px 92px 26px 26px; }
+          .controls.hide-key { grid-template-columns: 48px 18px minmax(24px, 1fr) 26px 26px; }
+          .controls.hide-key:has(.slider-wrap:not([data-style='slider'])) { grid-template-columns: 48px 18px 32px 26px 26px; }
+          .field { padding: 0 3px 0 2px; }
+          .field #rate-number { width: 32px; padding: 0 2px 0 3px; }
+          .quick-key { grid-template-columns: 35px 13px 20px; gap: 3px; padding: 0 0 0 2px; }
         }
         .fader-value, .fader-reset, .fader-normal, .fader-limit, .fader-level, .fader-ticks { display: none; }
         #tempo-fader[popover] .fader-value {
@@ -195,11 +200,13 @@ export const controlsStyle = `
           fill: none;
           stroke: var(--tempo-track);
           stroke-width: 1px;
+          opacity: 0.6;
           vector-effect: non-scaling-stroke;
         }
 
         .ticks .normal-tick {
           stroke: var(--tempo-fg);
+          opacity: 0.9;
         }
 
         #rate-dial {
@@ -210,7 +217,7 @@ export const controlsStyle = `
           margin: auto;
           padding: 0;
           border: 0;
-          border-radius: 3px;
+          border-radius: 50%;
           background: transparent;
           touch-action: none;
           cursor: ns-resize;
@@ -241,23 +248,28 @@ export const controlsStyle = `
         #vertical-toggle {
           display: grid;
           place-items: center;
-          width: 32px;
-          height: 32px;
-          margin: auto;
-          padding: 6px;
-          border: 0;
-          border-radius: 3px;
+          width: 28px;
+          height: 28px;
+          margin: 2px auto;
+          padding: 0;
+          border: 1px solid var(--tempo-capsule-border);
+          border-radius: 7px;
           background: transparent;
         }
-        #vertical-toggle:hover, #vertical-toggle[aria-expanded='true'] {
+        #vertical-toggle:hover {
           background: color-mix(in srgb, var(--tempo-fg) 8%, transparent);
         }
+        #vertical-toggle[aria-expanded='true'] {
+          border-color: var(--tempo-accent);
+          color: var(--tempo-accent-ink, var(--tempo-accent));
+          background: color-mix(in srgb, var(--tempo-accent) 10%, transparent);
+        }
         #vertical-toggle svg {
-          width: 20px;
-          height: 20px;
+          width: 15px;
+          height: 15px;
           fill: none;
           stroke: currentColor;
-          stroke-width: 1.5;
+          stroke-width: 1.85;
           stroke-linecap: round;
           stroke-linejoin: round;
         }
@@ -393,7 +405,10 @@ export const controlsStyle = `
         }
         #settings-panel-appearance {
           display: grid;
-          gap: 6px;
+          gap: 10px;
+        }
+        #settings-panel-appearance > * {
+          margin: 0;
         }
         .settings[data-choosing-style] .settings-tabs,
         .settings[data-choosing-style] .pin-settings,
@@ -415,10 +430,15 @@ export const controlsStyle = `
         }
 
         .quick-settings {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 4px 20px;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 4px 16px;
           margin-bottom: 8px;
+        }
+        @media (max-width: 440px) {
+          .quick-settings {
+            grid-template-columns: 1fr;
+          }
         }
 
         .advanced-audio {
@@ -727,16 +747,16 @@ export const controlsStyle = `
           height: 28px;
           margin-left: -4px;
           border: 1px solid var(--tempo-capsule-border);
-          border-left: 1px solid color-mix(in srgb, var(--tempo-fg) 10%, transparent);
+          border-left: 1px solid color-mix(in srgb, var(--tempo-fg) 12%, transparent);
           border-radius: 0 7px 7px 0;
-          box-shadow: var(--tempo-capsule-shadow);
           overflow: hidden;
+          transition: border-color 140ms var(--tempo-ease-out);
         }
 
         .step {
           display: grid;
           place-items: center;
-          width: 19px;
+          width: 100%;
           height: 13px;
           padding: 0;
           border: 0;
@@ -776,6 +796,7 @@ export const controlsStyle = `
           :host { min-width: 0 !important; flex-basis: 100% !important; }
           .controls { gap: 2px; }
           .steppers { margin-left: -2px; }
+          #vertical-toggle { width: 26px; height: 26px; margin: 3px auto; }
           .memory, .settings-button { width: 26px; height: 26px; }
         }
 
@@ -786,11 +807,23 @@ export const controlsStyle = `
 
         ${tempoRangeStyle}${tempoFieldStyle}${tempoLiquidGlassStyle}
 .quick-key .tempo-number{display:contents}
-.quick-key .tempo-number input{grid-column:1;grid-row:1;width:38px;height:24px;padding:0;border:0;background:transparent;text-align:center;color:inherit;font:inherit;font-variant-numeric:tabular-nums}
-.quick-key .tempo-number-arrows{grid-column:3;grid-row:1;height:24px;place-content:center}
-.quick-key .tempo-number-arrows button{width:20px;height:12px;min-height:12px}
+.quick-key .tempo-number input{grid-column:1;grid-row:1;width:40px;height:22px;padding:0 3px 0 4px;border:0;background:transparent;text-align:right;color:inherit;font:inherit;font-variant-numeric:tabular-nums}
+.quick-key .tempo-number input:hover{background:transparent}
+.quick-key .tempo-number-arrows{grid-column:3;grid-row:1;display:grid;grid-template-rows:repeat(2,13px);width:22px;height:26px;align-content:center;border-left:1px solid color-mix(in srgb,var(--tempo-fg) 12%,transparent);transition:border-color 140ms var(--tempo-ease-out)}
+.quick-key .tempo-number-arrows button{width:100%;height:13px;min-height:13px;border-radius:0}
+.quick-key .tempo-number-arrows button:first-child{border-radius:0 6px 0 0}
+.quick-key .tempo-number-arrows button:last-child{border-radius:0 0 6px 0}
+.quick-key .tempo-number-arrows button:hover:not(:disabled){color:var(--tempo-accent);background:color-mix(in srgb,var(--tempo-fg) 8%,transparent)}
+.quick-key .tempo-number-arrows svg{stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .quick-key .key-unit{grid-column:2;grid-row:1;text-align:center}
-@media (max-width: 340px){.quick-key .tempo-number input{width:32px}.quick-key .tempo-number-arrows button{width:18px}}
+@media (max-width: 340px){.quick-key .tempo-number input{width:35px;padding:0 2px 0 3px}.quick-key .tempo-number-arrows{width:20px}}
+.field:hover:not(:focus-within),.field:has(+ .steppers:hover):not(:focus-within),.field:hover:not(:focus-within) + .steppers:not(:focus-within),.steppers:hover:not(:focus-within),.quick-key:hover:not(:focus-within),#vertical-toggle:hover,.memory:hover,.settings-button:hover{border-color:color-mix(in srgb,var(--tempo-fg) 30%,transparent)}
+.field:focus-within,.field:has(+ .steppers:focus-within){border-color:var(--tempo-accent)}
+.field:focus-within + .steppers,.steppers:focus-within{border-color:var(--tempo-accent);border-left-color:color-mix(in srgb,var(--tempo-accent) 45%,transparent)}
+.quick-key:focus-within{border-color:var(--tempo-accent)}
+.quick-key:focus-within .tempo-number-arrows{border-left-color:color-mix(in srgb,var(--tempo-accent) 45%,transparent)}
+.field #rate-number:focus,.quick-key #quick-key-shift:focus{outline:none;box-shadow:inset 0 0 0 0 transparent;border-radius:0}
+.step:focus-visible,.quick-key .tempo-number-arrows button:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--tempo-accent)}
 #tempo-settings input[type='range']{--range-thumb-opacity:1}
 .settings .tempo-choice-trigger{min-height:36px;padding:6px 8px;gap:6px;border:1px solid var(--tempo-track);border-radius:7px;background:var(--tempo-surface)}
 .settings .tempo-number{width:114px;min-height:36px;height:36px;box-sizing:border-box;justify-content:space-between;border:1px solid var(--tempo-track);border-radius:7px;background:var(--tempo-surface)}
@@ -808,7 +841,6 @@ export const controlsStyle = `
           padding: 0;
           border: 1px solid var(--tempo-capsule-border);
           border-radius: 7px;
-          box-shadow: var(--tempo-capsule-shadow);
           background: transparent;
         }
         @media (max-width: 340px) {

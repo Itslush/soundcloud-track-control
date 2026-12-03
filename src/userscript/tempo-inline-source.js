@@ -1,5 +1,5 @@
 import { createMixerShortcut } from '../soundcloud/mixer-shortcut.js';
-import { buildSliderTicks, clampRate, createInlineExtras, formatRate, migrateTrackStorage, parseTrackKey, readCrossfadeNextSettings } from './inline-extras.js';
+import { buildSliderTicks, clampRate, createInlineExtras, formatRate, migrateTrackStorage, parseTrackKey, readCrossfadeNextSettings, readKeepPitch, readKeepTempo, resolveNextTrackState } from './inline-extras.js';
 import { readPeakProtection } from '../audio/pitch-quality.mjs';
 import * as audioModules from '../audio/index.mjs';
 import { syncTempoRange } from '../controls/tempo-range.js';
@@ -52,7 +52,9 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   let ui, mobilePlayer, controlSetupShown = false, mountQueued = false, failure = '', storageFailure = '';
   const mobileAvailability = createMobileAvailability({ document, website: WEBSITE });
   let rate = 1, savedRate = null, trackKey = '', lastTrackKey = '';
-  let applySaved = readSavedSetting(), keyShift = readKeyShift(), preserveKey = readPitchSetting(), useWasm = readWasmSetting();
+  let applySaved = readSavedSetting(), keepTempo = readKeepTempo(), keepPitch = readKeepPitch();
+  let keyShift = keepPitch ? readKeyShift() : 0, preserveKey = readPitchSetting(), useWasm = readWasmSetting();
+  const defaultKeyShift = () => (keepPitch ? readKeyShift() : 0);
 
   function syncPeakProtection(enabled = readPeakProtection()) {
     if (ui) ui.peakToggle.checked = enabled;
@@ -200,24 +202,20 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
       return false;
     }
     lastTrackKey = next;
-    rate = applySaved ? clamp(savedRate ?? 1) : 1;
-    keyShift =
-      applySaved && saved?.keyShift !== undefined
-        ? saved.keyShift
-        : readKeyShift();
-    preserveKey =
-      applySaved && saved?.preserve !== undefined
-        ? saved.preserve
-        : readPitchSetting();
+    ({ rate, keyShift, preserveKey } = resolveNextTrackState({ applySaved, saved, currentRate: rate, clamp, keepTempo, keepPitch, readKeyShift, readPitchSetting }));
     if (ui) {
       delete ui.memory.dataset.feedback;
       ui.editTrack = next;
       ui.rateNumber.value = String(rate);
       ui.pitchToggle.checked = preserveKey;
+      for (const el of ui.root.querySelectorAll('#quick-key-shift, #key-shift'))
+        el.value = String(keyShift);
     }
     announce(
       savedRate === null
-        ? 'New track. Normal speed.'
+        ? keepTempo && rate !== 1
+          ? `New track. Kept ${formatRate(rate)}.`
+          : 'New track. Normal speed.'
         : `Playback speed: ${formatRate(rate)}.`,
     );
     render();
@@ -238,8 +236,9 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
     const currentShift = timeline.keyShift() ?? keyShift;
     const currentPreserve = preservesKey();
     const existing = tempoStore.speed(trackKey);
+    const baseShift = defaultKeyShift();
     const matchesPitch =
-      (existing?.keyShift ?? readKeyShift()) === currentShift &&
+      (existing?.keyShift ?? baseShift) === currentShift &&
       (existing?.preserve ?? readPitchSetting()) === currentPreserve;
     const remove =
       savedRate !== null && (forget || (savedRate === rate && matchesPitch));
@@ -252,7 +251,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
           : {
               rate,
               enabled: true,
-              ...(currentShift !== readKeyShift() && {
+              ...(currentShift !== baseShift && {
                 keyShift: currentShift,
               }),
               ...(currentPreserve !== readPitchSetting() && {
@@ -375,15 +374,11 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
         },
       },
       settings: {
-        get applySaved() {
-          return applySaved;
-        },
-        get preserveKey() {
-          return preserveKey;
-        },
-        get useWasm() {
-          return useWasm;
-        },
+        get applySaved() { return applySaved; },
+        get keepTempo() { return keepTempo; },
+        get keepPitch() { return keepPitch; },
+        get preserveKey() { return preserveKey; },
+        get useWasm() { return useWasm; },
       },
       services: {
         appearance,
@@ -430,27 +425,18 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
         canUndoPreset: () => extras?.canUndoPreset(),
         exportWav: (signal, onProgress) =>
           extras?.exportWav(signal, onProgress),
-        keyShiftChanged(value) {
-          keyShift = value;
+        keyShiftChanged(value) { keyShift = value; },
+        keepTempoChanged(value) { keepTempo = value; },
+        keepPitchChanged(value) {
+          keepPitch = value;
+          if (value) try { localStorage.setItem(KEY_SHIFT_STORAGE, String(keyShift)); } catch {}
         },
-        wasmChanged(value) {
-          useWasm = value;
-        },
-        pitchChanged(value) {
-          preserveKey = value;
-        },
+        wasmChanged(value) { useWasm = value; },
+        pitchChanged(value) { preserveKey = value; },
         savedPreferenceChanged(value) {
           applySaved = value;
           const saved = trackKey ? readSavedEntry(trackKey) : null;
-          rate = applySaved ? clamp(saved?.rate ?? 1) : 1;
-          keyShift =
-            applySaved && saved?.keyShift !== undefined
-              ? saved.keyShift
-              : readKeyShift();
-          preserveKey =
-            applySaved && saved?.preserve !== undefined
-              ? saved.preserve
-              : readPitchSetting();
+          ({ rate, keyShift, preserveKey } = resolveNextTrackState({ applySaved, saved, currentRate: rate, clamp, keepTempo, keepPitch, readKeyShift, readPitchSetting }));
         },
         savedTrackChanged(track, type) {
           pageArtwork.refreshSaved(track);
@@ -459,13 +445,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
             const saved = readSavedEntry(trackKey);
             savedRate = saved?.rate ?? null;
             if (type === 'speed' && applySaved) {
-              rate = clamp(savedRate ?? 1);
-              keyShift =
-                saved?.keyShift !== undefined ? saved.keyShift : readKeyShift();
-              preserveKey =
-                saved?.preserve !== undefined
-                  ? saved.preserve
-                  : readPitchSetting();
+              ({ rate, keyShift, preserveKey } = resolveNextTrackState({ applySaved, saved, currentRate: rate, clamp, keepTempo, keepPitch, readKeyShift, readPitchSetting }));
               if (ui) ui.pitchToggle.checked = preserveKey;
             }
           }
@@ -476,16 +456,11 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
           pageArtwork.refreshSaved();
           ui.syncPitchControls?.();
           applySaved = readSavedSetting();
+          keepTempo = readKeepTempo();
+          keepPitch = readKeepPitch();
           const saved = trackKey ? readSavedEntry(trackKey) : null;
           savedRate = saved?.rate ?? null;
-          keyShift =
-            applySaved && saved?.keyShift !== undefined
-              ? saved.keyShift
-              : readKeyShift();
-          preserveKey =
-            applySaved && saved?.preserve !== undefined
-              ? saved.preserve
-              : readPitchSetting();
+          ({ rate, keyShift, preserveKey } = resolveNextTrackState({ applySaved, saved, currentRate: 1, clamp, keepTempo, keepPitch, readKeyShift, readPitchSetting }));
           timeline.clearKeyOverride();
           syncControlStyle();
           useWasm = readWasmSetting();
@@ -497,7 +472,6 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
           crossfade.reload();
           extras?.importSettings();
           timeline.refreshSaved(trackKey);
-          rate = applySaved ? clamp(savedRate ?? 1) : 1;
           updateAll();
         },
         afterRender(description) {
@@ -761,6 +735,9 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
         readSavedEntry,
         readPitchSetting,
         readKeyShift,
+        keepTempo,
+        keepPitch,
+        currentRate: rate,
       }),
     readNextRate: (url) => {
       const key = parseTrackKey(url);
@@ -770,7 +747,8 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
         return Math.max(
           ...savedTimeline.data.points.map((point) => Math.max(0.25, point.r)),
         );
-      return applySaved ? (readSavedRate(key) ?? 1) : 1;
+      const fallback = keepTempo ? rate : 1;
+      return applySaved ? (readSavedRate(key) ?? fallback) : fallback;
     },
     readTrack: () => currentTrackKey(),
     applySyncRate: applyNative,
@@ -867,22 +845,25 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
         timeline.changeTrack('');
         timeline.changeTrack(trackKey);
         const saved = trackKey ? readSavedEntry(trackKey) : null;
-        rate = applySaved ? clamp(saved?.rate ?? 1) : 1;
-        keyShift =
-          applySaved && saved?.keyShift !== undefined
-            ? saved.keyShift
-            : readKeyShift();
-        preserveKey =
-          applySaved && saved?.preserve !== undefined
-            ? saved.preserve
-            : readPitchSetting();
+        ({ rate, keyShift, preserveKey } = resolveNextTrackState({ applySaved, saved, currentRate: rate, clamp, keepTempo, keepPitch, readKeyShift, readPitchSetting }));
         updateAll();
+      },
+      reloadKeepTempo: () => {
+        keepTempo = readKeepTempo();
+        crossfade.settingsChanged();
+        render();
+      },
+      reloadKeepPitch: () => {
+        keepPitch = readKeepPitch();
+        crossfade.settingsChanged();
+        render();
       },
       reloadPitchUi: () => {
         ui?.syncPitchControls?.();
         mobilePlayer?.refresh();
       },
       reloadKeyShift: () => {
+        if (!keepPitch) return;
         keyShift = readKeyShift();
         timeline.clearKeyOverride();
         crossfade.settingsChanged();
@@ -894,11 +875,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
         const saved = trackKey ? readSavedEntry(trackKey) : null;
         savedRate = saved?.rate ?? null;
         if (applySaved) {
-          rate = clamp(savedRate ?? 1);
-          keyShift =
-            saved?.keyShift !== undefined ? saved.keyShift : readKeyShift();
-          preserveKey =
-            saved?.preserve !== undefined ? saved.preserve : readPitchSetting();
+          ({ rate, keyShift, preserveKey } = resolveNextTrackState({ applySaved, saved, currentRate: rate, clamp, keepTempo, keepPitch, readKeyShift, readPitchSetting }));
           if (ui) ui.pitchToggle.checked = preserveKey;
         }
         updateAll();

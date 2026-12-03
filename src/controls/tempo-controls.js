@@ -231,7 +231,8 @@ export function createTempoControls({
           return;
         }
         try {
-          localStorage.setItem(KEY_SHIFT_STORAGE, String(next));
+          if (settings.keepPitch !== false)
+            localStorage.setItem(KEY_SHIFT_STORAGE, String(next));
         } catch {
           input.value = String(
             services.timeline.keyShift() ?? playback.keyShift,
@@ -541,7 +542,6 @@ export function createTempoControls({
         actions.savedPreferenceChanged(ui.savedToggle.checked);
         services.timeline.changeTrack('');
         services.timeline.changeTrack(playback.trackKey);
-
         actions.updateAll();
         ui.settingsStatus.textContent = settings.applySaved
           ? 'Saved tempos enabled.'

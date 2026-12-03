@@ -13,6 +13,12 @@ import {
 } from './tempo-keybinds.js';
 import { syncTempoRange } from './tempo-range.js';
 import {
+  KEEP_PITCH_STORAGE,
+  KEEP_TEMPO_STORAGE,
+  readKeepPitch,
+  readKeepTempo,
+} from '../userscript/inline-extras.js';
+import {
   deleteCustomPreset,
   listPresets,
   saveCustomPreset,
@@ -36,6 +42,8 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
   const get = (selector) => root.querySelector(selector);
   const bassSwapEl = get('#crossfade-bass-swap');
   const cueEntryEl = get('#crossfade-cue-entry');
+  const keepTempoEl = get('#keep-tempo');
+  const keepPitchEl = get('#keep-pitch');
   const pitchEngineEl = get('#pitch-engine');
   const outputMaxEl = get('#output-max-db');
   const fxBassEl = get('#fx-bass');
@@ -127,6 +135,34 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     } catch {}
     applyFx({ ...DEFAULT_FX }, false);
     toolsStatusEl.textContent = 'FX reset to flat bypass.';
+  });
+
+  keepTempoEl?.addEventListener('change', () => {
+    try {
+      localStorage.setItem(KEEP_TEMPO_STORAGE, String(keepTempoEl.checked));
+      actions.keepTempoChanged?.(keepTempoEl.checked);
+      services.crossfade?.settingsChanged();
+      ui.settingsStatus.textContent = keepTempoEl.checked
+        ? 'Tempo stays across unsaved tracks.'
+        : 'Unsaved tracks reset to 1×.';
+    } catch {
+      keepTempoEl.checked = readKeepTempo();
+      ui.settingsStatus.textContent = 'Could not save this preference.';
+    }
+  });
+
+  keepPitchEl?.addEventListener('change', () => {
+    try {
+      localStorage.setItem(KEEP_PITCH_STORAGE, String(keepPitchEl.checked));
+      actions.keepPitchChanged?.(keepPitchEl.checked);
+      services.crossfade?.settingsChanged();
+      ui.settingsStatus.textContent = keepPitchEl.checked
+        ? 'Pitch shift stays across tracks.'
+        : 'Unsaved tracks reset to 0 st.';
+    } catch {
+      keepPitchEl.checked = readKeepPitch();
+      ui.settingsStatus.textContent = 'Could not save this preference.';
+    }
   });
 
   for (const el of [bassSwapEl, cueEntryEl]) {
@@ -567,6 +603,8 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
   }
 
   function sync() {
+    if (keepTempoEl) keepTempoEl.checked = readKeepTempo();
+    if (keepPitchEl) keepPitchEl.checked = readKeepPitch();
     bassSwapEl.checked = services.crossfade?.bassSwap?.() ?? false;
     cueEntryEl.checked = services.crossfade?.cueEntry?.() ?? false;
     pitchEngineEl.value = readPitchEngine();

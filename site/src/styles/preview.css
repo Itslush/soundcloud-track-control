@@ -24,8 +24,8 @@
 .select-control select,
 .select-trigger {
   width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
+  min-height: 46px;
+  padding: 8px 12px;
   border: 1px solid var(--control);
   border-radius: 8px;
   background: var(--surface);
@@ -256,7 +256,7 @@
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 2px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
 }
@@ -296,7 +296,7 @@
   margin: 0;
 }
 .adjustment-rail {
-  padding-top: 26px;
+  padding-top: 29px;
 }
 .adjustment-limits {
   display: flex;
@@ -338,6 +338,9 @@
   border: 1px solid var(--control);
   border-radius: 8px;
   background: transparent;
+}
+#demo-copy {
+  min-height: 46px;
 }
 .preview-mode button {
   flex: 1;

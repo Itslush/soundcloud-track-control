@@ -9,8 +9,7 @@ export const tempoLiquidGlassStyle = `
       inset 0 -1px 0 rgb(0 0 0 / 20%),
       0 18px 44px rgb(0 0 0 / 38%),
       0 2px 8px rgb(0 0 0 / 16%);
-    --tempo-capsule-border: color-mix(in srgb, var(--tempo-fg, #f4f4f4) 15%, transparent);
-    --tempo-capsule-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent);
+    --tempo-capsule-border: color-mix(in srgb, var(--tempo-fg, #f4f4f4) 18%, transparent);
     scrollbar-width: thin;
     scrollbar-color: var(--tempo-track) transparent;
   }
@@ -287,6 +286,8 @@ export const tempoLiquidGlassStyle = `
       height: 20px;
     }
     .saved-row input[type='checkbox']::before {
+      top: 2px;
+      left: 2px;
       width: 14px;
       height: 14px;
     }
@@ -320,6 +321,10 @@ export const tempoLiquidGlassStyle = `
     :is(.settings, .tempo-editor) input[type='checkbox'],
     :is(.settings, .tempo-editor) input[type='checkbox']::before,
     .settings .appearance-options label,
+    .field,
+    .steppers,
+    .quick-key,
+    .quick-key .tempo-number-arrows,
     .tempo-choice-list {
       transition: none;
     }

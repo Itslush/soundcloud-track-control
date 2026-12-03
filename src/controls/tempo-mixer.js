@@ -102,7 +102,7 @@ function createDock() {
   noticeClose.textContent = 'Dismiss';
   noticeClose.setAttribute('aria-label', 'Dismiss mixer notice');
   noticeClose.style.cssText =
-    'color:inherit;background:transparent;border:1px solid currentColor;border-radius:3px;padding:2px 8px;font:inherit;cursor:pointer;flex:none';
+    'color:inherit;background:transparent;border:1px solid currentColor;border-radius:7px;padding:2px 8px;font:inherit;cursor:pointer;flex:none';
   notice.append(noticeText, noticeClose);
 
   const offsetStyle =

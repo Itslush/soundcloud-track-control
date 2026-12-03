@@ -238,6 +238,8 @@ export const editorStyle = `
         }
         .editor-fields label {
           display: grid;
+          grid-template-rows: 1fr auto;
+          align-items: end;
           gap: 4px;
           min-width: 0;
         }

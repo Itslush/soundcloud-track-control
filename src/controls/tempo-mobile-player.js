@@ -78,10 +78,16 @@ const style = `
 :host([data-touch-player]) .tempo-number-arrows button { width:44px; min-height:44px; }
 :host([data-touch-player]) .tempo-choice-list button { min-height:44px; }
 :host([data-touch-player]) .settings summary,:host([data-touch-player]) .tempo-editor summary { min-height:44px; padding:8px 0; }
-:host([data-touch-player]) .settings input[type=checkbox],:host([data-touch-player]) .settings input[type=radio],:host([data-touch-player]) .tempo-editor input[type=checkbox] { width:24px; height:24px; }
+:host([data-touch-player]) .settings input[type=checkbox],:host([data-touch-player]) .tempo-editor input[type=checkbox] { width:44px; height:26px; }
+:host([data-touch-player]) .settings input[type=checkbox]::before,:host([data-touch-player]) .tempo-editor input[type=checkbox]::before { top:2px; left:2px; width:20px; height:20px; }
+:host([data-touch-player]) .settings input[type=checkbox]:checked::before,:host([data-touch-player]) .tempo-editor input[type=checkbox]:checked::before { transform:translateX(18px); }
+:host([data-touch-player]) .saved-row input[type=checkbox] { width:34px; height:20px; }
+:host([data-touch-player]) .saved-row input[type=checkbox]::before { top:2px; left:2px; width:14px; height:14px; }
+:host([data-touch-player]) .saved-row input[type=checkbox]:checked::before { transform:translateX(14px); }
+:host([data-touch-player]) .settings .appearance-options input[type=radio] { width:100%; height:100%; }
 :host([data-touch-player]) label:has(input[type=checkbox],input[type=radio]) { min-height:44px; align-items:center; }
 :host([data-touch-player]) ::selection { color:var(--tempo-surface); background:var(--tempo-fg); }
-:host([data-touch-player]) :focus-visible { outline:2px solid var(--tempo-fg); outline-offset:2px; }
+:host([data-touch-player]) :focus-visible { outline:2px solid var(--tempo-accent); outline-offset:2px; }
 `;
 
 export function createMobilePlayer({

@@ -79,7 +79,7 @@
   overflow: hidden;
   background: var(--ground);
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 8px;
 }
 .deck-sleeve img {
   width: 100%;
@@ -144,8 +144,8 @@
   appearance: none;
   color: var(--ink);
   background: var(--ground);
-  border: 1px solid var(--line);
-  border-radius: 3px;
+  border: 1px solid var(--control);
+  border-radius: 7px;
   height: 38px;
   padding: 0 9px;
   font: inherit;
@@ -213,7 +213,7 @@
   color: var(--ink);
   background: var(--ground);
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 7px;
   font: inherit;
   text-align: center;
   font-variant-numeric: tabular-nums;

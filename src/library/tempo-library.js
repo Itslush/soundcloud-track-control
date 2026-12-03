@@ -19,6 +19,8 @@ export function createTempoStore(api) {
   const preferences = {
     randomSaved: false,
     applySaved: true,
+    keepTempo: false,
+    keepPitch: true,
     controlStyle: 'slider',
     tempoIncrement: defaultTempoIncrement,
     showKey: true,

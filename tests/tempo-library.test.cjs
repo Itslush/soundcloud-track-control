@@ -84,6 +84,8 @@ function fixture(values = {}) {
 test('fractional pitch, automation and pitch preferences survive a backup round trip', () => {
   const input = backup();
   input.preferences.keyShift = -1.25;
+  input.preferences.keepTempo = true;
+  input.preferences.keepPitch = false;
   input.preferences.peakProtection = false;
   input.preferences.tempoIncrement = 0.125;
   input.preferences.showMixer = true;
@@ -106,6 +108,8 @@ test('fractional pitch, automation and pitch preferences survive a backup round 
   second.store.commit(second.store.prepare(exported));
   assert.equal(second.store.exportBackup(), exported);
   assert.equal(second.map.get('soundcloud.tempo.keyShift'), '-1.25');
+  assert.equal(second.map.get('soundcloud.tempo.keepTempo'), 'true');
+  assert.equal(second.map.get('soundcloud.tempo.keepPitch'), 'false');
   assert.equal(second.map.get('soundcloud.tempo.peakProtection'), 'false');
   assert.equal(second.map.get('soundcloud.tempo.tempoIncrement'), '0.125');
   assert.equal(second.map.get('soundcloud.tempo.showMixer'), 'true');

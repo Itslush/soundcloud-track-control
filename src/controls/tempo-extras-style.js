@@ -36,7 +36,11 @@ export const tempoExtrasStyle = `
 .diagnostics-group > summary {
   font-weight: 600;
 }
-.crossfade-options,
+.crossfade-options {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
 .star-speed-wrap {
   margin-top: 8px;
 }
@@ -83,10 +87,17 @@ export const tempoExtrasStyle = `
   font-variant-numeric: tabular-nums;
 }
 #fx-reset,
-#preset-save {
-  min-width: 114px;
+#preset-save,
+#preset-undo,
+#bpm-tap,
+#bpm-reset,
+#bpm-lock {
   min-height: 36px;
   text-align: center;
+}
+#fx-reset,
+#preset-save {
+  min-width: 114px;
 }
 #loop-a,
 #loop-b,

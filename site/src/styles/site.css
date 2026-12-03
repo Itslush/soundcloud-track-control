@@ -250,7 +250,7 @@ h1 {
   min-height: 46px;
   padding: 10px 18px;
   border: 1px solid var(--control);
-  border-radius: 4px;
+  border-radius: 8px;
   text-decoration: none;
   font-weight: 600;
   background: transparent;
@@ -316,7 +316,7 @@ h1 {
   place-items: center;
   border: 1px solid var(--control);
   background: transparent;
-  border-radius: 3px;
+  border-radius: 7px;
   min-width: 34px;
   height: 28px;
   padding: 0;
@@ -858,7 +858,7 @@ h3 {
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--control);
-  border-radius: 3px;
+  border-radius: 8px;
   background: transparent;
   font-size: 14px;
   text-decoration: none;
@@ -889,6 +889,7 @@ h3 {
   overscroll-behavior: contain;
   background: var(--ground);
   border: 1px solid var(--line);
+  border-radius: 10px;
   padding: 12px;
   scrollbar-width: auto;
 }
@@ -1042,20 +1043,6 @@ h3 {
   }
   .support-page {
     gap: 40px;
-  }
-}
-@media (max-width: 640px) {
-  .feature-tabs {
-    width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .feature-tabs::-webkit-scrollbar {
-    display: none;
-  }
-  .proof-control-styles {
-    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 600px) {

@@ -219,6 +219,14 @@ export function controlsTemplate({
                 ><input id="copy-tempo-links" type="checkbox" />Include tempo in
                 copied links</label
               >
+              <label class="check-label"
+                ><input id="keep-tempo" type="checkbox" />Keep tempo between
+                tracks</label
+              >
+              <label class="check-label"
+                ><input id="keep-pitch" type="checkbox" checked />Keep pitch
+                between tracks</label
+              >
             </div>
             <div class="saved-search-box">
               ${iconMarkup(LUCIDE.Search, { size: 14, strokeWidth: 1.8, cls: 'saved-search-icon' })}
