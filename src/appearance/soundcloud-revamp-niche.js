@@ -92,6 +92,7 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         height: auto !important;
         overflow-x: auto !important;
         overflow-y: hidden !important;
+        overflow-anchor: none !important;
         scrollbar-width: none;
         scroll-snap-type: x proximity;
         overscroll-behavior-x: contain;
@@ -155,13 +156,26 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         margin: 0 !important;
       }
       ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__avatar {
+        position: relative !important;
         width: 60px !important;
         height: 60px !important;
         aspect-ratio: 1 / 1 !important;
         border-radius: 999px !important;
+        overflow: visible !important;
         margin: 0 !important;
         box-shadow: 0 0 0 2px var(--tempo-revamp-ground), 0 0 0 3.5px color-mix(in srgb, var(--tempo-revamp-accent) 72%, transparent) !important;
         transition: transform 200ms var(--tempo-ease-out);
+      }
+      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__avatar :is(.image, .image__full, .sc-artwork, img) {
+        border-radius: 999px !important;
+        overflow: hidden !important;
+      }
+      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__badge {
+        position: absolute !important;
+        left: auto !important;
+        right: -2px !important;
+        top: -2px !important;
+        z-index: 3 !important;
       }
       ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] [data-tempo-starred="true"] .artistShortcutTile__avatar {
         box-shadow: 0 0 0 2px var(--tempo-revamp-ground), 0 0 0 3.5px #f5b942 !important;
@@ -262,7 +276,7 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         ${host} :is(.tempo-nt-arrow, .tempo-nt-expand):not(:disabled):hover { background: var(--tempo-btn-bg-hover); }
       }
       /* Global 1:1 circular avatar guard (kills stretched oval PFPs everywhere) */
-      ${host} :is(.image__rounded, .artistShortcutTile__avatar, .userAvatarBadge__avatar, .conversationBadge .image, .conversationMessage__avatar .image, .notificationBadge .image) {
+      ${host} :is(.image__rounded, .userAvatarBadge__avatar, .conversationBadge .image, .conversationMessage__avatar .image, .notificationBadge .image) {
         aspect-ratio: 1 / 1 !important;
         border-radius: 999px !important;
         overflow: hidden !important;

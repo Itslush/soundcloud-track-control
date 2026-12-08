@@ -1,8 +1,9 @@
 // "New tracks" story bar enhancer:
-// 1) Auto-hydrates every artist in SoundCloud's lazy tileGallery (no arrow-spamming)
+// 1) Auto-hydrates every artist in SoundCloud's lazy tileGallery (including after SoundCloud
+//    re-renders the gallery when closing an artist story overlay)
 // 2) Lets the user star favorite artists so they sort to the front (unread first),
 //    persisted in localStorage (`soundcloud.tempo.starredArtists`) with cross-tab sync.
-// Zero idle timers: disconnects its observer as soon as hydration completes.
+// Zero idle timers: stays strictly event-driven via MutationObserver paused during own writes.
 
 export const STARRED_STORAGE_KEY = 'soundcloud.tempo.starredArtists';
 const MAX_STARRED = 500;
@@ -66,7 +67,6 @@ export function createNewTracks(doc, win) {
   let observer = null;
   let pendingTimer = 0;
   let retryTimer = 0;
-  let idleCutoff = 0;
   let hydrated = false;
   let expanded = false;
   let controls = null;
@@ -88,22 +88,34 @@ export function createNewTracks(doc, win) {
     if (typeof target.click === 'function') {
       target.click();
     } else if (typeof win.MouseEvent === 'function') {
-      target.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+      target.dispatchEvent(
+        new win.MouseEvent('click', { bubbles: true, cancelable: true }),
+      );
     }
     return true;
   }
 
   function slideInfo(slide, fallbackIndex) {
     const name =
-      slide.querySelector('.artistShortcutTile__username')?.textContent?.trim() || '';
+      slide.querySelector('.artistShortcutTile__username')?.textContent?.trim() ||
+      '';
     const unread = Boolean(slide.querySelector('.artistShortcutTile__badge'));
     const rawIdx = Number(slide.dataset.tileIndex);
     const index = Number.isFinite(rawIdx) ? rawIdx : fallbackIndex;
     return { slide, name, unread, index };
   }
 
+  function syncScrollListener() {
+    const el = slider();
+    if (el === scrollEl) return;
+    scrollEl?.removeEventListener('scroll', onScroll);
+    scrollEl = el;
+    scrollEl?.addEventListener('scroll', onScroll, { passive: true });
+  }
+
   function updateControls() {
     if (!mod || !controls) return;
+    syncScrollListener();
     const totalStarred = mod.querySelectorAll(
       '.tileGallery__sliderPanelSlide[data-tempo-starred="true"]',
     ).length;
@@ -112,21 +124,37 @@ export function createNewTracks(doc, win) {
       badgeEl.textContent = totalStarred ? `\u2605 ${totalStarred}` : '';
     }
     const el = slider();
-    const totalSlides = mod.querySelectorAll('.tileGallery__sliderPanelSlide').length;
+    const totalSlides = mod.querySelectorAll(
+      '.tileGallery__sliderPanelSlide',
+    ).length;
     const canOverflow =
-      Boolean(el) && (expanded ? totalSlides > 6 : el.scrollWidth > el.clientWidth + 6);
+      Boolean(el) &&
+      (expanded ? totalSlides > 6 : el.scrollWidth > el.clientWidth + 6);
     if (expandBtn) {
       expandBtn.hidden = !canOverflow;
       expandBtn.setAttribute('aria-expanded', String(expanded));
       expandBtn.textContent = expanded ? 'Collapse' : `All (${totalSlides})`;
     }
-    const showArrows = Boolean(el) && !expanded && el.scrollWidth > el.clientWidth + 6;
+    const showArrows =
+      Boolean(el) && !expanded && el.scrollWidth > el.clientWidth + 6;
     if (prevBtn && nextBtn) {
       prevBtn.hidden = !showArrows;
       nextBtn.hidden = !showArrows;
       if (showArrows) {
         prevBtn.disabled = el.scrollLeft <= 2;
-        nextBtn.disabled = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+        nextBtn.disabled =
+          el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+      }
+    }
+  }
+
+  function withObserverPaused(fn) {
+    observer?.disconnect();
+    try {
+      return fn();
+    } finally {
+      if (observer && mod) {
+        observer.observe(mod, { childList: true, subtree: true });
       }
     }
   }
@@ -135,17 +163,20 @@ export function createNewTracks(doc, win) {
     if (!mod) return 0;
     const p = panel();
     if (!p) return 0;
-    const rawSlides = [...p.querySelectorAll(':scope > .tileGallery__sliderPanelSlide')];
+    const rawSlides = [
+      ...p.querySelectorAll(':scope > .tileGallery__sliderPanelSlide'),
+    ];
     const items = rawSlides.map((s, idx) => slideInfo(s, idx));
     let mountedCount = 0;
 
     for (const item of items) {
-      const { slide, name } = item;
+      const { slide, name, unread } = item;
       if (!name) continue;
       mountedCount++;
       const key = artistKey(name);
       const on = starred.has(key);
       slide.dataset.tempoStarred = on ? 'true' : 'false';
+      slide.dataset.tempoUnread = unread ? 'true' : 'false';
       let star = slide.querySelector(':scope > .tempo-nt-star');
       if (!star) {
         star = doc.createElement('button');
@@ -164,7 +195,9 @@ export function createNewTracks(doc, win) {
       star.title = on ? `Unstar ${name}` : `Star ${name} for priority`;
     }
 
-    const sorted = [...items].sort((a, b) => compareNewTrackSlides(a, b, starred));
+    const sorted = [...items].sort((a, b) =>
+      compareNewTrackSlides(a, b, starred),
+    );
     let orderChanged = false;
     for (let i = 0; i < sorted.length; i++) {
       if (sorted[i].slide !== rawSlides[i]) {
@@ -205,10 +238,11 @@ export function createNewTracks(doc, win) {
     if (adding) starred.add(key);
     else starred.delete(key);
     writeStarred(storage, starred);
-    decorateAndSort();
+    withObserverPaused(() => decorateAndSort());
     if (adding && !expanded) {
       const el = slider();
-      if (el && el.scrollLeft > 40) el.scrollTo?.({ left: 0, behavior: 'smooth' });
+      if (el && el.scrollLeft > 40)
+        el.scrollTo?.({ left: 0, behavior: 'smooth' });
     }
   }
 
@@ -219,72 +253,92 @@ export function createNewTracks(doc, win) {
   function onStorage(event) {
     if (!mod || (event.key && event.key !== STARRED_STORAGE_KEY)) return;
     starred = readStarred(storage);
-    decorateAndSort();
+    withObserverPaused(() => decorateAndSort());
   }
 
   function mountControls() {
-    if (!mod || controls?.isConnected) return;
-    controls = doc.createElement('div');
-    controls.className = 'tempo-nt-controls';
+    if (!mod) return;
+    if (!controls?.isConnected) {
+      controls = doc.createElement('div');
+      controls.className = 'tempo-nt-controls';
 
-    badgeEl = doc.createElement('span');
-    badgeEl.className = 'tempo-nt-starred-count';
-    badgeEl.hidden = true;
+      badgeEl = doc.createElement('span');
+      badgeEl.className = 'tempo-nt-starred-count';
+      badgeEl.hidden = true;
 
-    expandBtn = doc.createElement('button');
-    expandBtn.type = 'button';
-    expandBtn.className = 'tempo-nt-expand';
-    expandBtn.hidden = true;
-    expandBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      expanded = !expanded;
-      if (mod) mod.dataset.tempoNtExpanded = expanded ? 'true' : 'false';
-      updateControls();
-    });
+      expandBtn = doc.createElement('button');
+      expandBtn.type = 'button';
+      expandBtn.className = 'tempo-nt-expand';
+      expandBtn.hidden = true;
+      expandBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        expanded = !expanded;
+        if (mod) mod.dataset.tempoNtExpanded = expanded ? 'true' : 'false';
+        updateControls();
+      });
 
-    prevBtn = doc.createElement('button');
-    prevBtn.type = 'button';
-    prevBtn.className = 'tempo-nt-arrow';
-    prevBtn.setAttribute('aria-label', 'Scroll New tracks back');
-    prevBtn.append(makeIcon(doc, 'M15 5l-7 7 7 7'));
-    prevBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const el = slider();
-      el?.scrollBy?.({ left: -Math.max(240, el.clientWidth * 0.8), behavior: 'smooth' });
-    });
+      prevBtn = doc.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'tempo-nt-arrow';
+      prevBtn.setAttribute('aria-label', 'Scroll New tracks back');
+      prevBtn.append(makeIcon(doc, 'M15 5l-7 7 7 7'));
+      prevBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const el = slider();
+        el?.scrollBy?.({
+          left: -Math.max(240, el.clientWidth * 0.8),
+          behavior: 'smooth',
+        });
+      });
 
-    nextBtn = doc.createElement('button');
-    nextBtn.type = 'button';
-    nextBtn.className = 'tempo-nt-arrow';
-    nextBtn.setAttribute('aria-label', 'Scroll New tracks forward');
-    nextBtn.append(makeIcon(doc, 'M9 5l7 7-7 7'));
-    nextBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const el = slider();
-      el?.scrollBy?.({ left: Math.max(240, el.clientWidth * 0.8), behavior: 'smooth' });
-    });
+      nextBtn = doc.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'tempo-nt-arrow';
+      nextBtn.setAttribute('aria-label', 'Scroll New tracks forward');
+      nextBtn.append(makeIcon(doc, 'M9 5l7 7-7 7'));
+      nextBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const el = slider();
+        el?.scrollBy?.({
+          left: Math.max(240, el.clientWidth * 0.8),
+          behavior: 'smooth',
+        });
+      });
 
-    controls.append(badgeEl, expandBtn, prevBtn, nextBtn);
-    // Sibling of .sidebarHeader (never nested inside <a>)
-    mod.append(controls);
-
-    const el = slider();
-    if (el && el !== scrollEl) {
-      scrollEl?.removeEventListener('scroll', onScroll);
-      scrollEl = el;
-      scrollEl.addEventListener('scroll', onScroll, { passive: true });
+      controls.append(badgeEl, expandBtn, prevBtn, nextBtn);
+      // Sibling of .sidebarHeader (never nested inside <a>)
+      mod.append(controls);
     }
+    syncScrollListener();
   }
 
   function countEmptySlides(p) {
     let empty = 0;
-    for (const s of p.querySelectorAll(':scope > .tileGallery__sliderPanelSlide')) {
+    for (const s of p.querySelectorAll(
+      ':scope > .tileGallery__sliderPanelSlide',
+    )) {
       if (!s.querySelector('.artistShortcutTile__username')) empty++;
     }
     return empty;
+  }
+
+  function needsWork() {
+    if (!mod) return false;
+    const p = panel();
+    if (!p) return false;
+    const slides = p.querySelectorAll(':scope > .tileGallery__sliderPanelSlide');
+    if (!slides.length) return false;
+    if (!controls?.isConnected) return true;
+    for (const s of slides) {
+      if (!s.querySelector('.artistShortcutTile__username')) return true;
+      if (!s.querySelector(':scope > .tempo-nt-star')) return true;
+      const unread = Boolean(s.querySelector('.artistShortcutTile__badge'));
+      if (s.dataset.tempoUnread !== (unread ? 'true' : 'false')) return true;
+    }
+    return false;
   }
 
   function hydrate(retry = 0) {
@@ -296,78 +350,67 @@ export function createNewTracks(doc, win) {
     const g = gallery();
     const p = panel();
     if (!g || !p) return;
-    const total = p.querySelectorAll(':scope > .tileGallery__sliderPanelSlide').length;
+    const total = p.querySelectorAll(
+      ':scope > .tileGallery__sliderPanelSlide',
+    ).length;
     if (total === 0) return;
 
-    // Pause observer while we step SoundCloud's gallery and mutate our own controls
-    observer?.disconnect();
-
-    // SoundCloud's tileGallery mounts slides synchronously on each forward click;
-    // step forward until all slides are mounted, then walk offset back to 0.
-    let steps = 0;
-    while (
-      steps < MAX_STEPS &&
-      (g.classList.contains('m-hasItemsForward') || countEmptySlides(p) > 0)
-    ) {
-      const beforeEmpty = countEmptySlides(p);
-      const hadForward = g.classList.contains('m-hasItemsForward');
-      if (
-        !triggerGalleryControl(
-          g,
-          '.tileGallery__slideForwardButton',
-          '.tileGallery__sliderPeekForward',
-        )
+    withObserverPaused(() => {
+      const freshSlider = slider() !== scrollEl;
+      // SoundCloud's tileGallery mounts slides synchronously on each forward click;
+      // step forward until all slides are mounted, then walk offset back to 0.
+      let steps = 0;
+      while (
+        steps < MAX_STEPS &&
+        (g.classList.contains('m-hasItemsForward') || countEmptySlides(p) > 0)
       ) {
-        break;
+        const beforeEmpty = countEmptySlides(p);
+        const hadForward = g.classList.contains('m-hasItemsForward');
+        if (
+          !triggerGalleryControl(
+            g,
+            '.tileGallery__slideForwardButton',
+            '.tileGallery__sliderPeekForward',
+          )
+        ) {
+          break;
+        }
+        steps++;
+        const afterEmpty = countEmptySlides(p);
+        const stillForward = g.classList.contains('m-hasItemsForward');
+        if (afterEmpty === beforeEmpty && stillForward === hadForward) break;
       }
-      steps++;
-      const afterEmpty = countEmptySlides(p);
-      const stillForward = g.classList.contains('m-hasItemsForward');
-      if (afterEmpty === beforeEmpty && stillForward === hadForward) break;
-    }
 
-    const reachedEnd = !g.classList.contains('m-hasItemsForward');
-    const remainingEmpty = countEmptySlides(p);
+      const remainingEmpty = countEmptySlides(p);
 
-    // Reset SoundCloud's internal offset to 0 (this re-enables m-hasItemsForward, so
-    // check reachedEnd BEFORE walking backward!)
-    let back = 0;
-    while (back < MAX_STEPS && g.classList.contains('m-hasItemsBackward')) {
-      if (
-        !triggerGalleryControl(
-          g,
-          '.tileGallery__slideBackwardButton',
-          '.tileGallery__sliderPeekBackward',
-        )
-      ) {
-        break;
+      // Reset SoundCloud's internal offset back to 0 cleanly
+      let back = 0;
+      while (back < MAX_STEPS && g.classList.contains('m-hasItemsBackward')) {
+        if (
+          !triggerGalleryControl(
+            g,
+            '.tileGallery__slideBackwardButton',
+            '.tileGallery__sliderPeekBackward',
+          )
+        ) {
+          break;
+        }
+        back++;
       }
-      back++;
-    }
 
-    if (remainingEmpty > 0 && retry < 8) {
-      retryTimer = win.setTimeout(() => hydrate(retry + 1), 120);
-    }
-
-    const mounted = decorateAndSort();
-    mountControls();
-    if (!hydrated && mounted > 0) {
-      hydrated = true;
-      mod.dataset.tempoNtReady = 'true';
-      slider()?.scrollTo?.({ left: 0, behavior: 'instant' });
-    }
-    updateControls();
-
-    const finished = mounted > 0 && remainingEmpty === 0 && reachedEnd;
-    if (finished) {
-      observer = null;
-      if (idleCutoff) {
-        win.clearTimeout(idleCutoff);
-        idleCutoff = 0;
+      if (remainingEmpty > 0 && retry < 8) {
+        retryTimer = win.setTimeout(() => hydrate(retry + 1), 120);
       }
-    } else if (observer && mod) {
-      observer.observe(mod, { childList: true, subtree: true });
-    }
+
+      const mounted = decorateAndSort();
+      mountControls();
+      if ((!hydrated || freshSlider) && mounted > 0) {
+        hydrated = true;
+        mod.dataset.tempoNtReady = 'true';
+        slider()?.scrollTo?.({ left: 0, behavior: 'instant' });
+      }
+      updateControls();
+    });
   }
 
   function attach(target) {
@@ -382,20 +425,17 @@ export function createNewTracks(doc, win) {
     win.addEventListener('storage', onStorage);
     win.addEventListener('resize', updateControls);
 
+    // Stay attached (paused during our own writes) so if SoundCloud wipes & re-renders
+    // .tileGallery after closing an artist story modal, we immediately re-hydrate all slides.
     if (typeof MutationObserver === 'function') {
       observer = new MutationObserver(() => {
-        if (pendingTimer || !mod) return;
+        if (pendingTimer || !mod || !needsWork()) return;
         pendingTimer = win.setTimeout(() => {
           pendingTimer = 0;
-          if (mod) hydrate();
+          if (mod && needsWork()) hydrate();
         }, 0);
       });
       observer.observe(mod, { childList: true, subtree: true });
-      idleCutoff = win.setTimeout(() => {
-        idleCutoff = 0;
-        observer?.disconnect();
-        observer = null;
-      }, 12000);
     }
     hydrate();
   }
@@ -404,10 +444,8 @@ export function createNewTracks(doc, win) {
     if (!mod) return;
     if (pendingTimer) win.clearTimeout(pendingTimer);
     if (retryTimer) win.clearTimeout(retryTimer);
-    if (idleCutoff) win.clearTimeout(idleCutoff);
     pendingTimer = 0;
     retryTimer = 0;
-    idleCutoff = 0;
     observer?.disconnect();
     observer = null;
     win.removeEventListener('storage', onStorage);
@@ -418,13 +456,18 @@ export function createNewTracks(doc, win) {
     const p = panel();
     for (const star of mod.querySelectorAll('.tempo-nt-star')) star.remove();
     if (p) {
-      const slides = [...p.querySelectorAll(':scope > .tileGallery__sliderPanelSlide')];
+      const slides = [
+        ...p.querySelectorAll(':scope > .tileGallery__sliderPanelSlide'),
+      ];
       for (const s of slides) {
         delete s.dataset.tempoStarred;
+        delete s.dataset.tempoUnread;
         delete s.dataset.tempoStarDivider;
       }
       slides.sort(
-        (a, b) => (Number(a.dataset.tileIndex) || 0) - (Number(b.dataset.tileIndex) || 0),
+        (a, b) =>
+          (Number(a.dataset.tileIndex) || 0) -
+          (Number(b.dataset.tileIndex) || 0),
       );
       for (const s of slides) p.append(s);
     }
