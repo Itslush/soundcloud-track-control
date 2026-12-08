@@ -44,6 +44,13 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
   const cueEntryEl = get('#crossfade-cue-entry');
   const keepTempoEl = get('#keep-tempo');
   const keepPitchEl = get('#keep-pitch');
+  const accentEl = get('#accent-color');
+  const glassInputs = [...root.querySelectorAll('input[name="glass-style"]')];
+  const uiRevampEl = get('#ui-revamp');
+  const revampOptsEl = get('.revamp-options');
+  const uiAmbientEl = get('#ui-ambient-glow');
+  const uiHideUpsellsEl = get('#ui-hide-upsells');
+  const uiFocusFeedEl = get('#ui-focus-feed');
   const pitchEngineEl = get('#pitch-engine');
   const outputMaxEl = get('#output-max-db');
   const fxBassEl = get('#fx-bass');
@@ -165,6 +172,57 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     }
   });
 
+  accentEl?.addEventListener('change', () => {
+    services.appearance?.setAccent?.(accentEl.value);
+    syncAppearanceExtras();
+  });
+
+  for (const input of glassInputs) {
+    input.addEventListener('change', () => {
+      if (!input.checked) return;
+      services.appearance?.setGlassStyle?.(input.value);
+      syncAppearanceExtras();
+    });
+  }
+
+  uiRevampEl?.addEventListener('change', () => {
+    services.appearance?.setUiRevamp?.(uiRevampEl.checked);
+    syncAppearanceExtras();
+    ui.settingsStatus.textContent = uiRevampEl.checked
+      ? 'Experimental SoundCloud UI enabled.'
+      : 'Classic SoundCloud UI restored.';
+  });
+
+  uiAmbientEl?.addEventListener('change', () => {
+    services.appearance?.setAmbientGlow?.(uiAmbientEl.checked);
+  });
+
+  uiHideUpsellsEl?.addEventListener('change', () => {
+    services.appearance?.setHideUpsells?.(uiHideUpsellsEl.checked);
+  });
+
+  uiFocusFeedEl?.addEventListener('change', () => {
+    services.appearance?.setFocusFeed?.(uiFocusFeedEl.checked);
+  });
+
+  function syncAppearanceExtras() {
+    const app = services.appearance;
+    if (!app) return;
+    if (accentEl && accentEl.value !== app.accent?.()) {
+      accentEl.value = app.accent?.() ?? 'auto';
+    }
+    const glass = app.glassStyle?.() ?? 'crystal';
+    if (ui.host?.dataset) ui.host.dataset.tempoGlass = glass;
+    for (const input of glassInputs) input.checked = input.value === glass;
+    const revamped = Boolean(app.uiRevamp?.());
+    if (uiRevampEl) uiRevampEl.checked = revamped;
+    if (revampOptsEl) revampOptsEl.hidden = !revamped;
+    if (uiAmbientEl) uiAmbientEl.checked = Boolean(app.ambientGlow?.());
+    if (uiHideUpsellsEl) uiHideUpsellsEl.checked = Boolean(app.hideUpsells?.());
+    if (uiFocusFeedEl) uiFocusFeedEl.checked = Boolean(app.focusFeed?.());
+  }
+  syncAppearanceExtras();
+
   for (const el of [bassSwapEl, cueEntryEl]) {
     el.addEventListener('change', () => {
       try {
@@ -218,28 +276,42 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     syncDeckTools();
   });
 
+  let lastPresetKey = '';
+
   function renderPresets() {
-    presetListEl.replaceChildren();
+    const presets = listPresets();
     const currentRate = Math.round(playback.rate * 1000) / 1000;
     const currentShift =
       Math.round((services.timeline.keyShift() ?? playback.keyShift) * 1000) /
       1000;
     const currentPreserve = actions.preservesKey();
-    const currentFx = readFxSettings();
-    for (const preset of listPresets()) {
+    const currentFx = JSON.stringify(readFxSettings());
+    const shapeKey = presets.map((p) => `${p.name}:${p.builtin ? 1 : 0}`).join('|');
+    const matchesPreset = (preset) =>
+      preset.rate === currentRate &&
+      preset.keyShift === currentShift &&
+      preset.preserve === currentPreserve &&
+      JSON.stringify(normalizeFxSettings(preset.fx)) === currentFx;
+    if (shapeKey === lastPresetKey && presetListEl.children.length === presets.length) {
+      for (let i = 0; i < presets.length; i++) {
+        const btn = presetListEl.children[i]?.firstElementChild;
+        const pressed = String(matchesPreset(presets[i]));
+        if (btn && btn.getAttribute('aria-pressed') !== pressed)
+          btn.setAttribute('aria-pressed', pressed);
+      }
+      if (presetUndoBtn) presetUndoBtn.hidden = !actions.canUndoPreset?.();
+      return;
+    }
+    lastPresetKey = shapeKey;
+    presetListEl.replaceChildren();
+    for (const preset of presets) {
       const wrap = document.createElement('span');
       wrap.className = 'preset-item';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'preset-chip';
       btn.textContent = preset.name;
-      const matches =
-        preset.rate === currentRate &&
-        preset.keyShift === currentShift &&
-        preset.preserve === currentPreserve &&
-        JSON.stringify(normalizeFxSettings(preset.fx)) ===
-          JSON.stringify(currentFx);
-      btn.setAttribute('aria-pressed', String(matches));
+      btn.setAttribute('aria-pressed', String(matchesPreset(preset)));
       btn.addEventListener('click', () => {
         actions.applyPreset?.(preset);
         toolsStatusEl.textContent = `Applied ${preset.name}.`;
@@ -551,9 +623,12 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     if (hudVisible()) {
       updateHudOnce();
       if (!hudFrame) hudFrame = requestAnimationFrame(hudTick);
-    } else if (hudFrame) {
-      cancelAnimationFrame(hudFrame);
-      hudFrame = 0;
+    } else {
+      if (hudFrame) {
+        cancelAnimationFrame(hudFrame);
+        hudFrame = 0;
+      }
+      services.wasmAudio?.releaseMeter?.();
     }
   }
 
@@ -602,9 +677,11 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     }
   }
 
-  function sync() {
+  function sync(force = false) {
+    if (!force && ui.settings.hidden) return;
     if (keepTempoEl) keepTempoEl.checked = readKeepTempo();
     if (keepPitchEl) keepPitchEl.checked = readKeepPitch();
+    syncAppearanceExtras();
     bassSwapEl.checked = services.crossfade?.bassSwap?.() ?? false;
     cueEntryEl.checked = services.crossfade?.cueEntry?.() ?? false;
     pitchEngineEl.value = readPitchEngine();
@@ -617,6 +694,7 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
 
   return {
     sync,
+    syncAppearance: syncAppearanceExtras,
     onTabChange(tabId) {
       activeTab = tabId;
       if (tabId === 'shortcuts') renderKeybinds();
@@ -624,7 +702,7 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
       ensureHud();
     },
     onSettingsOpen() {
-      sync();
+      sync(true);
       ensureHud();
     },
     onSettingsClose() {
@@ -633,6 +711,7 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
         cancelAnimationFrame(hudFrame);
         hudFrame = 0;
       }
+      services.wasmAudio?.releaseMeter?.();
     },
     dispose() {
       stopRecording('');
@@ -641,6 +720,7 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
         cancelAnimationFrame(hudFrame);
         hudFrame = 0;
       }
+      services.wasmAudio?.releaseMeter?.();
       document.removeEventListener('visibilitychange', ensureHud);
     },
   };

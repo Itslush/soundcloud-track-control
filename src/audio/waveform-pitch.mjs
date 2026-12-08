@@ -76,16 +76,19 @@ export class WaveformPitch {
   }
 
   // Compare both channels at the same lag so stereo phase survives each splice.
-  score(start, reference, span) {
-    const [left, right] = this.history;
-    let dot = 0,
-      power = 0;
-    for (let k = 0; k < this.offsets.length && this.offsets[k] < span; ++k) {
-      const i = this.offsets[k];
-      const a = (reference + i) & this.mask,
-        b = (start + i) & this.mask;
-      const l = left[b],
-        r = right[b];
+  score(start, reference, limit) {
+    const left = this.history[0];
+    const right = this.history[1];
+    const offsets = this.offsets;
+    const mask = this.mask;
+    let dot = 0;
+    let power = 0;
+    for (let k = 0; k < limit; ++k) {
+      const i = offsets[k];
+      const a = (reference + i) & mask;
+      const b = (start + i) & mask;
+      const l = left[b];
+      const r = right[b];
       dot += left[a] * l + right[a] * r;
       power += l * l + r * r;
     }
@@ -99,24 +102,26 @@ export class WaveformPitch {
     const low = reference + this.minJump;
     const high = Math.min(reference + this.maxJump, target + this.maxLead);
     if (low >= high) return target + (this.head - reference);
-    const bias = (0.15 * this.score(reference, reference, span)) / (high - low);
+    const offsets = this.offsets;
+    let limit = offsets.length;
+    while (limit > 0 && offsets[limit - 1] >= span) limit--;
+    const bias = (0.15 * this.score(reference, reference, limit)) / (high - low);
     let best = Math.min(high, Math.max(low, target)),
       bestScore =
-        this.score(best, reference, span) - bias * Math.abs(best - target);
-    for (let c = low; c <= high; c += this.stride) {
-      const next = this.score(c, reference, span) - bias * Math.abs(c - target);
+        this.score(best, reference, limit) - bias * Math.abs(best - target);
+    const stride = this.stride;
+    for (let c = low; c <= high; c += stride) {
+      const next = this.score(c, reference, limit) - bias * Math.abs(c - target);
       if (next > bestScore) {
         best = c;
         bestScore = next;
       }
     }
     const coarse = best;
-    for (
-      let c = Math.max(low, coarse - this.stride + 1);
-      c <= Math.min(high, coarse + this.stride - 1);
-      ++c
-    ) {
-      const next = this.score(c, reference, span) - bias * Math.abs(c - target);
+    const fineLow = Math.max(low, coarse - stride + 1);
+    const fineHigh = Math.min(high, coarse + stride - 1);
+    for (let c = fineLow; c <= fineHigh; ++c) {
+      const next = this.score(c, reference, limit) - bias * Math.abs(c - target);
       if (next > bestScore) {
         best = c;
         bestScore = next;
@@ -138,100 +143,137 @@ export class WaveformPitch {
     const frame = Math.floor(position);
     const row = Math.round((position - frame) * 256) * 32;
     const samples = this.history[channel];
+    const kernel = this.kernel;
+    const mask = this.mask;
+    const base = (frame - 15) & mask;
     let value = 0;
-    for (let tap = 0; tap < 32; tap++)
-      value += this.kernel[row + tap] * samples[(frame - 15 + tap) & this.mask];
+    if (base <= mask - 31) {
+      for (let tap = 0; tap < 32; tap += 4) {
+        value +=
+          kernel[row + tap] * samples[base + tap] +
+          kernel[row + tap + 1] * samples[base + tap + 1] +
+          kernel[row + tap + 2] * samples[base + tap + 2] +
+          kernel[row + tap + 3] * samples[base + tap + 3];
+      }
+    } else {
+      for (let tap = 0; tap < 32; tap++)
+        value += kernel[row + tap] * samples[(frame - 15 + tap) & mask];
+    }
     return value;
   }
 
   process(input, output, ratio) {
-    const n = output[0].length,
-      left = input?.[0],
-      right = input?.[1] ?? left;
+    const out0 = output[0];
+    const out1 = output[1];
+    const n = out0.length;
+    const left = input?.[0];
+    const right = input?.[1] ?? left;
+    const hist0 = this.history[0];
+    const hist1 = this.history[1];
+    const attacks = this.attacks;
+    const transients = this.transients;
+    const kernel = this.kernel;
+    const fadeTable = this.fade;
+    const mask = this.mask;
+    const maskLimit = mask - 31;
+    const lowRate = this.lowRate;
+    const fastRate = this.fastRate;
+    const slowRate = this.slowRate;
+    const attackGap = this.attackGap;
+    const overlap = this.overlap;
+    const latency = this.latency;
+    const minHop = this.minHop;
+    const deferStep = this.deferStep;
+    const triggerLag = this.triggerLag;
+    const maxDeferLag = this.maxDeferLag;
+    const stereo = output.length > 1;
+    let frame = this.frame;
+    let lowLeft = this.lowLeft;
+    let lowRight = this.lowRight;
+    let bandLeft = this.bandLeft;
+    let bandRight = this.bandRight;
+    let lastLeft = this.lastLeft;
+    let lastRight = this.lastRight;
+    let fast = this.fast;
+    let slow = this.slow;
+    let nextAttack = this.nextAttack;
+    let prevLeft = this.prevLeft;
+    let prevRight = this.prevRight;
+    let hpFast = this.hpFast;
+    let hpSlow = this.hpSlow;
     for (let i = 0; i < n; ++i) {
-      const index = this.frame & this.mask;
-      this.history[0][index] = left?.[i] ?? 0;
-      this.history[1][index] = right?.[i] ?? 0;
-      const currentLeft = this.history[0][index],
-        currentRight = this.history[1][index];
-      this.lowLeft += this.lowRate * (currentLeft - this.lowLeft);
-      this.lowRight += this.lowRate * (currentRight - this.lowRight);
-      this.bandLeft += this.lowRate * (this.lowLeft - this.bandLeft);
-      this.bandRight += this.lowRate * (this.lowRight - this.bandRight);
-      const power =
-        ((this.bandLeft - this.lastLeft) ** 2 +
-          (this.bandRight - this.lastRight) ** 2) /
-        2;
-      this.lastLeft = this.bandLeft;
-      this.lastRight = this.bandRight;
-      this.fast += this.fastRate * (power - this.fast);
-      this.slow += this.slowRate * (power - this.slow);
-      const attack =
-        this.frame >= this.nextAttack &&
-        this.fast > 0.0000001 &&
-        this.fast > 5 * this.slow;
-      this.attacks[index] = attack ? 1 : 0;
-      if (attack) this.nextAttack = this.frame + this.attackGap;
-      const dl = currentLeft - this.prevLeft,
-        dr = currentRight - this.prevRight;
-      this.prevLeft = currentLeft;
-      this.prevRight = currentRight;
-      const hpPower = (dl * dl + dr * dr) / 2;
-      this.hpFast += this.fastRate * (hpPower - this.hpFast);
-      this.hpSlow += this.slowRate * (hpPower - this.hpSlow);
-      this.transients[index] =
-        this.hpFast > 0.0000001 && this.hpFast > 9 * this.hpSlow ? 1 : 0;
+      const index = frame & mask;
+      const currentLeft = left ? left[i] : 0;
+      const currentRight = right ? right[i] : 0;
+      hist0[index] = currentLeft;
+      hist1[index] = currentRight;
+      lowLeft += lowRate * (currentLeft - lowLeft);
+      lowRight += lowRate * (currentRight - lowRight);
+      bandLeft += lowRate * (lowLeft - bandLeft);
+      bandRight += lowRate * (lowRight - bandRight);
+      const bdl = bandLeft - lastLeft;
+      const bdr = bandRight - lastRight;
+      const power = (bdl * bdl + bdr * bdr) * 0.5;
+      lastLeft = bandLeft;
+      lastRight = bandRight;
+      fast += fastRate * (power - fast);
+      slow += slowRate * (power - slow);
+      const attack = frame >= nextAttack && fast > 0.0000001 && fast > 5 * slow;
+      attacks[index] = attack ? 1 : 0;
+      if (attack) nextAttack = frame + attackGap;
+      const dl = currentLeft - prevLeft;
+      const dr = currentRight - prevRight;
+      prevLeft = currentLeft;
+      prevRight = currentRight;
+      const hpPower = (dl * dl + dr * dr) * 0.5;
+      hpFast += fastRate * (hpPower - hpFast);
+      hpSlow += slowRate * (hpPower - hpSlow);
+      transients[index] = hpFast > 0.0000001 && hpFast > 9 * hpSlow ? 1 : 0;
       if (ratio) {
-        const target = this.frame - this.latency;
-        const attackPos = target + this.overlap;
-        if (attackPos >= 0 && this.attacks[attackPos & this.mask]) {
+        const target = frame - latency;
+        const attackPos = target + overlap;
+        if (attackPos >= 0 && attacks[attackPos & mask]) {
           // Finish the splice at the detected attack's original time without flamming.
-          const desired = target + (1 - ratio) * this.overlap;
+          const desired = target + (1 - ratio) * overlap;
           if (Math.abs(desired - this.head) >= 1) {
             this.previous = this.head;
             if (this.head > desired) {
               const safe = Math.floor((attackPos - this.head) / ratio);
-              this.fadeLength = Math.max(2, Math.min(this.overlap, safe));
+              this.fadeLength = Math.max(2, Math.min(overlap, safe));
             } else {
-              this.fadeLength = this.overlap;
+              this.fadeLength = overlap;
             }
             this.head = desired;
             this.phase = 0;
           }
-        } else if (this.phase >= this.minHop) {
+        } else if (this.phase >= minHop) {
           const lag = target - this.head;
-          if (lag >= this.triggerLag) {
-            const lookahead = Math.min(
-              this.overlap,
-              Math.max(0, this.latency - this.overlap),
-            );
+          if (lag >= triggerLag) {
+            const lookahead = Math.min(overlap, Math.max(0, latency - overlap));
             let upcoming = false;
             for (let offset = 1; offset < lookahead; ++offset) {
-              if (
-                attackPos + offset >= 0 &&
-                this.attacks[(attackPos + offset) & this.mask]
-              ) {
+              if (attackPos + offset >= 0 && attacks[(attackPos + offset) & mask]) {
                 upcoming = true;
                 break;
               }
             }
             if (upcoming) {
               // Defer regular hop splice so the upcoming attack starts a clean crossfade.
-              this.phase = this.minHop - this.deferStep;
+              this.phase = minHop - deferStep;
             } else {
               const candidate = this.align(target, ratio);
-              const span = this.overlap * ratio;
+              const span = overlap * ratio;
               if (
-                lag < this.maxDeferLag &&
+                lag < maxDeferLag &&
                 this.hasTransient(
                   this.head + 0.32 * span,
                   candidate + 0.68 * span,
                 )
               ) {
-                this.phase = this.minHop - this.deferStep;
+                this.phase = minHop - deferStep;
               } else {
                 this.previous = this.head;
-                this.fadeLength = this.overlap;
+                this.fadeLength = overlap;
                 this.head = candidate;
                 this.phase = 0;
               }
@@ -240,31 +282,117 @@ export class WaveformPitch {
         }
         const fade =
           this.phase < this.fadeLength
-            ? this.fadeLength === this.overlap
-              ? this.fade[this.phase]
-              : this.fade[
+            ? this.fadeLength === overlap
+              ? fadeTable[this.phase]
+              : fadeTable[
                   Math.round(
-                    (this.phase * (this.overlap - 1)) / (this.fadeLength - 1),
+                    (this.phase * (overlap - 1)) / (this.fadeLength - 1),
                   )
                 ]
-            : undefined;
-        for (let c = 0; c < output.length; ++c) {
-          const next = this.sample(c, this.head);
-          const value =
-            fade === undefined
-              ? next
-              : next * fade + this.sample(c, this.previous) * (1 - fade);
-          output[c][i] = value;
+            : -1;
+        // Fused stereo 32-tap sinc interpolation (branch-free inner loops).
+        const hPos = this.head;
+        const hFrame = hPos >= 0 ? hPos | 0 : Math.floor(hPos);
+        const hRow = (((hPos - hFrame) * 256 + 0.5) | 0) << 5;
+        const hBase = (hFrame - 15) & mask;
+        let nextL = 0;
+        let nextR = 0;
+        if (stereo) {
+          if (hBase <= maskLimit) {
+            for (let tap = 0; tap < 32; tap += 4) {
+              const r = hRow + tap;
+              const b = hBase + tap;
+              const k0 = kernel[r];
+              const k1 = kernel[r + 1];
+              const k2 = kernel[r + 2];
+              const k3 = kernel[r + 3];
+              nextL += k0 * hist0[b] + k1 * hist0[b + 1] + k2 * hist0[b + 2] + k3 * hist0[b + 3];
+              nextR += k0 * hist1[b] + k1 * hist1[b + 1] + k2 * hist1[b + 2] + k3 * hist1[b + 3];
+            }
+          } else {
+            for (let tap = 0; tap < 32; tap++) {
+              const k = kernel[hRow + tap];
+              const idx = (hFrame - 15 + tap) & mask;
+              nextL += k * hist0[idx];
+              nextR += k * hist1[idx];
+            }
+          }
+          if (fade < 0) {
+            out0[i] = nextL;
+            out1[i] = nextR;
+          } else {
+            const pPos = this.previous;
+            const pFrame = pPos >= 0 ? pPos | 0 : Math.floor(pPos);
+            const pRow = (((pPos - pFrame) * 256 + 0.5) | 0) << 5;
+            const pBase = (pFrame - 15) & mask;
+            let prevL = 0;
+            let prevR = 0;
+            if (pBase <= maskLimit) {
+              for (let tap = 0; tap < 32; tap += 4) {
+                const r = pRow + tap;
+                const b = pBase + tap;
+                const k0 = kernel[r];
+                const k1 = kernel[r + 1];
+                const k2 = kernel[r + 2];
+                const k3 = kernel[r + 3];
+                prevL += k0 * hist0[b] + k1 * hist0[b + 1] + k2 * hist0[b + 2] + k3 * hist0[b + 3];
+                prevR += k0 * hist1[b] + k1 * hist1[b + 1] + k2 * hist1[b + 2] + k3 * hist1[b + 3];
+              }
+            } else {
+              for (let tap = 0; tap < 32; tap++) {
+                const k = kernel[pRow + tap];
+                const idx = (pFrame - 15 + tap) & mask;
+                prevL += k * hist0[idx];
+                prevR += k * hist1[idx];
+              }
+            }
+            const invFade = 1 - fade;
+            out0[i] = nextL * fade + prevL * invFade;
+            out1[i] = nextR * fade + prevR * invFade;
+          }
+        } else {
+          if (hBase <= maskLimit) {
+            for (let tap = 0; tap < 32; tap += 4) {
+              const r = hRow + tap;
+              const b = hBase + tap;
+              nextL +=
+                kernel[r] * hist0[b] +
+                kernel[r + 1] * hist0[b + 1] +
+                kernel[r + 2] * hist0[b + 2] +
+                kernel[r + 3] * hist0[b + 3];
+            }
+          } else {
+            for (let tap = 0; tap < 32; tap++)
+              nextL += kernel[hRow + tap] * hist0[(hFrame - 15 + tap) & mask];
+          }
+          out0[i] =
+            fade < 0
+              ? nextL
+              : nextL * fade + this.sample(0, this.previous) * (1 - fade);
         }
         this.head += ratio;
         this.previous += ratio;
-        if (this.phase < this.minHop) this.phase++;
+        if (this.phase < minHop) this.phase++;
       } else {
-        this.head = this.frame + 1 - this.latency;
-        this.fadeLength = this.overlap;
-        this.phase = this.minHop;
+        this.head = frame + 1 - latency;
+        this.fadeLength = overlap;
+        this.phase = minHop;
       }
-      this.frame++;
+      frame++;
     }
+    this.frame = frame;
+    this.lowLeft = lowLeft;
+    this.lowRight = lowRight;
+    this.bandLeft = bandLeft;
+    this.bandRight = bandRight;
+    this.lastLeft = lastLeft;
+    this.lastRight = lastRight;
+    this.fast = fast;
+    this.slow = slow;
+    this.nextAttack = nextAttack;
+    this.prevLeft = prevLeft;
+    this.prevRight = prevRight;
+    this.hpFast = hpFast;
+    this.hpSlow = hpSlow;
   }
 }

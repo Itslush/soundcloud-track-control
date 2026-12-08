@@ -1,8 +1,40 @@
 export function createTempoEmbeddedPages(api) {
   const frames = new Map();
+  const widgetFrames = new Map();
   const headerSelector = 'section[aria-label="Track header"]';
   const badgeSelector = '.soundcloud-tempo-page-indicator';
   const relevantSelector = `a[href], img, ${headerSelector}`;
+
+  function isSameOriginWidget(value) {
+    try {
+      const url = new URL(value);
+      return (
+        url.origin === location.origin &&
+        url.protocol === 'https:' &&
+        !url.username &&
+        !url.password &&
+        /^\/n\/embeds\/(credit-tracker|profile-rail|right-hand-rail)(\/|$)/.test(
+          url.pathname,
+        )
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function inspectWidget(frame) {
+    if (!frame.isConnected || frame.hasAttribute('sandbox')) return null;
+    try {
+      if (!isSameOriginWidget(frame.src)) return null;
+      const doc = frame.contentDocument;
+      const view = doc?.defaultView;
+      if (!view || !doc.documentElement || !isSameOriginWidget(view.location.href))
+        return null;
+      return doc;
+    } catch {
+      return null;
+    }
+  }
 
   function trackFromUrl(value) {
     const url = new URL(value);
@@ -268,14 +300,35 @@ export function createTempoEmbeddedPages(api) {
         changed = true;
       }
     }
+    for (const [frame, state] of widgetFrames) {
+      const doc = inspectWidget(frame);
+      if (state.doc && state.doc !== doc) {
+        state.release?.();
+        state.doc = null;
+        state.release = null;
+      }
+      if (!frame.isConnected) {
+        frame.removeEventListener('load', sync);
+        widgetFrames.delete(frame);
+        continue;
+      }
+      if (doc && !state.doc) {
+        state.doc = doc;
+        state.release = api.appearance?.(doc, { widget: true }) || null;
+      }
+    }
     if (changed) api.changed();
   }
 
   function discover() {
     for (const frame of document.querySelectorAll('iframe')) {
-      if (frames.has(frame)) continue;
-      frames.set(frame, { entry: null });
-      frame.addEventListener('load', sync);
+      if (!frames.has(frame)) {
+        frames.set(frame, { entry: null });
+        frame.addEventListener('load', sync);
+      }
+      if (!widgetFrames.has(frame) && isSameOriginWidget(frame.src)) {
+        widgetFrames.set(frame, { doc: null, release: null });
+      }
     }
     sync();
   }

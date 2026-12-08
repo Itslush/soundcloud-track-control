@@ -8,6 +8,7 @@ import { syncTempoRange } from './tempo-range.js';
 import { readTempoIncrement, validTempoIncrement, tempoIncrementKey } from './tempo-increment.js';
 import { readPitchSettings, validPitchSettings, pitchSettingsKey } from './tempo-pitch-settings.js';
 import { createTempoLibrary } from '../library/tempo-library.js';
+import { createOpticalGlassSvg } from '../appearance/optical-glass.js';
 import { peakProtectionKey, readPeakProtection } from '../audio/pitch-quality.mjs';
 
 export function createTempoControls({
@@ -44,13 +45,10 @@ export function createTempoControls({
     `;
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = controlsTemplate({
-      MIN,
-      MAX,
-      SLIDER_MAX,
-      SLIDER_STEP,
-      SLIDER_STEPS,
-      sliderTicks,
+      MIN, MAX, SLIDER_MAX, SLIDER_STEP, SLIDER_STEPS, sliderTicks,
     });
+    const opticsSvg = createOpticalGlassSvg(document, 'tempo-shadow');
+    if (opticsSvg) { root.append(opticsSvg); host.dataset.tempoOptics = 'svg'; }
     const get = (selector) => root.querySelector(selector);
     ui = {
       host,
@@ -85,6 +83,15 @@ export function createTempoControls({
       outputStatus: get('#output-status'),
       wasmToggle: get('#use-wasm'),
       peakToggle: get('#peak-protection'),
+      quickShift: get('#quick-key-shift'),
+      shiftField: get('#key-shift'),
+      faderValue: get('.fader-value'),
+      incrementInput: get('#tempo-increment'),
+      crossfadeToggle: get('#crossfade'),
+      crossfadeOptions: get('.crossfade-options'),
+      crossfadeSeconds: get('#crossfade-seconds'),
+      crossfadeValue: get('#crossfade-value'),
+      crossfadeStatus: get('#crossfade-status'),
     };
     Object.assign(ui, {
       render,
@@ -842,6 +849,7 @@ export function createTempoControls({
       ui.settings.showPopover();
     }
     ui.extras?.onSettingsOpen();
+    render();
     const choosing = ui.settings.hasAttribute('data-choosing-style');
     settingsTabs?.setChooserMode(choosing);
     if (choosing) {
@@ -866,45 +874,14 @@ export function createTempoControls({
   }
 
   function render() {
-    if (!ui) {
-      return;
-    }
-    ui.wasmStatus.textContent =
-      services.bufferedAudio?.label() || services.wasmAudio.label();
-    ui.pitchToggle.checked = settings.preserveKey;
+    if (!ui) return;
+    const settingsOpen = !ui.settings.hidden;
     const increment = readTempoIncrement();
-    const incrementInput = ui.root.querySelector('#tempo-increment');
-    if (ui.root.activeElement !== incrementInput)
-      incrementInput.value = String(increment);
-    ui.stepUp.setAttribute(
-      'aria-label',
-      `Increase speed by ${increment}×; Shift for 0.01×`,
-    );
-    ui.stepDown.setAttribute(
-      'aria-label',
-      `Decrease speed by ${increment}×; Shift for 0.01×`,
-    );
-    const crossfadeOn = services.crossfade?.enabled() ?? false;
-    ui.root.querySelector('#crossfade').checked = crossfadeOn;
-    const crossfadeOptions = ui.root.querySelector('.crossfade-options');
-    if (crossfadeOptions) crossfadeOptions.hidden = !crossfadeOn;
-    ui.root.querySelector('#crossfade-seconds').value = String(
-      services.crossfade?.seconds() ?? 5,
-    );
-    ui.root.querySelector('#crossfade-seconds').disabled = !crossfadeOn;
-    syncTempoRange(ui.root.querySelector('#crossfade-seconds'));
-    ui.root.querySelector('#crossfade-value').value =
-      `${services.crossfade?.seconds() ?? 5} seconds`;
-    ui.root.querySelector('#crossfade-status').textContent =
-      services.crossfade?.label() ?? '';
-    ui.outputStatus.textContent =
-      services.outputLevel.value() > 0 &&
-      ![...services.references].some((ref) => {
-        const audio = ref.deref();
-        return audio && services.wasmAudio.hasGraph(audio);
-      })
-        ? "Boost needs the player's audio connection. Start playback; reload SoundCloud if it stays unavailable."
-        : '';
+    const setAttr = (el, k, v) => {
+      if (el.getAttribute(k) !== v) el.setAttribute(k, v);
+    };
+    setAttr(ui.stepUp, 'aria-label', `Increase speed by ${increment}×; Shift for 0.01×`);
+    setAttr(ui.stepDown, 'aria-label', `Decrease speed by ${increment}×; Shift for 0.01×`);
     const text = actions.formatRate(playback.rate);
     const shift = services.timeline.keyShift() ?? playback.keyShift;
     services.trackVisuals.pitch(
@@ -918,63 +895,56 @@ export function createTempoControls({
       ? `${text} · Preserve key${shift ? ` · key shift ${shift > 0 ? '+' : ''}${shift} st` : ''}`
       : `${text} · natural pitch ${pitchText}`;
     const sliderRate = actions.clamp(
-      Math.round(Math.min(playback.rate, Number(ui.slider.max)) / 0.025) *
-        0.025,
+      Math.round(Math.min(playback.rate, Number(ui.slider.max)) / 0.025) * 0.025,
     );
     ui.stepUp.disabled = playback.rate >= MAX;
     ui.stepDown.disabled = playback.rate <= MIN;
-    if (ui.slider.valueAsNumber !== sliderRate) {
-      ui.slider.value = String(sliderRate);
-    }
+    if (ui.slider.valueAsNumber !== sliderRate) ui.slider.value = String(sliderRate);
     syncTempoRange(ui.slider);
-    ui.dial.setAttribute('aria-valuenow', String(playback.rate));
-    const shiftField = ui.root.querySelector('#key-shift');
-    if (ui.root.activeElement !== shiftField)
-      shiftField.value = String(
-        services.timeline.keyShift() ?? playback.keyShift,
-      );
-    const quickShift = ui.root.querySelector('#quick-key-shift');
-    if (ui.root.activeElement !== quickShift)
-      quickShift.value = String(Math.round(shift * 1000) / 1000);
-    ui.syncFields?.();
-    ui.dial.setAttribute('aria-valuetext', description);
-    ui.dial.style.setProperty(
-      '--dial-angle',
-      `${Math.log2(playback.rate) * 67.5}deg`,
-    );
-    ui.dial.style.setProperty(
-      '--dial-unfilled',
-      String(50 - Math.log2(playback.rate) * 25),
-    );
-    ui.root.querySelector('.fader-value').textContent = actions.formatRate(
-      playback.rate,
-    );
+    if (!ui.dial.hidden) {
+      setAttr(ui.dial, 'aria-valuenow', String(playback.rate));
+      setAttr(ui.dial, 'aria-valuetext', description);
+      ui.dial.style.setProperty('--dial-angle', `${Math.log2(playback.rate) * 67.5}deg`);
+      ui.dial.style.setProperty('--dial-unfilled', String(50 - Math.log2(playback.rate) * 25));
+    }
+    const quickText = String(Math.round(shift * 1000) / 1000);
+    let quickChanged = false;
+    if (ui.root.activeElement !== ui.quickShift && ui.quickShift.value !== quickText) {
+      ui.quickShift.value = quickText;
+      quickChanged = true;
+    }
+    if (ui.root.activeElement !== ui.shiftField && ui.shiftField.value !== String(shift))
+      ui.shiftField.value = String(shift);
+    if (quickChanged && !settingsOpen) ui.syncFields?.();
+    if (ui.faderValue.textContent !== text) ui.faderValue.textContent = text;
     const sliderDescription =
       playback.rate > Number(ui.slider.max)
         ? `Slider limit ${actions.formatRate(SLIDER_MAX)}; current speed ${description}. Use the number field for speeds above 2×`
         : `${description} · slider steps 0.025×`;
-    ui.slider.setAttribute('aria-valuetext', sliderDescription);
-    ui.slider.title = 'Tempo · double-click to reset';
-    if (ui.root.activeElement !== ui.rateNumber || !ui.editingNumber) {
-      ui.rateNumber.value = String(playback.rate);
-    }
-    ui.rateNumber.title =
-      playback.failure || 'Exact tempo · double-click to reset';
-    ui.rateNumber.setAttribute(
-      'aria-invalid',
-      String(Boolean(playback.failure)),
-    );
+    setAttr(ui.slider, 'aria-valuetext', sliderDescription);
+    if (ui.slider.title !== 'Tempo · double-click to reset')
+      ui.slider.title = 'Tempo · double-click to reset';
+    const rateText = String(playback.rate);
+    if (
+      (ui.root.activeElement !== ui.rateNumber || !ui.editingNumber) &&
+      ui.rateNumber.value !== rateText
+    )
+      ui.rateNumber.value = rateText;
+    const numTitle = playback.failure || 'Exact tempo · double-click to reset';
+    if (ui.rateNumber.title !== numTitle) ui.rateNumber.title = numTitle;
+    setAttr(ui.rateNumber, 'aria-invalid', String(Boolean(playback.failure)));
     ui.unit.hidden = Boolean(playback.failure);
     ui.error.hidden = !playback.failure;
-    ui.error.title = playback.failure;
+    if (ui.error.title !== playback.failure) ui.error.title = playback.failure;
     const state =
       playback.savedRate === null
         ? 'unsaved'
         : playback.savedRate === playback.rate
           ? 'saved'
           : 'modified';
-    ui.memory.dataset.state = playback.storageFailure ? 'error' : state;
-    ui.memory.setAttribute('aria-pressed', String(playback.savedRate !== null));
+    const memState = playback.storageFailure ? 'error' : state;
+    if (ui.memory.dataset.state !== memState) ui.memory.dataset.state = memState;
+    setAttr(ui.memory, 'aria-pressed', String(playback.savedRate !== null));
     let label = !playback.trackKey
       ? 'Settings'
       : state === 'saved'
@@ -982,15 +952,41 @@ export function createTempoControls({
         : state === 'modified'
           ? 'Update saved tempo'
           : 'Save tempo';
-    if (playback.storageFailure) {
-      label = playback.storageFailure;
+    if (playback.storageFailure) label = playback.storageFailure;
+    if (ui.memory.title !== label) ui.memory.title = label;
+    setAttr(ui.memory, 'aria-label', label);
+    const wasmLabel =
+      services.bufferedAudio?.label() || services.wasmAudio.label();
+    if (ui.wasmStatus.textContent !== wasmLabel)
+      ui.wasmStatus.textContent = wasmLabel;
+    if (settingsOpen) {
+      ui.pitchToggle.checked = settings.preserveKey;
+      if (ui.root.activeElement !== ui.incrementInput)
+        ui.incrementInput.value = String(increment);
+      if (ui.root.activeElement !== ui.shiftField)
+        ui.shiftField.value = String(shift);
+      const crossfadeOn = services.crossfade?.enabled() ?? false;
+      ui.crossfadeToggle.checked = crossfadeOn;
+      if (ui.crossfadeOptions) ui.crossfadeOptions.hidden = !crossfadeOn;
+      ui.crossfadeSeconds.value = String(services.crossfade?.seconds() ?? 5);
+      ui.crossfadeSeconds.disabled = !crossfadeOn;
+      syncTempoRange(ui.crossfadeSeconds);
+      ui.crossfadeValue.value = `${services.crossfade?.seconds() ?? 5} seconds`;
+      ui.crossfadeStatus.textContent = services.crossfade?.label() ?? '';
+      ui.outputStatus.textContent =
+        services.outputLevel.value() > 0 &&
+        ![...services.references].some((ref) => {
+          const audio = ref.deref();
+          return audio && services.wasmAudio.hasGraph(audio);
+        })
+          ? "Boost needs the player's audio connection. Start playback; reload SoundCloud if it stays unavailable."
+          : '';
+      ui.syncFields?.();
+      ui.extras?.sync();
     }
-    ui.memory.title = label;
-    ui.memory.setAttribute('aria-label', label);
     actions.afterRender(
       `${text} · ${actions.preservesKey() ? 'Preserve key' : pitchText}`,
     );
-    ui.extras?.sync();
   }
 
   return createView();

@@ -36,10 +36,31 @@ export const tempoExtrasStyle = `
 .diagnostics-group > summary {
   font-weight: 600;
 }
-.crossfade-options {
+.crossfade-options,
+.revamp-options {
   display: grid;
   gap: 6px;
   margin-top: 8px;
+}
+.revamp-options {
+  padding-left: 12px;
+  margin-bottom: 6px;
+  border-left: 1px solid color-mix(in srgb, var(--tempo-fg) 16%, transparent);
+}
+.beta-badge {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tempo-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--tempo-accent) 14%, transparent);
+  color: var(--tempo-accent-ink, var(--tempo-accent));
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+.accent-label .tempo-choice {
+  width: 156px;
 }
 .star-speed-wrap {
   margin-top: 8px;

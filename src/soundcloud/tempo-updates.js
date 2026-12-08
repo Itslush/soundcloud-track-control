@@ -29,16 +29,19 @@ export function showReleaseNotice(ui, VERSION, WEBSITE) {
       max-width: calc(100vw - 32px);
       box-sizing: border-box;
       padding: 12px 16px;
-      border: 1px solid var(--tempo-glass-border, color-mix(in srgb, var(--tempo-fg, #fff) 16%, transparent));
-      border-radius: 12px;
+      border: 1px solid var(--tempo-glass-border, color-mix(in srgb, var(--tempo-fg, #fff) 18%, transparent));
+      border-radius: 14px;
       background: var(--tempo-glass-bg, var(--tempo-surface, #303030));
-      -webkit-backdrop-filter: blur(20px) saturate(175%);
-      backdrop-filter: blur(20px) saturate(175%);
-      box-shadow: 0 12px 32px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 12%);
+      -webkit-backdrop-filter: blur(10px) saturate(145%);
+      backdrop-filter: blur(10px) saturate(145%);
+      box-shadow: var(--tempo-glass-shadow, 0 16px 40px rgb(0 0 0 / 38%), inset 0 1.5px 3px rgb(255 255 255 / 26%));
       color: var(--tempo-fg, #fff);
       font-size: 13px;
       line-height: 1.5;
       font-family: inherit;
+    }
+    :host([data-tempo-optics='svg']) .release-notice {
+      backdrop-filter: url(#tempo-shadow-crystal-bar) blur(6px) saturate(145%);
     }
     .release-notice a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
     .release-notice button {

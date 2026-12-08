@@ -1,9 +1,11 @@
 import { artworkFilter } from '../appearance/artwork-filter.js';
 
 const trackCardSelector =
-  '.playableTile, .sound, .queueItemView, .soundBadge, .trackItem';
+  '.playableTile, .sound, .queueItemView, .soundBadge, .trackItem, .compactTrackListItem';
 const trackCardTitleSelector =
-  'a.playableTile__mainHeading, .playableTile__mainHeading a, a.soundTitle__title, a.queueItemView__title, .queueItemView__title a, a.soundBadge__titleLink, a.trackItem__trackTitle';
+  'a.playableTile__mainHeading, .playableTile__mainHeading a, a.soundTitle__title, a.queueItemView__title, .queueItemView__title a, a.soundBadge__titleLink, a.trackItem__trackTitle, a.compactTrackListItem__trackTitle, .compactTrackListItem__content a[href]';
+const trackCardArtworkSelector =
+  '.playableTile__artwork .image, .sound__coverArt .image, .queueItemView__artwork .image, .soundBadge__avatar .image, .soundBadge__artwork .image, .trackItem__image .image, .trackItem__artwork .image, .compactTrackListItem__image .image, .trackItem__image, .compactTrackListItem__image';
 
 export function cardTrack(element, parseTrackKey) {
   const card = element.closest(trackCardSelector);
@@ -24,6 +26,7 @@ export function createPageArtwork({
   readEmbeddedPages,
 }) {
   const pageArtwork = new Map();
+  const playlistHeroes = new Map();
   const tracks = new Map();
   const savedRates = new Map();
   const changedTracks = new Set();
@@ -67,7 +70,7 @@ export function createPageArtwork({
     }
   }
 
-  function collectArtworkTargets(page, targets) {
+  function collectArtworkTargets(page, targets, heroTargets) {
     for (const link of page.querySelectorAll('a[href]')) {
       if (link.closest('.playControls')) {
         continue;
@@ -88,11 +91,13 @@ export function createPageArtwork({
         visual && !['IMG', 'SVG'].includes(visual.tagName) ? visual : link;
       targets.set(artwork, key);
     }
+    const playlistTrackKeys = new Set();
     for (const card of page.querySelectorAll(trackCardSelector)) {
       const key = cardTrack(card, parseTrackKey);
-      const artwork = card.querySelector(
-        '.playableTile__artwork .image, .sound__coverArt .image, .queueItemView__artwork .image, .soundBadge__avatar .image, .trackItem__artwork .image',
-      );
+      if (key && card.matches('.trackItem')) {
+        playlistTrackKeys.add(key);
+      }
+      const artwork = card.querySelector(trackCardArtworkSelector);
       if (key && artwork && !targets.has(artwork)) {
         targets.set(artwork, key);
       }
@@ -115,6 +120,14 @@ export function createPageArtwork({
           if (artwork) targets.set(artwork, pageKey);
         }
       }
+    } else if (playlistTrackKeys.size) {
+      page
+        .querySelectorAll(
+          '.listenArtworkWrapper .image, .fullHero__artwork .image',
+        )
+        .forEach((artwork) => {
+          if (!targets.has(artwork)) heroTargets.set(artwork, playlistTrackKeys);
+        });
     }
   }
 
@@ -125,10 +138,51 @@ export function createPageArtwork({
     entry.overlay = null;
   }
 
+  function applyHue(artwork, entry, hue) {
+    const image = artwork.querySelector('.image__full, img');
+    if (entry.image !== image) {
+      clearHue(entry);
+      entry.image = image;
+      entry.nativeFilter = image?.style.filter || '';
+    }
+    if (image) {
+      const filter = [entry.nativeFilter, hue].filter(Boolean).join(' ');
+      if (image.style.filter !== filter) image.style.filter = filter;
+    } else if (hue) {
+      if (!entry.overlay) {
+        const overlay = artwork.ownerDocument.createElement('span');
+        overlay.className = 'soundcloud-tempo-page-hue';
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.style.cssText =
+          'position:absolute;inset:0;pointer-events:none;background-size:cover;background-position:center;z-index:1';
+        entry.overlay = overlay;
+        if (
+          artwork.ownerDocument.defaultView.getComputedStyle(artwork)
+            .position === 'static'
+        ) {
+          artwork.classList.add('soundcloud-tempo-page-position');
+          entry.positioned = true;
+        }
+        artwork.append(overlay);
+      }
+      const background =
+        artwork.ownerDocument.defaultView.getComputedStyle(
+          artwork,
+        ).backgroundImage;
+      if (entry.overlay.style.backgroundImage !== background)
+        entry.overlay.style.backgroundImage = background;
+      if (entry.overlay.style.filter !== hue) entry.overlay.style.filter = hue;
+    } else if (entry.overlay) {
+      entry.overlay.remove();
+      entry.overlay = null;
+    }
+  }
+
   function collectPageArtwork() {
     const targets = new Map();
+    const heroTargets = new Map();
     for (const page of [document, ...(readEmbeddedPages()?.documents() || [])])
-      collectArtworkTargets(page, targets);
+      collectArtworkTargets(page, targets, heroTargets);
     for (const [artwork, entry] of pageArtwork) {
       if (targets.get(artwork) !== entry.key) {
         clearHue(entry);
@@ -149,6 +203,20 @@ export function createPageArtwork({
           .forEach((badge) => badge.remove());
         pageArtwork.set(artwork, { key, badge: null, positioned: false });
       }
+    }
+    for (const [artwork, entry] of playlistHeroes) {
+      if (!heroTargets.has(artwork)) {
+        clearHue(entry);
+        if (entry.positioned) {
+          artwork.classList.remove('soundcloud-tempo-page-position');
+        }
+        playlistHeroes.delete(artwork);
+      }
+    }
+    for (const [artwork, keys] of heroTargets) {
+      const existing = playlistHeroes.get(artwork);
+      if (existing) existing.keys = keys;
+      else playlistHeroes.set(artwork, { keys, positioned: false });
     }
     tracks.clear();
     savedRates.clear();
@@ -193,54 +261,24 @@ export function createPageArtwork({
       preserve,
       failed: Boolean(failure),
     };
+    const activeHue =
+      trackKey && !failure ? artworkFilter(rate, shift, preserve) : '';
+    if (full || playbackChanged) {
+      for (const [artwork, entry] of playlistHeroes) {
+        if (!artwork.isConnected) {
+          playlistHeroes.delete(artwork);
+          continue;
+        }
+        applyHue(artwork, entry, entry.keys.has(trackKey) ? activeHue : '');
+      }
+    }
     for (const [artwork, entry] of targets) {
       if (!artwork.isConnected) {
         pageArtwork.delete(artwork);
         tracks.get(entry.key)?.delete(artwork);
         continue;
       }
-      const hue =
-        entry.key === trackKey && !failure
-          ? artworkFilter(rate, shift, preserve)
-          : '';
-      const image = artwork.querySelector('.image__full, img');
-      if (entry.image !== image) {
-        clearHue(entry);
-        entry.image = image;
-        entry.nativeFilter = image?.style.filter || '';
-      }
-      if (image) {
-        const filter = [entry.nativeFilter, hue].filter(Boolean).join(' ');
-        if (image.style.filter !== filter) image.style.filter = filter;
-      } else if (hue) {
-        if (!entry.overlay) {
-          const overlay = artwork.ownerDocument.createElement('span');
-          overlay.className = 'soundcloud-tempo-page-hue';
-          overlay.setAttribute('aria-hidden', 'true');
-          overlay.style.cssText =
-            'position:absolute;inset:0;pointer-events:none;background-size:cover;background-position:center;z-index:1';
-          entry.overlay = overlay;
-          if (
-            artwork.ownerDocument.defaultView.getComputedStyle(artwork)
-              .position === 'static'
-          ) {
-            artwork.classList.add('soundcloud-tempo-page-position');
-            entry.positioned = true;
-          }
-          artwork.append(overlay);
-        }
-        const background =
-          artwork.ownerDocument.defaultView.getComputedStyle(
-            artwork,
-          ).backgroundImage;
-        if (entry.overlay.style.backgroundImage !== background)
-          entry.overlay.style.backgroundImage = background;
-        if (entry.overlay.style.filter !== hue)
-          entry.overlay.style.filter = hue;
-      } else if (entry.overlay) {
-        entry.overlay.remove();
-        entry.overlay = null;
-      }
+      applyHue(artwork, entry, entry.key === trackKey ? activeHue : '');
       if (!savedRates.has(entry.key)) {
         savedRates.set(entry.key, readSavedRate(entry.key));
       }

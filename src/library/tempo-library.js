@@ -7,6 +7,10 @@ import { validOutputDb } from '../audio/output-level.mjs';
 import { defaultTempoIncrement, validTempoIncrement } from '../controls/tempo-increment.js';
 
 import {
+  ACCENT_MODES,
+  THEME_MODES,
+} from '../appearance/soundcloud-themes.js';
+import {
   defaultPitchSettings,
   validPitchSettings,
 } from '../controls/tempo-pitch-settings.js';
@@ -21,6 +25,12 @@ export function createTempoStore(api) {
     applySaved: true,
     keepTempo: false,
     keepPitch: true,
+    appearance: 'native',
+    accent: 'auto',
+    uiRevamp: false,
+    hideUpsells: false,
+    focusFeed: false,
+    ambientGlow: true,
     controlStyle: 'slider',
     tempoIncrement: defaultTempoIncrement,
     showKey: true,
@@ -214,7 +224,9 @@ export function createTempoStore(api) {
       try {
         const value = JSON.parse(raw);
         result[name] = validPreference(name, value) ? value : fallback;
-      } catch {}
+      } catch {
+        result[name] = validPreference(name, raw) ? raw : fallback;
+      }
     }
     return result;
   }
@@ -260,6 +272,8 @@ export function createTempoStore(api) {
       return Number.isInteger(value) && value >= 1 && value <= 10;
     if (name === 'controlStyle')
       return ['slider', 'dial', 'vertical'].includes(value);
+    if (name === 'appearance') return THEME_MODES.has(value);
+    if (name === 'accent') return ACCENT_MODES.has(value);
     if (name === 'pitchControls') return validPitchSettings(value);
     if (name === 'pitchEngine') return validPitchEngine(value);
     if (name === 'tempoIncrement') return validTempoIncrement(value);
@@ -371,8 +385,14 @@ export function createTempoStore(api) {
           JSON.stringify(entry.cues),
         ]);
     }
+    const rawStringPrefs = new Set(['appearance', 'accent', 'controlStyle']);
     for (const [name, value] of Object.entries(data.preferences))
-      changes.push(['soundcloud.tempo.' + name, JSON.stringify(value)]);
+      changes.push([
+        'soundcloud.tempo.' + name,
+        rawStringPrefs.has(name) && typeof value === 'string'
+          ? value
+          : JSON.stringify(value),
+      ]);
     const before = new Map(
       changes.map(([key]) => [key, storage().getItem(key)]),
     );

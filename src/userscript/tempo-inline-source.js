@@ -4,6 +4,7 @@ import { readPeakProtection } from '../audio/pitch-quality.mjs';
 import * as audioModules from '../audio/index.mjs';
 import { syncTempoRange } from '../controls/tempo-range.js';
 import { createTempoAppearance } from '../appearance/tempo-appearance.js';
+import { findArtworkUrl } from '../appearance/soundcloud-themes.js';
 import { createStretchNode } from '../soundcloud/tempo-dependency.js';
 import { createOutputLevel } from '../soundcloud/tempo-output.js';
 import { createWasmAudio } from '../soundcloud/tempo-wasm.js';
@@ -164,6 +165,12 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   function syncTrack() {
     const next = currentTrackKey();
     if (next === trackKey) {
+      if (appearance?.needsArtwork?.()) {
+        appearance.updateArtwork(
+          findArtworkUrl(document),
+          next || location.pathname,
+        );
+      }
       return false;
     }
     bufferedAudio?.changeTrack(trackKey, next);
@@ -189,6 +196,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
     trackKey = next;
     timeline?.changeTrack(next);
     extras?.deckTools?.syncTrack();
+    appearance?.updateArtwork(findArtworkUrl(document), next || location.pathname);
     if (!next) {
       savedRate = null;
       render();
@@ -470,6 +478,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
           ui.copyToggle.checked = copyLinksEnabled();
           outputLevel.reload();
           crossfade.reload();
+          appearance.reloadFromStorage?.();
           extras?.importSettings();
           timeline.refreshSaved(trackKey);
           updateAll();
@@ -622,6 +631,8 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
       ui.root.querySelector('#star-speed-value').value =
         `${appearance.speed()}×`;
       ui.settingsStatus.textContent = '';
+      ui.extras?.syncAppearance?.();
+      appearance.updateArtwork(findArtworkUrl(document), trackKey || location.pathname);
       syncTheme();
       syncMixerTheme();
     },
@@ -655,11 +666,11 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
       extras?.djMode?.attachDocument(doc);
       return () => extras?.djMode?.detachDocument(doc);
     },
-    appearance(doc) {
+    appearance(doc, options) {
       try {
-        return appearance.attachDocument(doc);
+        return appearance.attachDocument(doc, options);
       } catch {
-        if (ui && appearance.mode() !== 'native')
+        if (!options?.widget && ui && appearance.mode() !== 'native')
           ui.settingsStatus.textContent =
             'Theme unavailable in this track view.';
       }
@@ -892,7 +903,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
     shareLink: timeline.shareLink,
   });
   const relevantNodes =
-    'a[href], audio, .image, .playControls, .playControls__elements, .playableTile, .sound, .queueItemView, .soundBadge, .trackItem';
+    'a[href], audio, .image, .playControls, .playControls__elements, .playableTile, .sound, .queueItemView, .soundBadge, .trackItem, .compactTrackListItem';
   const ownedNodes =
     '#soundcloud-tempo-control, #soundcloud-tempo-artwork-indicator, .soundcloud-tempo-page-indicator, .tempo-dj-pills, #soundcloud-tempo-dj-style';
 
@@ -940,7 +951,15 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
     scheduleRefresh();
     syncTheme();
   });
-  const themeObserver = new MutationObserver(syncTheme);
+  let themeFrame = 0;
+  function scheduleThemeSync() {
+    if (themeFrame) return;
+    themeFrame = requestAnimationFrame(() => {
+      themeFrame = 0;
+      syncTheme();
+    });
+  }
+  const themeObserver = new MutationObserver(scheduleThemeSync);
   function observeTheme() {
     for (const element of [document.documentElement, document.body]) {
       if (element)
@@ -951,6 +970,8 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
             'style',
             'data-theme',
             'data-tempo-appearance',
+            'data-tempo-accent',
+            'data-tempo-ui',
           ],
         });
     }

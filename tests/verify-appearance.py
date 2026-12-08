@@ -81,8 +81,60 @@ def fixture(browser):
         expect(page.locator(f'html[{ATTRIBUTE}]')).to_have_count(0)
         expect(page.locator('body')).to_have_css('background-color', original)
         second.close()
+        # Verify new SoundCloud themes, accent override, and Experimental UI toggle + sub-options.
         page.locator('.settings-button').click()
         page.locator('[data-settings-tab="appearance"]').click()
+        for mode, expected_bg in [
+            ('frost', 'rgb(233, 238, 245)'),
+            ('paper', 'rgb(244, 239, 230)'),
+            ('matcha', 'rgb(237, 242, 236)'),
+            ('midnight', 'rgb(8, 11, 22)'),
+            ('tape', 'rgb(18, 14, 11)'),
+            ('abyss', 'rgb(4, 11, 15)'),
+            ('velvet', 'rgb(17, 8, 16)'),
+        ]:
+            theme(page, mode)
+            expect(page.locator('body')).to_have_css('background-color', expected_bg)
+            assert text_contrast(page.locator('#tempo-settings')) >= 4.5
+        for glass in ['prism', 'dome', 'frost', 'crystal']:
+            page.locator(f'input[name="glass-style"][value="{glass}"]').check(force=True)
+            expect(page.locator('#soundcloud-tempo-control')).to_have_attribute('data-tempo-glass', glass)
+            assert 'blur(' in page.locator('#tempo-settings').evaluate('e => getComputedStyle(e).backdropFilter')
+        theme(page, 'adaptive')
+        expect(page.locator('html')).to_have_attribute(ATTRIBUTE, 'adaptive')
+        page.locator('#accent-color').select_option('cyan', force=True)
+        expect(page.locator('html')).to_have_attribute('data-tempo-accent', 'cyan')
+        expect(page.locator('#ui-revamp')).not_to_be_checked()
+        expect(page.locator('.revamp-options')).to_be_hidden()
+        page.locator('#ui-revamp').check()
+        expect(page.locator('html')).to_have_attribute('data-tempo-ui', 'modern')
+        expect(page.locator('html')).to_have_attribute('data-tempo-ambient', 'true')
+        expect(page.locator('.revamp-options')).to_be_visible()
+        # Every native secondary button in the frosted footer bar must stay transparent.
+        assert page.evaluate('''() => {
+            const btns = [...document.querySelectorAll('.playControls button:not(.playControls__play)')];
+            return btns.every(b => getComputedStyle(b).backgroundColor === 'rgba(0, 0, 0, 0)');
+        }''')
+        page.locator('#ui-hide-upsells').check()
+        page.locator('#ui-focus-feed').check()
+        expect(page.locator('html')).to_have_attribute('data-tempo-hide-upsells', 'true')
+        expect(page.locator('html')).to_have_attribute('data-tempo-focus-feed', 'true')
+        page.reload()
+        expect(page.locator('html')).to_have_attribute(ATTRIBUTE, 'adaptive')
+        expect(page.locator('html')).to_have_attribute('data-tempo-accent', 'cyan')
+        expect(page.locator('html')).to_have_attribute('data-tempo-ui', 'modern')
+        expect(page.locator('html')).to_have_attribute('data-tempo-hide-upsells', 'true')
+        expect(page.locator('html')).to_have_attribute('data-tempo-focus-feed', 'true')
+        page.locator('.settings-button').click()
+        page.locator('[data-settings-tab="appearance"]').click()
+        page.locator('#ui-revamp').uncheck()
+        expect(page.locator('html[data-tempo-ui]')).to_have_count(0)
+        expect(page.locator('html[data-tempo-hide-upsells]')).to_have_count(0)
+        expect(page.locator('html[data-tempo-focus-feed]')).to_have_count(0)
+        page.locator('#accent-color').select_option('auto', force=True)
+        expect(page.locator('html[data-tempo-accent]')).to_have_count(0)
+        theme(page, 'native')
+        expect(page.locator('body')).to_have_css('background-color', original)
         for host_theme in ['dark', 'light']:
             page.locator('body').evaluate('(el, light) => el.classList.toggle("light", light)', host_theme == 'light')
             native = page.locator('body').evaluate('el => getComputedStyle(el).backgroundColor')

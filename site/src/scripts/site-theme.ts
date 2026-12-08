@@ -1,6 +1,11 @@
-export {};
+import { createOpticalGlassSvg } from '../../../src/appearance/optical-glass.js';
 
 const key = 'soundcloud.tempo.siteTheme';
+const optics = createOpticalGlassSvg(document, 'tempo');
+if (optics) {
+  document.body.append(optics);
+  document.documentElement.dataset.tempoOptics = 'svg';
+}
 const buttons =
   document.querySelectorAll<HTMLButtonElement>('[data-site-theme]');
 const status = document.querySelector('#site-theme-status');

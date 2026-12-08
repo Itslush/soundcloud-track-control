@@ -169,14 +169,18 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
   let clipper = null;
   let analyser = null;
   let meterData = null;
-  let lastTail = null;
+  let meterActive = false;
+  let routeMask = -1;
   let peakHold = 0;
   let clipped = false;
   let disposed = false;
 
   const setParam = (param, value) => {
     if (!param) return;
-    if (typeof param.setTargetAtTime === 'function' && context.currentTime !== undefined) {
+    if (
+      typeof param.setTargetAtTime === 'function' &&
+      context.currentTime !== undefined
+    ) {
       try {
         param.setValueAtTime(value, context.currentTime);
         return;
@@ -187,43 +191,46 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
 
   function connectRoute() {
     if (disposed || !input || !destination) return;
-    for (const node of [input, bassNode, djNode, dryGain, wetGain, convolver, wetSum, clipper, analyser]) {
-      disconnectSafely(node);
-    }
+    const activeFilter =
+      Math.abs(fx.filter) >= 0.005 &&
+      typeof context.createBiquadFilter === 'function';
+    const activeBass =
+      fx.bassDb > 0 && typeof context.createBiquadFilter === 'function';
+    const activeSpace =
+      fx.space > 0 &&
+      typeof context.createConvolver === 'function' &&
+      typeof context.createBuffer === 'function';
+    const activeClip =
+      fx.softClip && typeof context.createWaveShaper === 'function';
+    const nextMask =
+      (activeBass ? 1 : 0) |
+      (activeFilter ? 2 : 0) |
+      (activeSpace ? 4 : 0) |
+      (activeClip ? 8 : 0) |
+      (meterActive && analyser ? 16 : 0);
 
-    const activeFilter = Math.abs(fx.filter) >= 0.005;
-    const activeBass = fx.bassDb > 0;
-    const activeSpace = fx.space > 0 && typeof context.createConvolver === 'function' && typeof context.createBuffer === 'function';
-    const activeClip = fx.softClip && typeof context.createWaveShaper === 'function';
-
-    let cursor = input;
-
-    if (activeBass && typeof context.createBiquadFilter === 'function') {
+    if (activeBass) {
       if (!bassNode) {
         bassNode = context.createBiquadFilter();
         bassNode.type = 'lowshelf';
         setParam(bassNode.frequency, 75);
       }
       setParam(bassNode.gain, fx.bassDb);
-      cursor.connect(bassNode);
-      cursor = bassNode;
     }
 
-    if (activeFilter && typeof context.createBiquadFilter === 'function') {
+    if (activeFilter) {
       if (!djNode) djNode = context.createBiquadFilter();
       if (fx.filter < 0) {
-        djNode.type = 'lowpass';
+        if (djNode.type !== 'lowpass') djNode.type = 'lowpass';
         const freq = 20000 * (160 / 20000) ** -fx.filter;
         setParam(djNode.frequency, freq);
         setParam(djNode.Q, 1.1 + 1.4 * Math.abs(fx.filter));
       } else {
-        djNode.type = 'highpass';
+        if (djNode.type !== 'highpass') djNode.type = 'highpass';
         const freq = 22 * (5500 / 22) ** fx.filter;
         setParam(djNode.frequency, freq);
         setParam(djNode.Q, 1.1 + 1.4 * fx.filter);
       }
-      cursor.connect(djNode);
-      cursor = djNode;
     }
 
     if (activeSpace) {
@@ -238,6 +245,44 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
       const preset = ROOM_PRESETS[fx.room] ?? ROOM_PRESETS.room;
       setParam(dryGain.gain, 1 - fx.space * 0.2);
       setParam(wetGain.gain, fx.space * preset.wetScale * 2);
+    }
+
+    if (activeClip && !clipper) {
+      clipper = context.createWaveShaper();
+      clipper.curve = softClipCurve();
+      try {
+        clipper.oversample = '2x';
+      } catch {}
+    }
+
+    // Only disconnect and rewire the audio graph when the active stage topology changes.
+    if (nextMask === routeMask) return;
+    routeMask = nextMask;
+
+    for (const node of [
+      input,
+      bassNode,
+      djNode,
+      dryGain,
+      wetGain,
+      convolver,
+      wetSum,
+      clipper,
+      analyser,
+    ]) {
+      disconnectSafely(node);
+    }
+
+    let cursor = input;
+    if (activeBass) {
+      cursor.connect(bassNode);
+      cursor = bassNode;
+    }
+    if (activeFilter) {
+      cursor.connect(djNode);
+      cursor = djNode;
+    }
+    if (activeSpace) {
       cursor.connect(dryGain);
       cursor.connect(convolver);
       convolver.connect(wetGain);
@@ -245,21 +290,12 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
       wetGain.connect(wetSum);
       cursor = wetSum;
     }
-
     if (activeClip) {
-      if (!clipper) {
-        clipper = context.createWaveShaper();
-        clipper.curve = softClipCurve();
-        try {
-          clipper.oversample = '2x';
-        } catch {}
-      }
       cursor.connect(clipper);
       cursor = clipper;
     }
 
-    lastTail = cursor;
-    if (analyser) {
+    if (meterActive && analyser) {
       cursor.connect(analyser);
       analyser.connect(destination);
     } else {
@@ -285,6 +321,9 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
         analyser = context.createAnalyser();
         analyser.fftSize = 1024;
         meterData = new Float32Array(analyser.fftSize);
+      }
+      if (!meterActive) {
+        meterActive = true;
         connectRoute();
       }
       let peak = 0;
@@ -308,6 +347,11 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
     resetPeakHold() {
       peakHold = 0;
       clipped = false;
+    },
+    releaseMeter() {
+      if (!meterActive || disposed) return;
+      meterActive = false;
+      connectRoute();
     },
     dispose() {
       disposed = true;

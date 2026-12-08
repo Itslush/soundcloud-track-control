@@ -1,6 +1,7 @@
 export function createFooterVisuals({ readUI, readPlayback, themeChanged }) {
   let lastHost;
   let lastTheme;
+  let lastOffset = '';
   function tempoLogo() {
     return `
       <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -25,93 +26,114 @@ export function createFooterVisuals({ readUI, readPlayback, themeChanged }) {
     const bar = ui.host.closest('.playControls');
     const reference =
       bar?.querySelector('.volume__button') || bar || document.body;
-    const foreground = getComputedStyle(reference).color;
-    const values = foreground.match(/[\d.]+/g)?.map(Number) || [34, 34, 34];
-    const dark = values.slice(0, 3).reduce((a, b) => a + b, 0) > 450;
-    ui.host.style.setProperty('--tempo-fg', foreground);
+    const refStyle = getComputedStyle(reference);
+    const rootStyle = getComputedStyle(document.documentElement);
+    const pageInk = rootStyle.getPropertyValue('--tempo-page-ink').trim();
+    const foreground = pageInk || refStyle.color;
+    const fontFamily = refStyle.fontFamily;
     const progress = bar?.querySelector('.playbackTimeline__progressBar');
-    const accent = progress && getComputedStyle(progress).backgroundColor;
+    const accent = progress ? getComputedStyle(progress).backgroundColor : '';
+    const surface = rootStyle.getPropertyValue('--tempo-page-surface').trim();
+    const pageAccent = rootStyle.getPropertyValue('--tempo-page-accent').trim();
     const nativeRail = progress?.getBoundingClientRect();
-    const controls = ui.root.querySelector('.controls').getBoundingClientRect();
-    const offset = nativeRail?.height
-      ? nativeRail.y + nativeRail.height / 2 - controls.y - controls.height / 2
-      : 0;
-    ui.host.style.setProperty(
-      '--tempo-rail-offset',
-      `${Math.abs(offset) <= 8 ? offset : 0}px`,
-    );
-    const resolvedAccent =
-      accent && accent !== 'rgba(0, 0, 0, 0)' ? accent : '#ff5500';
-    const isOrange =
-      resolvedAccent === 'rgb(255, 85, 0)' || resolvedAccent === '#ff5500';
-    ui.host.style.setProperty('--tempo-accent', resolvedAccent);
-    ui.host.style.setProperty(
-      '--tempo-accent-ink',
-      isOrange ? (dark ? '#ff9866' : '#9e3400') : resolvedAccent,
-    );
-    const surface = getComputedStyle(document.documentElement)
-      .getPropertyValue('--tempo-page-surface')
-      .trim();
-    const bg = surface || (dark ? '#303030' : '#f2f2f2');
-    ui.host.style.setProperty(
-      '--tempo-accent-hover',
-      surface ? (dark ? '#282828' : '#ededeb') : '#282828',
-    );
-    ui.host.style.setProperty(
-      '--tempo-selection-fg',
-      dark ? '#141414' : '#ffffff',
-    );
-    ui.host.style.setProperty('--tempo-track', dark ? '#888' : '#6d6d6d');
-    ui.host.style.setProperty('--tempo-surface', bg);
-    ui.host.style.setProperty(
-      '--tempo-border',
-      dark
-        ? bg === '#0b0b0b'
-          ? '#6c6c6c'
-          : bg === '#202020'
-            ? '#7c7c7c'
-            : '#909090'
-        : '#6e6e6e',
-    );
-    ui.host.style.setProperty(
-      '--tempo-btn-bg',
-      dark
-        ? bg === '#0b0b0b'
-          ? '#121212'
-          : bg === '#202020'
-            ? '#262626'
-            : '#363636'
-        : bg === '#ffffff'
-          ? '#f7f7f5'
-          : '#eaeaea',
-    );
-    ui.host.style.setProperty(
-      '--tempo-hover',
-      dark
-        ? bg === '#0b0b0b'
-          ? '#1c1c1c'
-          : bg === '#202020'
-            ? '#2c2c2c'
-            : '#3a3a3a'
-        : bg === '#ffffff'
-          ? '#ebebea'
-          : '#e0e0e0',
-    );
-    ui.host.style.setProperty('--tempo-accent-surface', surface || '#242424');
-    ui.host.style.colorScheme = dark ? 'dark' : 'light';
-    ui.host.style.fontFamily = getComputedStyle(reference).fontFamily;
+    const controls = ui.root.querySelector('.controls')?.getBoundingClientRect();
+    const offset =
+      nativeRail?.height && controls
+        ? nativeRail.y + nativeRail.height / 2 - controls.y - controls.height / 2
+        : 0;
+    const offsetValue = `${Math.abs(offset) <= 8 ? offset : 0}px`;
+    if (lastHost !== ui.host || lastOffset !== offsetValue) {
+      lastOffset = offsetValue;
+      ui.host.style.setProperty('--tempo-rail-offset', offsetValue);
+    }
+    const modern =
+      document.documentElement?.getAttribute?.('data-tempo-ui') === 'modern';
     const nextTheme = [
       foreground,
       accent,
-      dark,
+      pageAccent,
       surface,
-      ui.host.style.fontFamily,
+      fontFamily,
+      modern ? 'm' : '',
     ].join('|');
-    if (lastHost !== ui.host || lastTheme !== nextTheme) {
-      lastHost = ui.host;
-      lastTheme = nextTheme;
-      themeChanged();
-    }
+    if (lastHost === ui.host && lastTheme === nextTheme) return;
+    lastHost = ui.host;
+    lastTheme = nextTheme;
+    const hex = foreground.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)?.[1];
+    const values = hex
+      ? (hex.length === 3
+          ? [...hex].map((c) => parseInt(c + c, 16))
+          : [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)))
+      : foreground.match(/[\d.]+/g)?.map(Number) || [34, 34, 34];
+    const dark = values.slice(0, 3).reduce((a, b) => a + b, 0) > 450;
+    const style = ui.host.style;
+    style.setProperty('--tempo-fg', foreground);
+    const resolvedAccent =
+      pageAccent ||
+      (accent && accent !== 'rgba(0, 0, 0, 0)' ? accent : '#ff5500');
+    const isOrange =
+      resolvedAccent === 'rgb(255, 85, 0)' || resolvedAccent === '#ff5500';
+    style.setProperty('--tempo-accent', resolvedAccent);
+    style.setProperty(
+      '--tempo-accent-ink',
+      isOrange ? (dark ? '#ff9866' : '#9e3400') : resolvedAccent,
+    );
+    const bg = surface || (modern ? (dark ? '#18181b' : '#ffffff') : dark ? '#303030' : '#f2f2f2');
+    style.setProperty(
+      '--tempo-accent-hover',
+      surface
+        ? dark
+          ? `color-mix(in srgb, ${bg} 86%, #ffffff)`
+          : `color-mix(in srgb, ${bg} 92%, #000000)`
+        : '#282828',
+    );
+    style.setProperty('--tempo-selection-fg', dark ? '#141414' : '#ffffff');
+    style.setProperty('--tempo-track', dark ? '#888' : '#6d6d6d');
+    style.setProperty('--tempo-surface', bg);
+    style.setProperty(
+      '--tempo-border',
+      modern
+        ? `color-mix(in srgb, ${foreground} ${dark ? '12%' : '14%'}, transparent)`
+        : dark
+          ? bg === '#0b0b0b'
+            ? '#6c6c6c'
+            : bg === '#202020'
+              ? '#7c7c7c'
+              : `color-mix(in srgb, ${bg} 54%, #ffffff)`
+          : '#6e6e6e',
+    );
+    style.setProperty(
+      '--tempo-btn-bg',
+      modern
+        ? `color-mix(in srgb, ${foreground} ${dark ? '5.5%' : '4%'}, transparent)`
+        : dark
+          ? bg === '#0b0b0b'
+            ? '#121212'
+            : bg === '#202020'
+              ? '#262626'
+              : `color-mix(in srgb, ${bg} 92%, #ffffff)`
+          : bg === '#ffffff' || bg === '#fff'
+            ? '#f7f7f5'
+            : `color-mix(in srgb, ${bg} 94%, #000000)`,
+    );
+    style.setProperty(
+      '--tempo-hover',
+      modern
+        ? `color-mix(in srgb, ${foreground} ${dark ? '12%' : '9%'}, transparent)`
+        : dark
+          ? bg === '#0b0b0b'
+            ? '#1c1c1c'
+            : bg === '#202020'
+              ? '#2c2c2c'
+              : `color-mix(in srgb, ${bg} 86%, #ffffff)`
+          : bg === '#ffffff' || bg === '#fff'
+            ? '#ebebea'
+            : `color-mix(in srgb, ${bg} 89%, #000000)`,
+    );
+    style.setProperty('--tempo-accent-surface', surface || '#242424');
+    style.colorScheme = dark ? 'dark' : 'light';
+    style.fontFamily = fontFamily;
+    themeChanged();
   }
 
   function syncArtworkIndicator(description) {

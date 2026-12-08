@@ -4,6 +4,16 @@ export function registerPreserveProcessor(Module, name) {
     throw new Error(message);
   };
   const frame = (value) => Number.isSafeInteger(value) && value >= 0;
+  const clearChannels = (channels) => {
+    for (let c = 0; c < channels.length; c++) channels[c].fill(0);
+  };
+  const allFinite = (samples) => {
+    for (let i = 0; i < samples.length; i++) {
+      const v = samples[i];
+      if (!(v - v === 0)) return false;
+    }
+    return true;
+  };
 
   class PreserveProcessor extends AudioWorkletProcessor {
     constructor(options) {
@@ -127,10 +137,7 @@ export function registerPreserveProcessor(Module, name) {
         fail('Invalid preserved PCM block');
       const length = channels[0].length;
       const end = start + length;
-      if (
-        !frame(end) ||
-        channels.some((channel) => !channel.every(Number.isFinite))
-      )
+      if (!frame(end) || !allFinite(channels[0]) || !allFinite(channels[1]))
         fail('Preserved PCM must be finite and frame-bounded');
       const previous = this.buffers.at(-1);
       if (previous && previous.end !== start)
@@ -349,13 +356,19 @@ export function registerPreserveProcessor(Module, name) {
     process(inputs, outputs) {
       const channels = outputs[0];
       if (!channels?.length) return false;
-      for (const channel of channels) channel.fill(0);
-      if (this.disposed) return false;
-      if (!this.ready || this.failed || !this.windows.length) return true;
+      if (this.disposed) {
+        clearChannels(channels);
+        return false;
+      }
+      if (!this.ready || this.failed || !this.windows.length) {
+        clearChannels(channels);
+        return true;
+      }
       try {
         if (
           channels.length !== 2 ||
-          channels.some((channel) => channel.length !== QUANTUM)
+          channels[0].length !== QUANTUM ||
+          channels[1].length !== QUANTUM
         )
           fail('Preserved output must remain stereo render quanta');
         while (
@@ -364,16 +377,24 @@ export function registerPreserveProcessor(Module, name) {
         )
           this.windows.shift();
         if (!this.windows.length) {
+          clearChannels(channels);
           this.wasm._reset();
           this.port.postMessage({ type: 'stats', value: this.stats() });
           return true;
         }
         const analysisFrame = currentFrame + this.outputLatency;
         const first = this.windows[0];
-        if (analysisFrame < first.outputStartFrame) return true;
-        const window = this.windows.findLast(
-          (value) => value.outputStartFrame <= analysisFrame,
-        );
+        if (analysisFrame < first.outputStartFrame) {
+          clearChannels(channels);
+          return true;
+        }
+        let window;
+        for (let i = this.windows.length - 1; i >= 0; i--) {
+          if (this.windows[i].outputStartFrame <= analysisFrame) {
+            window = this.windows[i];
+            break;
+          }
+        }
         const index = Math.max(
           0,
           Math.min(
@@ -392,12 +413,11 @@ export function registerPreserveProcessor(Module, name) {
         this.updateViews();
         for (let channel = 0; channel < 2; channel++) {
           const result = this.outputViews[channel];
-          if (!result.every(Number.isFinite))
-            fail('Preserved output is not finite');
+          if (!allFinite(result)) fail('Preserved output is not finite');
           channels[channel].set(result);
         }
       } catch (error) {
-        for (const channel of channels) channel.fill(0);
+        clearChannels(channels);
         this.fatal(error);
       }
       return true;

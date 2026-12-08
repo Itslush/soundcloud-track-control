@@ -210,6 +210,61 @@ test('createMasterFx bypasses heavy nodes at defaults, wires active chain, and t
   assert.equal(fx.input.connections.size, 0);
 });
 
+test('createMasterFx keeps live topology intact on continuous parameter drags and releases idle meter', () => {
+  const { context } = makeAudioContext([0.2, -0.3]);
+  let disconnects = 0;
+  const origCreateGain = context.createGain;
+  context.createGain = () => {
+    const node = origCreateGain();
+    const origDisconnect = node.disconnect.bind(node);
+    node.disconnect = (...args) => {
+      disconnects += 1;
+      return origDisconnect(...args);
+    };
+    return node;
+  };
+  const fx = createMasterFx(context, context.destination, DEFAULT_FX);
+  fx.update({
+    bassDb: 3,
+    filter: -0.25,
+    space: 0.2,
+    room: 'room',
+    softClip: true,
+  });
+  const afterRoute = disconnects;
+  // Dragging sliders within the same active topology should only update AudioParams.
+  fx.update({
+    bassDb: 6,
+    filter: -0.6,
+    space: 0.45,
+    room: 'room',
+    softClip: true,
+  });
+  fx.update({
+    bassDb: 8.5,
+    filter: 0.35,
+    space: 0.15,
+    room: 'hall',
+    softClip: true,
+  });
+  assert.equal(disconnects, afterRoute);
+
+  // Peak meter attaches lazily on readPeak() and detaches cleanly on releaseMeter().
+  const peak1 = fx.readPeak();
+  assert.ok(peak1.peakHoldDb > -20);
+  const analyser = context.created.find((n) => n.kind === 'analyser');
+  assert.ok(analyser);
+  const meterFeed = context.created.find((n) => n.connections.has(analyser));
+  assert.ok(meterFeed);
+  fx.releaseMeter();
+  assert.equal(meterFeed.connections.has(analyser), false);
+  // Subsequent readPeak() transparently re-attaches the analyser.
+  const peak2 = fx.readPeak();
+  assert.ok(peak2.peakHoldDb > -20);
+  assert.equal(meterFeed.connections.has(analyser), true);
+  fx.dispose();
+});
+
 test('encodeWav produces valid RIFF/WAVE 16-bit PCM buffer', () => {
   const fakeBuffer = {
     numberOfChannels: 2,
@@ -279,6 +334,7 @@ test('LivePitch worklet schedule honors auto, punch and smooth pitch engine mode
   );
   const processor = new Processor({ outputChannelCount: [2] });
   await new Promise((resolve) => setImmediate(resolve));
+  processor.configure({ blockMs: 40, intervalMs: 10, splitComputation: true });
 
   processor.schedule({ active: true, semitones: -0.5, engine: 'auto' });
   assert.equal(processor.target, 0);
@@ -292,4 +348,65 @@ test('LivePitch worklet schedule honors auto, punch and smooth pitch engine mode
   assert.equal(processor.target, 1);
   processor.schedule({ active: true, semitones: -5.5, engine: 'auto' });
   assert.equal(processor.target, 0);
+});
+
+test('LivePitch worklet skips waveform pitch DSP during steady-state smooth spectral playback', async () => {
+  let Processor;
+  let waveCalls = 0;
+  class CountingWaveform {
+    reset() {}
+    setRate() {}
+    process() {
+      waveCalls += 1;
+    }
+  }
+  const wasm = {
+    HEAP8: new Int8Array(65536),
+    _main() {},
+    _configure() {},
+    _reset() {},
+    _inputLatency: () => 256,
+    _outputLatency: () => 128,
+    _setBuffers: () => 0,
+    _setTransposeSemitones() {},
+    _setFormantSemitones() {},
+    _setFormantBase() {},
+    _process() {},
+  };
+  const scope = {
+    sampleRate: 48000,
+    Float32Array,
+    AudioWorkletProcessor: class {
+      constructor() {
+        this.port = { postMessage() {} };
+      }
+    },
+    registerProcessor: (_, cls) => {
+      Processor = cls;
+    },
+    Module: async () => wasm,
+    WaveformPitch: CountingWaveform,
+  };
+  vm.runInNewContext(
+    `(${registerLivePitch})(Module, WaveformPitch, 'live-fastpath')`,
+    scope,
+  );
+  const processor = new Processor({ outputChannelCount: [2] });
+  await new Promise((resolve) => setImmediate(resolve));
+  processor.configure({ blockMs: 40, intervalMs: 10, splitComputation: true });
+
+  const inL = new Float32Array(128).fill(0.25);
+  const inR = new Float32Array(128).fill(-0.25);
+  const outL = new Float32Array(128);
+  const outR = new Float32Array(128);
+
+  processor.schedule({ active: true, semitones: -2, engine: 'smooth' });
+  processor.warmup = 0;
+  processor.blend = 0;
+  processor.process([[inL, inR]], [[outL, outR]]);
+  assert.equal(waveCalls, 0);
+
+  processor.schedule({ active: true, semitones: -2, engine: 'punch' });
+  processor.process([[inL, inR]], [[outL, outR]]);
+  assert.equal(waveCalls, 1);
 });

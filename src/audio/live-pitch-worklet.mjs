@@ -50,6 +50,7 @@ export function registerLivePitch(Module, Waveform, name) {
       this.semitones = 0;
       this.wasmIdle = false;
       this.fadeFrames = Math.round(sampleRate * 0.012);
+      this.invFade = 1 / this.fadeFrames;
     }
 
     schedule({ active, semitones = 0, engine = 'auto' }) {
@@ -76,7 +77,9 @@ export function registerLivePitch(Module, Waveform, name) {
       const input = inputs[0],
         count = out[0].length;
       const needWave = this.target || this.blend > 0;
-      this.wave.process(input, out, needWave ? this.ratio : 0);
+      if (needWave || this.engine !== 'smooth') {
+        this.wave.process(input, out, needWave ? this.ratio : 0);
+      }
       if (this.target && this.blend === 1) {
         this.wasmIdle = true;
         this.warmup = this.delay;
@@ -87,33 +90,35 @@ export function registerLivePitch(Module, Waveform, name) {
         this.wasm._setTransposeSemitones(this.semitones, 8000 / sampleRate);
         this.wasmIdle = false;
       }
-      for (let c = 0; c < this.channels; c++) {
+      const channels = this.channels;
+      const buffers = this.buffers;
+      for (let c = 0; c < channels; c++) {
         const source = input[c] ?? input[0];
-        if (source) this.buffers[c].set(source);
-        else this.buffers[c].fill(0, 0, count);
+        if (source) buffers[c].set(source);
+        else buffers[c].fill(0, 0, count);
       }
       this.wasm._process(count, count);
+      if (!this.target && this.blend === 0 && this.warmup === 0) {
+        for (let c = 0; c < channels; c++) {
+          out[c].set(buffers[c + channels].subarray(0, count));
+        }
+        return true;
+      }
+      const invFade = this.invFade;
+      const halfPi = Math.PI * 0.5;
       for (let i = 0; i < count; ++i) {
         if (this.warmup > 0) this.warmup--;
         else if (this.target)
-          this.blend = Math.min(1, this.blend + 1 / this.fadeFrames);
-        else this.blend = Math.max(0, this.blend - 1 / this.fadeFrames);
+          this.blend = Math.min(1, this.blend + invFade);
+        else this.blend = Math.max(0, this.blend - invFade);
+        const blend = this.blend;
         const waveGain =
-          this.blend === 0
-            ? 0
-            : this.blend === 1
-              ? 1
-              : Math.sin((this.blend * Math.PI) / 2);
+          blend === 0 ? 0 : blend === 1 ? 1 : Math.sin(blend * halfPi);
         const spectralGain =
-          this.blend === 0
-            ? 1
-            : this.blend === 1
-              ? 0
-              : Math.cos((this.blend * Math.PI) / 2);
-        for (let c = 0; c < this.channels; c++) {
+          blend === 0 ? 1 : blend === 1 ? 0 : Math.cos(blend * halfPi);
+        for (let c = 0; c < channels; c++) {
           out[c][i] =
-            spectralGain * this.buffers[c + this.channels][i] +
-            waveGain * out[c][i];
+            spectralGain * buffers[c + channels][i] + waveGain * out[c][i];
         }
       }
       return true;

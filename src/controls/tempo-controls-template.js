@@ -715,7 +715,61 @@ export function controlsTemplate({
                 ><input type="radio" name="appearance" value="charcoal" />Charcoal</label
               >
               <label><input type="radio" name="appearance" value="oled" />OLED</label>
+              <label><input type="radio" name="appearance" value="frost" />Frost</label>
+              <label><input type="radio" name="appearance" value="paper" />Paper</label>
+              <label><input type="radio" name="appearance" value="matcha" />Matcha</label>
+              <label><input type="radio" name="appearance" value="adaptive" />Adaptive</label>
+              <label><input type="radio" name="appearance" value="midnight" />Midnight</label>
+              <label><input type="radio" name="appearance" value="tape" />Tape</label>
+              <label><input type="radio" name="appearance" value="abyss" />Abyss</label>
+              <label><input type="radio" name="appearance" value="velvet" />Velvet</label>
             </fieldset>
+            <fieldset class="appearance-options glass-options" aria-label="Glass effect">
+              <legend class="settings-subtitle">Glass effect</legend>
+              <label
+                ><input type="radio" name="glass-style" value="crystal" checked />Clear Crystal</label
+              >
+              <label
+                ><input type="radio" name="glass-style" value="prism" />Prism Warp</label
+              >
+              <label
+                ><input type="radio" name="glass-style" value="dome" />Deep Dome</label
+              >
+              <label
+                ><input type="radio" name="glass-style" value="frost" />Frost Veil</label
+              >
+            </fieldset>
+            <label class="control-style-label accent-label"
+              >Accent color
+              <select id="accent-color">
+                <option value="auto">Theme default</option>
+                <option value="orange">SoundCloud orange</option>
+                <option value="white">Monochrome</option>
+                <option value="cyan">Cobalt</option>
+                <option value="amber">Amber</option>
+                <option value="rose">Crimson</option>
+                <option value="mint">Mint</option>
+              </select></label
+            >
+            <div class="settings-subsection revamp-section">
+              <label class="check-label"
+                ><input id="ui-revamp" type="checkbox" />Experimental SoundCloud UI</label
+              >
+              <div class="revamp-options" hidden>
+                <label class="check-label"
+                  ><input id="ui-ambient-glow" type="checkbox" checked />Ambient
+                  artwork glow</label
+                >
+                <label class="check-label"
+                  ><input id="ui-hide-upsells" type="checkbox" />Hide Go+ &amp; Pro
+                  promos</label
+                >
+                <label class="check-label"
+                  ><input id="ui-focus-feed" type="checkbox" />Focus feed (hide
+                  sidebar)</label
+                >
+              </div>
+            </div>
             <label class="check-label star-motion-label"
               ><input id="star-motion" type="checkbox" />Star motion</label
             >

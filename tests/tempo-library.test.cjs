@@ -86,6 +86,12 @@ test('fractional pitch, automation and pitch preferences survive a backup round 
   input.preferences.keyShift = -1.25;
   input.preferences.keepTempo = true;
   input.preferences.keepPitch = false;
+  input.preferences.appearance = 'abyss';
+  input.preferences.accent = 'cyan';
+  input.preferences.uiRevamp = true;
+  input.preferences.hideUpsells = true;
+  input.preferences.focusFeed = true;
+  input.preferences.ambientGlow = false;
   input.preferences.peakProtection = false;
   input.preferences.tempoIncrement = 0.125;
   input.preferences.showMixer = true;
@@ -110,6 +116,12 @@ test('fractional pitch, automation and pitch preferences survive a backup round 
   assert.equal(second.map.get('soundcloud.tempo.keyShift'), '-1.25');
   assert.equal(second.map.get('soundcloud.tempo.keepTempo'), 'true');
   assert.equal(second.map.get('soundcloud.tempo.keepPitch'), 'false');
+  assert.equal(second.map.get('soundcloud.tempo.appearance'), 'abyss');
+  assert.equal(second.map.get('soundcloud.tempo.accent'), 'cyan');
+  assert.equal(second.map.get('soundcloud.tempo.uiRevamp'), 'true');
+  assert.equal(second.map.get('soundcloud.tempo.hideUpsells'), 'true');
+  assert.equal(second.map.get('soundcloud.tempo.focusFeed'), 'true');
+  assert.equal(second.map.get('soundcloud.tempo.ambientGlow'), 'false');
   assert.equal(second.map.get('soundcloud.tempo.peakProtection'), 'false');
   assert.equal(second.map.get('soundcloud.tempo.tempoIncrement'), '0.125');
   assert.equal(second.map.get('soundcloud.tempo.showMixer'), 'true');

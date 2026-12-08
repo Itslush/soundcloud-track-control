@@ -115,5 +115,66 @@ with sync_playwright() as p:
         assert errors == [], errors
         results.append(report)
         page.close()
+    # Regression check: playlist rows (.trackItem__image, .compactTrackListItem__image),
+    # sidebar rows (.soundBadge__artwork), and playlist hero artwork all hue-shift for active tracks.
+    playlist_page = browser.new_page()
+    playlist_page.set_content('''
+      <div class="fullHero__artwork"><div class="image"><span class="image__full" id="pl-hero"></span></div></div>
+      <div class="trackItem">
+        <div class="trackItem__image"><div class="image"><span class="image__full" id="pl-row-1"></span></div></div>
+        <a class="trackItem__trackTitle" href="/artist/track-a?in=artist/sets/mix">Track A</a>
+      </div>
+      <div class="trackItem">
+        <div class="trackItem__image"><div class="image"><span class="image__full" id="pl-row-2"></span></div></div>
+        <a class="trackItem__trackTitle" href="/artist/track-b?in=artist/sets/mix">Track B</a>
+      </div>
+      <div class="compactTrackListItem">
+        <div class="compactTrackListItem__image"><div class="image"><span class="image__full" id="compact-1"></span></div></div>
+        <a class="compactTrackListItem__trackTitle" href="/artist/track-a?in=artist/sets/mix">Track A</a>
+      </div>
+      <div class="soundBadge">
+        <span class="soundBadge__artwork"><div class="image"><span class="image__full" id="sidebar-1"></span></div></span>
+        <a class="soundTitle__title" href="/artist/track-a">Track A</a>
+      </div>
+    ''')
+    playlist_page.add_script_tag(content=source)
+    pl_result = playlist_page.evaluate('''async () => {
+      const flush = () => new Promise(resolve => requestAnimationFrame(resolve));
+      let playback = { trackKey: '/artist/track-a', rate: 1, shift: -4, preserve: false, failure: '' };
+      const artwork = createPageArtwork({
+        parseTrackKey: href => {
+          if (!href) return '';
+          const path = new URL(href, 'https://soundcloud.com').pathname;
+          return /^\\/[^/]+\\/[^/]+$/.test(path) ? path : '';
+        },
+        readSavedRate: () => null,
+        formatRate: v => `${v}×`,
+        tempoLogo: () => '<svg></svg>',
+        readTrack: () => playback,
+        readEmbeddedPages: () => null,
+      });
+      artwork.schedule(); await flush();
+      const shifted = {
+        row1: document.getElementById('pl-row-1').style.filter,
+        row2: document.getElementById('pl-row-2').style.filter,
+        compact1: document.getElementById('compact-1').style.filter,
+        sidebar1: document.getElementById('sidebar-1').style.filter,
+        hero: document.getElementById('pl-hero').style.filter,
+      };
+      playback = { trackKey: '/other/outside-track', rate: 1, shift: -4, preserve: false, failure: '' };
+      artwork.schedule(); await flush();
+      const cleared = {
+        row1: document.getElementById('pl-row-1').style.filter,
+        hero: document.getElementById('pl-hero').style.filter,
+      };
+      return { shifted, cleared };
+    }''')
+    assert pl_result['shifted']['row1'] == 'hue-rotate(-60deg)', pl_result
+    assert pl_result['shifted']['row2'] == '', pl_result
+    assert pl_result['shifted']['compact1'] == 'hue-rotate(-60deg)', pl_result
+    assert pl_result['shifted']['sidebar1'] == 'hue-rotate(-60deg)', pl_result
+    assert pl_result['shifted']['hero'] == 'hue-rotate(-60deg)', pl_result
+    assert pl_result['cleared']['row1'] == '' and pl_result['cleared']['hero'] == '', pl_result
+    playlist_page.close()
     browser.close()
     print(json.dumps({'scope': 'isolated real DOM; operation counts, not weak-device CPU or heap', 'results': results}, indent=2))

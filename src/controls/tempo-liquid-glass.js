@@ -1,35 +1,87 @@
 export const tempoLiquidGlassStyle = `
   :host, .tempo-editor {
     --tempo-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --tempo-glass-bg: color-mix(in srgb, var(--tempo-surface, #202020) 92%, transparent);
-    --tempo-glass-border: color-mix(in srgb, var(--tempo-fg, #f4f4f4) 16%, transparent);
-    --tempo-glass-rim: color-mix(in srgb, #ffffff 16%, transparent);
+    --tempo-glass-bg: color-mix(in srgb, var(--tempo-surface, #202020) 88%, transparent);
+    --tempo-prism-bg: color-mix(in srgb, var(--tempo-surface, #202020) 74%, transparent);
+    --tempo-glass-border: color-mix(in srgb, var(--tempo-fg, #f4f4f4) 14%, transparent);
+    --tempo-glass-rim: color-mix(in srgb, #ffffff 14%, transparent);
+    --tempo-glass-lip-top: color-mix(in srgb, #ffffff 16%, transparent);
+    --tempo-glass-lip-bottom: color-mix(in srgb, #ffffff 6%, transparent);
     --tempo-glass-shadow:
-      inset 0 1px 0 var(--tempo-glass-rim),
-      inset 0 -1px 0 rgb(0 0 0 / 20%),
-      0 18px 44px rgb(0 0 0 / 38%),
-      0 2px 8px rgb(0 0 0 / 16%);
-    --tempo-capsule-border: color-mix(in srgb, var(--tempo-fg, #f4f4f4) 18%, transparent);
+      inset 0 1px 0 var(--tempo-glass-lip-top),
+      0 20px 48px rgb(0 0 0 / 48%),
+      0 4px 12px rgb(0 0 0 / 24%);
+    --tempo-capsule-border: color-mix(in srgb, var(--tempo-fg, #f4f4f4) 14%, transparent);
     scrollbar-width: thin;
     scrollbar-color: var(--tempo-track) transparent;
   }
 
-  /* Liquid glass floating overlays (modest blur + specular top highlight) */
-  #tempo-fader[popover],
+  /* 4-way optical glass surfaces (Clear Crystal default, Prism Warp, Deep Dome, Frost Veil) */
   .settings,
   .tempo-editor:not(.tempo-editor-inline),
   .tempo-choice-list {
     background: var(--tempo-glass-bg);
-    -webkit-backdrop-filter: blur(24px) saturate(185%);
-    backdrop-filter: blur(24px) saturate(185%);
+    -webkit-backdrop-filter: blur(8px) saturate(145%);
+    backdrop-filter: blur(8px) saturate(145%);
     border-color: var(--tempo-glass-border);
     box-shadow: var(--tempo-glass-shadow);
     overscroll-behavior: contain;
   }
+  :host([data-tempo-optics='svg']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list) {
+    backdrop-filter: url(#tempo-shadow-crystal-panel) blur(6px) saturate(145%);
+  }
 
+  /* Prism Warp: RGB chromatic dispersion rim + crisp interior */
+  :host([data-tempo-glass='prism']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+    background: color-mix(in srgb, var(--tempo-surface, #202020) 80%, transparent);
+    -webkit-backdrop-filter: blur(4px) saturate(175%) contrast(1.04);
+    backdrop-filter: blur(4px) saturate(175%) contrast(1.04);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent),
+      0 22px 54px rgb(0 0 0 / 50%);
+  }
+  :host([data-tempo-optics='svg'][data-tempo-glass='prism']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+    backdrop-filter: url(#tempo-shadow-prism-panel) blur(3px) saturate(165%);
+  }
+
+  /* Deep Dome: heavy sculpted frosted core + deep curved lens bend at rim */
+  :host([data-tempo-glass='dome']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+    background: color-mix(in srgb, var(--tempo-surface, #202020) 84%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 20%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, #ffffff 8%, transparent),
+      0 26px 56px rgb(0 0 0 / 50%);
+  }
+  :host([data-tempo-optics='svg'][data-tempo-glass='dome']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+    backdrop-filter: url(#tempo-shadow-dome-panel) blur(6px) saturate(160%);
+  }
+
+  /* Frost Veil: measured charles-liquid-glass frost.css satin veil (0 edge warp) */
+  :host([data-tempo-glass='frost']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+    background: color-mix(in srgb, var(--tempo-surface, #202020) 82%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(165%);
+    backdrop-filter: blur(16px) saturate(165%);
+    box-shadow: var(--tempo-glass-shadow);
+  }
+  :host([data-tempo-optics='svg'][data-tempo-glass='frost']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+    backdrop-filter: blur(16px) saturate(165%);
+  }
+
+  /* Floating vertical tempo fader popover (inherits active glass; Prism Warp when Crystal default) */
   #tempo-fader[popover] {
-    border-radius: 12px;
+    background: var(--tempo-prism-bg);
+    -webkit-backdrop-filter: blur(8px) saturate(165%);
+    backdrop-filter: blur(8px) saturate(165%);
+    border-color: var(--tempo-glass-border);
+    box-shadow: var(--tempo-glass-shadow);
+    overscroll-behavior: contain;
+    border-radius: 14px;
     padding: 10px;
+  }
+  :host([data-tempo-optics='svg']:not([data-tempo-glass='dome']):not([data-tempo-glass='frost'])) #tempo-fader[popover] {
+    backdrop-filter: url(#tempo-shadow-prism-panel) blur(4px) saturate(165%);
   }
 
   .settings {
@@ -142,18 +194,30 @@ export const tempoLiquidGlassStyle = `
     justify-content: center;
     min-height: 30px;
     padding: 4px 6px;
-    border-radius: 8px;
-    border: 1px solid var(--tempo-capsule-border);
-    background: color-mix(in srgb, var(--tempo-fg) 6%, transparent);
+    border-radius: 9px;
+    border: 1px solid color-mix(in srgb, var(--tempo-fg) 10%, transparent);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tempo-fg) 8%, transparent) 0%,
+      color-mix(in srgb, var(--tempo-fg) 3%, transparent) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent),
+      0 1px 2px rgb(0 0 0 / 22%);
     font-weight: 500;
     text-align: center;
     cursor: pointer;
     user-select: none;
     transition:
-      background-color 150ms var(--tempo-ease-out),
+      background 150ms var(--tempo-ease-out),
       border-color 150ms var(--tempo-ease-out),
       color 150ms var(--tempo-ease-out),
-      box-shadow 150ms var(--tempo-ease-out);
+      box-shadow 150ms var(--tempo-ease-out),
+      transform 110ms var(--tempo-ease-out);
+  }
+  .settings .appearance-options label:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: inset 0 1px 3px rgb(0 0 0 / 42%);
   }
   .settings .appearance-options input[type='radio'] {
     appearance: none;
@@ -168,13 +232,19 @@ export const tempoLiquidGlassStyle = `
     cursor: pointer;
   }
   .settings .appearance-options label:has(input:checked) {
-    background: var(--tempo-surface);
-    border-color: var(--tempo-accent-ink, var(--tempo-accent));
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tempo-fg) 18%, var(--tempo-surface)) 0%,
+      color-mix(in srgb, var(--tempo-fg) 8%, var(--tempo-surface)) 100%
+    );
+    border-color: color-mix(in srgb, var(--tempo-accent-ink, var(--tempo-accent)) 52%, transparent);
     color: var(--tempo-fg);
     font-weight: 600;
     box-shadow:
-      0 1px 3px rgb(0 0 0 / 26%),
-      inset 0 1px 0 color-mix(in srgb, #ffffff 12%, transparent);
+      inset 0 1px 0 color-mix(in srgb, #ffffff 28%, transparent),
+      inset 0 -1px 1px rgb(0 0 0 / 34%),
+      0 4px 12px rgb(0 0 0 / 32%),
+      0 1px 2px rgb(0 0 0 / 24%);
   }
   .settings .appearance-options label:has(input:focus-visible) {
     outline: 2px solid var(--tempo-accent);

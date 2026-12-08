@@ -371,7 +371,7 @@ test('the scoped stylesheet covers observed interactive theme tokens without alt
   );
   assert.match(
     css,
-    /html:is\(\[data-tempo-appearance="light"\],\[data-tempo-appearance="charcoal"\],\[data-tempo-appearance="oled"\]\)/,
+    /html:is\(\[data-tempo-appearance="light"\],\[data-tempo-appearance="charcoal"\],\[data-tempo-appearance="oled"\],\[data-tempo-appearance="frost"\],\[data-tempo-appearance="paper"\],\[data-tempo-appearance="matcha"\],\[data-tempo-appearance="adaptive"\],\[data-tempo-appearance="midnight"\],\[data-tempo-appearance="tape"\],\[data-tempo-appearance="abyss"\],\[data-tempo-appearance="velvet"\]\)/,
   );
   f.appearance.dispose();
 });
@@ -698,4 +698,124 @@ test('disposal restores all attached documents and makes their cleanup inert', (
   }
   first.appearance.dispose();
   second.appearance.dispose();
+});
+
+test('new themes, accent overrides, adaptive artwork and experimental UI mount lazily and clean up completely', () => {
+  const f = fixture();
+  const props = new Map();
+  f.root.style = {
+    setProperty: (k, v) => props.set(k, v),
+    removeProperty: (k) => props.delete(k),
+  };
+  for (const mode of ['frost', 'tape', 'abyss', 'adaptive']) {
+    assert.equal(f.appearance.setMode(mode), true);
+    assert.equal(f.attributes.get(attribute), mode);
+    assert.equal(f.styles.length, 1);
+  }
+  f.appearance.updateArtwork(
+    'https://i1.sndcdn.com/artworks-test-t500x500.jpg',
+    'track-1',
+  );
+  assert.ok(props.has('--tempo-adaptive-accent'));
+  assert.ok(props.has('--tempo-ambient-rgb'));
+  assert.ok(props.has('--tempo-ambient-rgb-2'));
+
+  assert.equal(f.appearance.setAccent('cyan'), true);
+  assert.equal(f.attributes.get('data-tempo-accent'), 'cyan');
+  assert.throws(() => f.appearance.setAccent('neon'), /Invalid accent mode/);
+
+  // Experimental UI mounts a separate stylesheet only when enabled.
+  assert.equal(f.appearance.uiRevamp(), false);
+  assert.equal(f.styles.length, 1);
+  assert.equal(f.appearance.setUiRevamp(true), true);
+  assert.equal(f.styles.length, 2);
+  assert.equal(f.attributes.get('data-tempo-ui'), 'modern');
+  assert.equal(f.attributes.get('data-tempo-ambient'), 'true');
+  assert.match(f.styles[1].textContent, /content-visibility:\s*auto/);
+  assert.match(f.styles[1].textContent, /prefers-reduced-transparency/);
+
+  assert.equal(f.appearance.setHideUpsells(true), true);
+  assert.equal(f.appearance.setFocusFeed(true), true);
+  assert.equal(f.appearance.setAmbientGlow(false), true);
+  assert.equal(f.attributes.get('data-tempo-hide-upsells'), 'true');
+  assert.equal(f.attributes.get('data-tempo-focus-feed'), 'true');
+  assert.equal(f.attributes.has('data-tempo-ambient'), false);
+
+  // Toggling Experimental UI off unmounts the revamp stylesheet and attributes.
+  assert.equal(f.appearance.setUiRevamp(false), true);
+  assert.equal(f.styles.length, 1);
+  assert.equal(f.attributes.has('data-tempo-ui'), false);
+  assert.equal(f.attributes.has('data-tempo-hide-upsells'), false);
+  assert.equal(f.attributes.has('data-tempo-focus-feed'), false);
+
+  // Returning to native + auto accent leaves zero stylesheets or inline vars.
+  assert.equal(f.appearance.setAccent('auto'), true);
+  assert.equal(f.appearance.setMode('native'), true);
+  assert.equal(f.styles.length, 0);
+  assert.equal(f.attributes.size, 0);
+  assert.equal(props.size, 0);
+
+  // Cross-tab sync updates revamp and accent without writing back.
+  const writesBefore = f.writes.length;
+  f.sync({ key: 'soundcloud.tempo.uiRevamp', newValue: 'true' });
+  f.sync({ key: 'soundcloud.tempo.accent', newValue: 'mint' });
+  assert.equal(f.appearance.uiRevamp(), true);
+  assert.equal(f.appearance.accent(), 'mint');
+  assert.equal(f.styles.length, 2);
+  assert.equal(f.writes.length, writesBefore);
+
+  f.appearance.dispose();
+  assert.equal(f.styles.length, 0);
+  assert.equal(f.attributes.size, 0);
+});
+
+test('new theme palettes preserve WCAG AA foreground and accent contrast', () => {
+  const luminance = (hex) => {
+    const values = hex.match(/\w\w/g).map((pair) => parseInt(pair, 16) / 255);
+    const channels = values.map((value) =>
+      value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+    );
+    return channels.reduce(
+      (sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index],
+      0,
+    );
+  };
+  const ratio = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const themes = [
+    { bg: ['e9eef5', 'f7f9fc'], fg: ['0f172a', '475569', '0052cc'] },
+    { bg: ['f4efe6', 'fcfaf5'], fg: ['1c1814', '5c5349', 'b83718'] },
+    { bg: ['edf2ec', 'f8faf7'], fg: ['132219', '465e50', '156c47'] },
+    { bg: ['080b16', '101628'], fg: ['edf2ff', '9aa8cc', '7aa2ff'] },
+    { bg: ['120e0b', '1d1712'], fg: ['f6eee3', 'b9a995', 'ff9f1c'] },
+    { bg: ['040b0f', '0a171f'], fg: ['e8f5f8', '8daab8', '2ee6a6'] },
+    { bg: ['110810', '1c101b'], fg: ['f9edf6', 'c29fb9', 'ff6ea8'] },
+  ];
+  for (const theme of themes)
+    for (const fg of theme.fg)
+      for (const bg of theme.bg)
+        assert.ok(ratio(fg, bg) >= 4.5, `${fg} on ${bg} = ${ratio(fg, bg)}`);
+});
+
+test('all 4 optical glass styles persist, sync across tabs, and reject invalid values', () => {
+  const f = fixture({ saved: 'charcoal' });
+  assert.equal(f.appearance.glassStyle(), 'crystal');
+  assert.equal(f.appearance.setUiRevamp(true), true);
+  assert.equal(f.attributes.get('data-tempo-glass'), 'crystal');
+  for (const style of ['prism', 'dome', 'frost', 'crystal']) {
+    assert.equal(f.appearance.setGlassStyle(style), true);
+    assert.equal(f.appearance.glassStyle(), style);
+    assert.equal(f.values.get('soundcloud.tempo.glassStyle'), style);
+    assert.equal(f.attributes.get('data-tempo-glass'), style);
+  }
+  assert.throws(() => f.appearance.setGlassStyle('matte'), /Invalid glass style/);
+  const writesBefore = f.writes.length;
+  f.sync({ key: 'soundcloud.tempo.glassStyle', newValue: 'dome' });
+  assert.equal(f.appearance.glassStyle(), 'dome');
+  assert.equal(f.attributes.get('data-tempo-glass'), 'dome');
+  assert.equal(f.writes.length, writesBefore);
+  f.appearance.dispose();
+  assert.equal(f.attributes.has('data-tempo-glass'), false);
 });

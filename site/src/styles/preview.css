@@ -52,15 +52,17 @@
   top: 0;
   left: 0;
   min-width: 100%;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(145%);
+  backdrop-filter: blur(10px) saturate(145%);
   border: 1px solid var(--line);
   padding: 4px;
-  border-radius: 10px;
+  border-radius: 12px;
   box-shadow:
-    0 14px 32px rgb(0 0 0 / 32%),
-    inset 0 1px 0 rgb(255 255 255 / 10%);
+    inset 0 0 0 1px rgb(255 255 255 / 18%),
+    inset 0 1.5px 3px rgb(255 255 255 / 24%),
+    inset 0 -2px 4px rgb(255 255 255 / 10%),
+    0 16px 38px rgb(0 0 0 / 34%);
   z-index: 3;
   opacity: 1;
   transform: translateY(0);
@@ -68,6 +70,9 @@
     opacity var(--motion-enter) ease-out,
     transform var(--motion-enter) var(--ease-out),
     display var(--motion-enter) allow-discrete;
+}
+html[data-tempo-optics='svg'] .select-options {
+  backdrop-filter: url(#tempo-crystal-panel) blur(6px) saturate(145%);
 }
 @media (prefers-reduced-transparency: reduce) {
   .select-options {

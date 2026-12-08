@@ -29,6 +29,7 @@ export const controlsStyle = `
           height: 32px;
           color: var(--tempo-fg);
           font-size: 12px;
+          contain: style;
         }
 
         .controls.hide-key { grid-template-columns: 56px 18px minmax(0, 1fr) 28px 28px; }
@@ -415,6 +416,8 @@ export const controlsStyle = `
         .settings[data-choosing-style] .open-editor,
         .settings[data-choosing-style] .settings-panel:not(.appearance-settings),
         .settings[data-choosing-style] .appearance-options,
+        .settings[data-choosing-style] .accent-label,
+        .settings[data-choosing-style] .revamp-section,
         .settings[data-choosing-style] .show-mixer-label,
         .settings[data-choosing-style] .increment-label,
         .settings[data-choosing-style] .star-motion-label,

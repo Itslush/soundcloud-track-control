@@ -46,6 +46,7 @@ export function createWasmAudio({
         active: false,
       }),
       resetPeakHold() {},
+      releaseMeter() {},
       active: () => false,
       hasGraph: () => false,
       crossfadeReady: () => false,
@@ -906,6 +907,11 @@ export function createWasmAudio({
     resetPeakHold() {
       for (const reference of references) {
         states.get(reference.deref())?.masterFx?.resetPeakHold();
+      }
+    },
+    releaseMeter() {
+      for (const reference of references) {
+        states.get(reference.deref())?.masterFx?.releaseMeter?.();
       }
     },
     crossfadeReady,
