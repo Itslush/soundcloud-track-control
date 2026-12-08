@@ -1,7 +1,7 @@
 {
-  "capturedAt": "2026-12-08T17:04:57.091141+00:00",
+  "capturedAt": "2026-12-08T19:19:32.729242+00:00",
   "capture": "Unedited screenshots of the exact built userscript on the public Drown track and the built website, using the plugin\u2019s Light, Charcoal and OLED appearances. A test-only CORS relay loads real public metadata for the local shared player. No audio is audible. Website sharing captures are before publication, not fabricated render results.",
-  "artifactSha256": "3b2ccf1500949327bc64f10a6a4d7c88f25b23388f7ca4d9605054ad00ea6729",
+  "artifactSha256": "6c97d92139211f7bd1b82fbb6dff4ee3f694e7d7ac2a94c3ec443aa736b3f2d1",
   "deviceScaleFactor": 2,
   "screenshots": [
     {
@@ -18,7 +18,7 @@
         "width": 416.0,
         "height": 44
       },
-      "sha256": "3817de6aa9d22c56ef66c098df148fd4ea50fe615f67f03a98e4af0e33b1e17e"
+      "sha256": "31483ae6896720d312a2e426a2222ff7804937a33133eb68159fccdcb1d7d790"
     },
     {
       "file": "feature-player-charcoal-mobile.png",
@@ -82,7 +82,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "6bd6acda6b7e7113a3f1f8dbddb66dfc25526f7c262fb2be9846cc8f622989dc"
+      "sha256": "79ff5864b5d4c060f77883f4ab5e8b9ce3f225f3b49690beadb362153d209c2c"
     },
     {
       "file": "feature-vertical-charcoal-mobile.png",
@@ -98,7 +98,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "aa24de16407c20fb16d04f6d9b4a39b0f27e06ad3b83c7aa526561e5410024f6"
+      "sha256": "6ff41442d787143344aabd2e112b9d1bdcc49e6c9b4d2c2ad86dea139976565d"
     },
     {
       "file": "feature-player-light.png",
@@ -178,7 +178,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "189be0ded81b816f4428c60f3ad84d51abc0c59f014ce746d32aa328e78b4e38"
+      "sha256": "ccff6925666f99ad526b70c5ed1737ea9ea072345e63f3e40192b896800b82d6"
     },
     {
       "file": "feature-vertical-light-mobile.png",
@@ -194,7 +194,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "189be0ded81b816f4428c60f3ad84d51abc0c59f014ce746d32aa328e78b4e38"
+      "sha256": "d10c252f9eac953a41f02098cbf912ac6d6cb67a32b47e31a1ac5ca6fe6d71e5"
     },
     {
       "file": "feature-player-oled.png",
@@ -274,7 +274,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "89f085b847523f68c74cdfea0d3120a7aaad24b9b5c716848c358b7cb989e204"
+      "sha256": "f8a729a8ca6226a66125a3945b77a2068d4286917b875b4f60ddf4b9b6f33f0e"
     },
     {
       "file": "feature-vertical-oled-mobile.png",
@@ -290,7 +290,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "89f085b847523f68c74cdfea0d3120a7aaad24b9b5c716848c358b7cb989e204"
+      "sha256": "6f78a05a064c2627e796f89f57b609526391cfbfd388530a3719d689252444f8"
     },
     {
       "file": "feature-tempo-charcoal.png",
@@ -306,7 +306,7 @@
         "width": 702,
         "height": 348
       },
-      "sha256": "87d6899087535a12159cfef198a86a5e65bc48c12bca361013911e4da349142b"
+      "sha256": "49a4ce2510300d599480693c2f368a20fd27081378ee6c9e62ae99dec528c706"
     },
     {
       "file": "feature-tempo-charcoal-mobile.png",
@@ -322,7 +322,7 @@
         "width": 348,
         "height": 436
       },
-      "sha256": "1099e82b461f781aa75dd5d25c88a4a0140b3f99e2803eb752152cb420cd8f48"
+      "sha256": "49667bd310e749016f098d2852aac05ea7b911eddd84ead1716492a311565f09"
     },
     {
       "file": "feature-pitch-charcoal.png",
@@ -338,7 +338,7 @@
         "width": 702,
         "height": 396
       },
-      "sha256": "54525cff514274c076bfbe304b10b47370434c0762ff6b3dff76975529b9a70f"
+      "sha256": "cc7757a7b77531c56769e997b26744073a8b9eb827d2cedaba0dbae50c588e7d"
     },
     {
       "file": "feature-pitch-charcoal-mobile.png",
@@ -354,7 +354,7 @@
         "width": 348,
         "height": 484
       },
-      "sha256": "5359c01410402759d98ec8d569f15c625ae1da72a45e6404c8b294a4177584dd"
+      "sha256": "8e91bc977c1749c4eaf3b94d4877b60da74bab2b2edbb2afb5deb9207678612d"
     },
     {
       "file": "feature-saved-charcoal.png",
@@ -370,7 +370,7 @@
         "width": 582,
         "height": 208.0
       },
-      "sha256": "1eef757d915bb00f0b76230a1a3375ad1838e9b0ac6bd4a2b4c7c7162a5e7034"
+      "sha256": "693763acf085c403c28210ee723c1b5bfaf74328c734e6db2134be91be5c39b0"
     },
     {
       "file": "feature-saved-charcoal-mobile.png",
@@ -386,7 +386,7 @@
         "width": 348,
         "height": 256.0
       },
-      "sha256": "f0b14b7736cdeb0ea2d2bd83c15cc7c4f622825e6e31ffbf4523291029b31b4e"
+      "sha256": "c58cc9577ece4decbd052eb05dfd4635fcbcc16d429885be0890e9a39e71606a"
     },
     {
       "file": "feature-appearance-charcoal.png",
@@ -402,7 +402,7 @@
         "width": 582,
         "height": 540
       },
-      "sha256": "a7b58ac0a8a900a8cab40dbedc606307dbf76c04da8da0e6fe07978050e9df13"
+      "sha256": "72a97b78a4f3e8c4ed0a4be1782189d05877e33c826fde8ccbfd8954257ff6d4"
     },
     {
       "file": "feature-appearance-charcoal-mobile.png",
@@ -418,7 +418,7 @@
         "width": 348,
         "height": 556
       },
-      "sha256": "8f5e66db455b39d54e1d414c5532077fe60a4921bf891e2112e1a0676ab3257c"
+      "sha256": "62136f48608fa3804bf5e769cc39e4e9e686f3abc07f5969990229c99c583d23"
     },
     {
       "file": "feature-crossfade-charcoal.png",
@@ -434,7 +434,7 @@
         "width": 582,
         "height": 184.0
       },
-      "sha256": "0b30c9bb3eb4a88568eaeaa4f7221583bcd6c6509f9aab9e4b57df6f67c8b65d"
+      "sha256": "d4435a5d98266fb21760ab07ffbe0c3681b58a25aa8d9aea9b16cf2ec251a8d7"
     },
     {
       "file": "feature-crossfade-charcoal-mobile.png",
@@ -450,7 +450,7 @@
         "width": 348,
         "height": 184.0
       },
-      "sha256": "51df122d85682a0d1c45c39244d54a2dcc14e19d3dde7de6ad0f674b43d25dbb"
+      "sha256": "f4f74d482c2ed63674b0379093da9ffd90ddfc726c5f3b1a3217597d8678b70b"
     },
     {
       "file": "feature-output-charcoal.png",
@@ -466,7 +466,7 @@
         "width": 582,
         "height": 202.0
       },
-      "sha256": "78a49646699ac077091c89df213ac86a801bb25ad6ea9e4f38d57acaea89cd3a"
+      "sha256": "7ddbdb673ceab02d71273141cb833f90dbab857699556d7dcd0c98cacf1000f8"
     },
     {
       "file": "feature-output-charcoal-mobile.png",
@@ -482,7 +482,7 @@
         "width": 348,
         "height": 220.0
       },
-      "sha256": "a7b12612296f39ca9a38d9517b94851245cc9d0f99d62ee18dd991286788d0fd"
+      "sha256": "4854be787f115e49951c04ad961bb266dcb0033dac79e0867460bc43ace75e7b"
     },
     {
       "file": "feature-fx-charcoal.png",
@@ -498,7 +498,7 @@
         "width": 582,
         "height": 611.0
       },
-      "sha256": "dd9ff0e27f6eab4f579fb8b558e6e81216dabdb10e7f61b172e51ca9064171d7"
+      "sha256": "a21972d06485e2031838c481ae3d1047d170bd12083a1f11714b4f7c09b949f7"
     },
     {
       "file": "feature-fx-charcoal-mobile.png",
@@ -514,7 +514,7 @@
         "width": 348,
         "height": 649.0
       },
-      "sha256": "3892cea0a090daa06d003388c058c709ed5f3ae3ec9577c41bd36045e55c36c0"
+      "sha256": "dab2217f35715dc7c96185cf8b635b084ea6c0fcd9cb73a11ac08310b5215ce5"
     },
     {
       "file": "feature-dj-charcoal.png",
@@ -562,7 +562,7 @@
         "width": 582,
         "height": 683.5
       },
-      "sha256": "84517d8897dfbdae2915259f5962fe380aacf557ee7f840738d895cf3313dc46"
+      "sha256": "a122ff5ef60f27b649fb629c5367136a8c881f23a4ca0d2670f92efee3be5dec"
     },
     {
       "file": "feature-shortcuts-charcoal-mobile.png",
@@ -578,7 +578,7 @@
         "width": 348,
         "height": 683.5
       },
-      "sha256": "0031b0be09d44e05466d0d5d6254341b7ca1105fdb07ebaf5516e2b231ae999f"
+      "sha256": "0c2d656a18a30420beba57901283857d0905db4523b761073528a719f6e60457"
     },
     {
       "file": "feature-tempo-light.png",
@@ -594,7 +594,7 @@
         "width": 702,
         "height": 348
       },
-      "sha256": "011ec1d921ec9e1198699c24c78168a2a40171f334747ed8262d446dd9fe82de"
+      "sha256": "afe30944ff1612eba6857c097c7c0c1a34de74b30832db1605000d8b3996e30a"
     },
     {
       "file": "feature-tempo-light-mobile.png",
@@ -610,7 +610,7 @@
         "width": 348,
         "height": 436
       },
-      "sha256": "978e339130db0ce7a6256e491fc96af3af30cbbd33b40e39cde9066d9e04689c"
+      "sha256": "446d30eb13de242f81797f7f8c68ff2f6e879db2a9853e8ebd4cbd8f9a6bfbbb"
     },
     {
       "file": "feature-pitch-light.png",
@@ -626,7 +626,7 @@
         "width": 702,
         "height": 396
       },
-      "sha256": "ac1b163904a668b54038a3df40154148d2d858a2744b0d80223fa6092ce06591"
+      "sha256": "fdd8b129cdf337eee479ea3fdacf1c22d5d368dcbad350e3a3b0b6c6e43ed55d"
     },
     {
       "file": "feature-pitch-light-mobile.png",
@@ -642,7 +642,7 @@
         "width": 348,
         "height": 484
       },
-      "sha256": "327acda5ebc965e911cbfb820fd7d30b1d8bd77e49d00fe929e341571e8c0aed"
+      "sha256": "86ea29e823a7c44204a9e732d1ff3634f91dba99ceb76604f2a816b545bd102a"
     },
     {
       "file": "feature-saved-light.png",
@@ -658,7 +658,7 @@
         "width": 582,
         "height": 208.0
       },
-      "sha256": "70f0028eb68d5e0943472c205097639573eba3155fcc8837611509f7e58bceb3"
+      "sha256": "4003d460f549b15242ed63b99ee4b39063879cec25abb29f2c13144a7f5217d7"
     },
     {
       "file": "feature-saved-light-mobile.png",
@@ -674,7 +674,7 @@
         "width": 348,
         "height": 256.0
       },
-      "sha256": "57b8b88f9e653e7c39451a36c91b762eb5177f7db340b24839420570a23df1d0"
+      "sha256": "bd9961073cff18959049f1ed7d00be2989f740990ecf2ec181dfd76bd59c2bdb"
     },
     {
       "file": "feature-appearance-light.png",
@@ -690,7 +690,7 @@
         "width": 582,
         "height": 540
       },
-      "sha256": "a2fc2b34dc936cbd976890e80402f916ada1db26ad9bbe43b21b1ceb326e4162"
+      "sha256": "c85140331e2a48870531626d894b67bcbfe7ed04b9d94b488d4c3c28e6bc3df1"
     },
     {
       "file": "feature-appearance-light-mobile.png",
@@ -706,7 +706,7 @@
         "width": 348,
         "height": 556
       },
-      "sha256": "e0bbe14fdc56235d39a7d3ff8fbeeda971f5dc00c163c998c8aff7b76e65552f"
+      "sha256": "181d97128c58a5f0aa22aa9488c956414988bf36aa219314ba7ef7d7af0f9c5f"
     },
     {
       "file": "feature-crossfade-light.png",
@@ -722,7 +722,7 @@
         "width": 582,
         "height": 184.0
       },
-      "sha256": "69a6f00ec8e2560bb85615ab7850ea0e524fa809e9ee33607f3cd7494d67182c"
+      "sha256": "f98412f44c5bfaeec6ca906507dfd08864d8ded1b4e28d4da89deb7d8b9a84dd"
     },
     {
       "file": "feature-crossfade-light-mobile.png",
@@ -738,7 +738,7 @@
         "width": 348,
         "height": 184.0
       },
-      "sha256": "fdf7f94b73b113cb24749b8796de992acf16ec28d9ea864f6d657ab9d8353cbe"
+      "sha256": "85ac470fdbff0ee1b1ac7c1e98457ab25039cab3dfef66be33a6570960296772"
     },
     {
       "file": "feature-output-light.png",
@@ -754,7 +754,7 @@
         "width": 582,
         "height": 202.0
       },
-      "sha256": "ebf29fd9ad182ca5258a80842d5ea06de6a2fba5aa235db0307cc2f5d32665d4"
+      "sha256": "367db2d02b9d0b7e075e17750929a5cdfa59b16f58f6fe1b49f3a8e9dbcee93d"
     },
     {
       "file": "feature-output-light-mobile.png",
@@ -770,7 +770,7 @@
         "width": 348,
         "height": 220.0
       },
-      "sha256": "8540d9ae37a49a3466dd32e03feaa3464c12481bccc429ba768315961b0b41a8"
+      "sha256": "51285cb224c93f063ee3deb2ddc0a25694e836ff1770c24e7635d1fc6203ef18"
     },
     {
       "file": "feature-fx-light.png",
@@ -786,7 +786,7 @@
         "width": 582,
         "height": 627.0
       },
-      "sha256": "a24afcdddc73b4d03bb6a0443963c8d0a06143ce3a1f8485199e7d41caad330c"
+      "sha256": "c55a6e263154fb67a1145e959f28214b13248753fc4defa76209bc17d170c1da"
     },
     {
       "file": "feature-fx-light-mobile.png",
@@ -802,7 +802,7 @@
         "width": 348,
         "height": 665.0
       },
-      "sha256": "858764a0cb70aad1b138e516dc00801b05358b7661737cbd965dcb5f8fb70ef2"
+      "sha256": "20c10f412fb859b7e7abae738f156e39dd2156b2942462c17c2d9750f9e39db7"
     },
     {
       "file": "feature-dj-light.png",
@@ -850,7 +850,7 @@
         "width": 582,
         "height": 683.5
       },
-      "sha256": "54d39f99000e1caf93809ff62564c0b02101c54772f6bac7026c47938027f502"
+      "sha256": "c8c94cca7ba0b613a35be60e5f7c1c09fc4652122a9071510c73de40f3441c64"
     },
     {
       "file": "feature-shortcuts-light-mobile.png",
@@ -866,7 +866,7 @@
         "width": 348,
         "height": 683.5
       },
-      "sha256": "082399d71deb8b0476a29ba1bcca645b36b5ca334e41a80c50dc1f21b62c476d"
+      "sha256": "056f8a65c5077077598043d0c693c19a04aab1f26b82a09d91f36b88f8cdbd83"
     },
     {
       "file": "feature-tempo-oled.png",
@@ -882,7 +882,7 @@
         "width": 702,
         "height": 348
       },
-      "sha256": "cd4d880e52d0630bc95955b520407157467955ae94011256e6da7ac12c573e65"
+      "sha256": "0d5aa57c87b124a910e1c01bd140d58d091f843a779e8c5d6d2d14ab19787521"
     },
     {
       "file": "feature-tempo-oled-mobile.png",
@@ -898,7 +898,7 @@
         "width": 348,
         "height": 436
       },
-      "sha256": "180f7039ab6c97dfc063fc2fc2b0ccde373433a8c04bb0403697dc90a2d4b71a"
+      "sha256": "6783db9e8ae9221127e20956b300fd8859f78decf1645396ec6711ba632652c9"
     },
     {
       "file": "feature-pitch-oled.png",
@@ -914,7 +914,7 @@
         "width": 702,
         "height": 396
       },
-      "sha256": "4062d7c8f7aaa4ef47041e7431e626475669cd1a42981b990afc80b95f9eb1db"
+      "sha256": "6f4530440818501c1ea75ca4b07525cc18d51c2853fa52dd7a1e6d9e0dea48bb"
     },
     {
       "file": "feature-pitch-oled-mobile.png",
@@ -930,7 +930,7 @@
         "width": 348,
         "height": 484
       },
-      "sha256": "e51657c4b2481d0c904af43a220c4ab68c0523646c2e2332407a0d837e4d2bad"
+      "sha256": "1383c02011421c0161953a9ae425d7e46d7f2a43c1f650232f4c493cd678e038"
     },
     {
       "file": "feature-saved-oled.png",
@@ -946,7 +946,7 @@
         "width": 582,
         "height": 208.0
       },
-      "sha256": "404c893a73379603f86742fec4a4f117451372981ff8ea48eb009e4bbe98342b"
+      "sha256": "e41d28d234e4525b90a8094751741dfde7d6ab95f87391ba1a3c564dca95bf74"
     },
     {
       "file": "feature-saved-oled-mobile.png",
@@ -962,7 +962,7 @@
         "width": 348,
         "height": 256.0
       },
-      "sha256": "512466b5e77aa6121229b61a5a772cf8c12f1e7601cbce6ed60c11d9bc03da33"
+      "sha256": "57f72f93a6430652aaf163cacce51732cca7a782867b8b7ccbaf94341257cdb8"
     },
     {
       "file": "feature-appearance-oled.png",
@@ -978,7 +978,7 @@
         "width": 582,
         "height": 540
       },
-      "sha256": "52b287988fcc33b33315259d3cb6313fc9cd954a5af9ee43dedf3f8950640d00"
+      "sha256": "899573432706862d3c320954e37b30fc6ab6ef281236c0571827ae1cb8c348e1"
     },
     {
       "file": "feature-appearance-oled-mobile.png",
@@ -994,7 +994,7 @@
         "width": 348,
         "height": 556
       },
-      "sha256": "7b76a0615069ff03a1a1de84ac0864561f3b245c3b05d06f30d0fe87b8fc46e7"
+      "sha256": "c68cc66343ade5bd29cd541a5fa4809299f911a59866d64ef89f78889d79bf13"
     },
     {
       "file": "feature-crossfade-oled.png",
@@ -1010,7 +1010,7 @@
         "width": 582,
         "height": 184.0
       },
-      "sha256": "6152566ce25dc6965d52c0900b5f1962b7129810f7cd198755c4486eb6409809"
+      "sha256": "b291074b7375005b1306d83426b0307ba200c159dec56a09e5830d21817eb015"
     },
     {
       "file": "feature-crossfade-oled-mobile.png",
@@ -1026,7 +1026,7 @@
         "width": 348,
         "height": 184.0
       },
-      "sha256": "b29c09250fc42eeebc461727a7f73540bb737c164e34513dfac394d2bcf31588"
+      "sha256": "3abdf70197941a26b936c3e23565f655d53ec8f4eae75accaec8448235e637f7"
     },
     {
       "file": "feature-output-oled.png",
@@ -1042,7 +1042,7 @@
         "width": 582,
         "height": 202.0
       },
-      "sha256": "4809f7e758aeb55bff0cee6cdd3548f2def8d9ab05710bcba3e2891796e3e6dd"
+      "sha256": "89e6cdb3109ce8fd4729b3f54e801826bad5981f8c4f5fe3f7f8e3cbfe296e13"
     },
     {
       "file": "feature-output-oled-mobile.png",
@@ -1058,7 +1058,7 @@
         "width": 348,
         "height": 220.0
       },
-      "sha256": "f9d675e3c0fc725b8906901c6f7457a7bb2612c98230be160da0498a1e6ebfa5"
+      "sha256": "a4c2edb816c8e2363ad902ea64e8894f24ce2d8940dd32a6b48957c6fd714622"
     },
     {
       "file": "feature-fx-oled.png",
@@ -1074,7 +1074,7 @@
         "width": 582,
         "height": 627.0
       },
-      "sha256": "a02c9833687c3381723f3cf741c48e37d35a8800fd0b8aa2702fe5112014a60b"
+      "sha256": "dbdecfef4e01869e8f5ab548802c29cc03b670d47517c1a4da6b6d97a1f2bf5f"
     },
     {
       "file": "feature-fx-oled-mobile.png",
@@ -1090,7 +1090,7 @@
         "width": 348,
         "height": 665.0
       },
-      "sha256": "f312f98a9764a3d469ea20783de201eebbb2431827c44001040696a164455507"
+      "sha256": "5a7f72507fba2a82991fd4a77bb3a08b53b13d1fc1c66d0d8a77d01b4092300c"
     },
     {
       "file": "feature-dj-oled.png",
@@ -1138,7 +1138,7 @@
         "width": 582,
         "height": 683.5
       },
-      "sha256": "521cc36948f2b37646283c5774fabc038f87759d0ba467ffc7468846f461cd29"
+      "sha256": "e7806b19983fae7cb6775a1579a804c5cdf9c9f42b19b784bb77a91cd786511f"
     },
     {
       "file": "feature-shortcuts-oled-mobile.png",
@@ -1154,7 +1154,7 @@
         "width": 348,
         "height": 683.5
       },
-      "sha256": "33a041aab5cb55125f348a3733c7ca18a9012e2bb8e14f3d37e05f26378ab8d5"
+      "sha256": "50b0d21c4d2a19c7d0a9f83aaf2d9921ba9d93118ad77a6a341363b4e570a77a"
     },
     {
       "file": "feature-mixer-charcoal.png",
@@ -1162,7 +1162,7 @@
       "height": 1948,
       "cssWidth": 1002.0,
       "cssHeight": 974.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/mixer/",
       "state": "mixer controls, charcoal variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 49,
@@ -1170,7 +1170,7 @@
         "width": 1002,
         "height": 974.453125
       },
-      "sha256": "3317343bb3a4104a154f57225c89660b5e4ddd4348d1e6688d1d2fe29fda503e"
+      "sha256": "fd4daee474081f5377c135f392de7630e1b5ed3bb320b57259d87b99fe7187f8"
     },
     {
       "file": "feature-mixer-charcoal-mobile.png",
@@ -1178,7 +1178,7 @@
       "height": 2368,
       "cssWidth": 366.0,
       "cssHeight": 1184.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/mixer/",
       "state": "mixer controls, charcoal variant at 390px; playback paused or not started.",
       "clip": {
         "x": 12,
@@ -1186,7 +1186,7 @@
         "width": 366,
         "height": 2210.25
       },
-      "sha256": "007c8e88672c80776a7039d8c1d506f2ac31e9cd143cde8c8858b710b31e7c48"
+      "sha256": "c765efaf8f6ec75db3ab83d13f7dfe9de8ce732cd945608f3c867879d1e5572d"
     },
     {
       "file": "feature-mixer-light.png",
@@ -1194,7 +1194,7 @@
       "height": 1948,
       "cssWidth": 1002.0,
       "cssHeight": 974.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/mixer/",
       "state": "mixer controls, light variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 49,
@@ -1202,7 +1202,7 @@
         "width": 1002,
         "height": 974.453125
       },
-      "sha256": "11266e48ea241670cb1c54704ceeccf4ede0269b2d561cb9f23c12c50c4c67d0"
+      "sha256": "e34b6764bdf5c71aa0fce439dc7f83bdd7f87f5ee79e2f386d61e00ffd37df8f"
     },
     {
       "file": "feature-mixer-light-mobile.png",
@@ -1210,7 +1210,7 @@
       "height": 2368,
       "cssWidth": 366.0,
       "cssHeight": 1184.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/mixer/",
       "state": "mixer controls, light variant at 390px; playback paused or not started.",
       "clip": {
         "x": 12,
@@ -1218,7 +1218,7 @@
         "width": 366,
         "height": 2210.25
       },
-      "sha256": "4f71757553e361b2cde04515eb5f7cde2c1675c777af691d4766bd65d892bd1e"
+      "sha256": "36cfe03986a7069d2c294085f14e48cb27dbac5deed47152ef9c3b17490497b6"
     },
     {
       "file": "feature-mixer-oled.png",
@@ -1226,7 +1226,7 @@
       "height": 1948,
       "cssWidth": 1002.0,
       "cssHeight": 974.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/mixer/",
       "state": "mixer controls, oled variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 49,
@@ -1234,7 +1234,7 @@
         "width": 1002,
         "height": 974.453125
       },
-      "sha256": "6fa5b2cd5b2e6af33bf04bfaa17f3b43dc106c884c9104ff240cf76f657eaa13"
+      "sha256": "c05d553122f62f1c60bf2e3af7520697ac5489f66fd33119a215c5b12d5fe4d9"
     },
     {
       "file": "feature-mixer-oled-mobile.png",
@@ -1242,7 +1242,7 @@
       "height": 2368,
       "cssWidth": 366.0,
       "cssHeight": 1184.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/mixer/",
       "state": "mixer controls, oled variant at 390px; playback paused or not started.",
       "clip": {
         "x": 12,
@@ -1250,7 +1250,7 @@
         "width": 366,
         "height": 2210.25
       },
-      "sha256": "7846cf90e37a4bf5aa0399709f7e49aeace90b16156dd2c869bba247cce56f49"
+      "sha256": "61c6a30060d39725519d1f319c2622de0899d0735479b605e12e1bc4406f1c60"
     },
     {
       "file": "feature-shared-charcoal.png",
@@ -1258,7 +1258,7 @@
       "height": 1228,
       "cssWidth": 994.0,
       "cssHeight": 614.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, charcoal variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 53,
@@ -1266,7 +1266,7 @@
         "width": 994,
         "height": 614.375
       },
-      "sha256": "19e51fa2d25b7e7d28815d0e7f013c56388af39cd1d7bfa2a91c9cd9724e5908"
+      "sha256": "31534d2409ed50a49071ba3e57d8c0e6f591a880ca743a6005a5a962d6dfe557"
     },
     {
       "file": "feature-shared-charcoal-mobile.png",
@@ -1274,7 +1274,7 @@
       "height": 1794,
       "cssWidth": 340.0,
       "cssHeight": 897.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, charcoal variant at 390px; playback paused or not started.",
       "clip": {
         "x": 25,
@@ -1282,7 +1282,7 @@
         "width": 340,
         "height": 897.15625
       },
-      "sha256": "4d01b21f3f68f9a9ce90892d7665a9ee7d5b54f68d6acca12f329fc6bdb871a5"
+      "sha256": "2e80d1665bf74d47b83a33e6b85ef5367a26ce1eb97bf926808139a2b022b4e7"
     },
     {
       "file": "feature-shared-light.png",
@@ -1290,7 +1290,7 @@
       "height": 1228,
       "cssWidth": 994.0,
       "cssHeight": 614.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, light variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 53,
@@ -1298,7 +1298,7 @@
         "width": 994,
         "height": 614.375
       },
-      "sha256": "6adc25961c3bb84a6203739412977cdbaa1d2b18538fcb84b860e051294f217b"
+      "sha256": "eef5d709668d5add7ed2ff82a7b9494e400a5153f3c61b0cb4c6fc90eb226688"
     },
     {
       "file": "feature-shared-light-mobile.png",
@@ -1306,7 +1306,7 @@
       "height": 1794,
       "cssWidth": 340.0,
       "cssHeight": 897.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, light variant at 390px; playback paused or not started.",
       "clip": {
         "x": 25,
@@ -1314,7 +1314,7 @@
         "width": 340,
         "height": 897.15625
       },
-      "sha256": "c7821dca82336b2b68844873bf6415e9c56e6e9e56694af384a1ec55f6d190d2"
+      "sha256": "46152f34ea50cabe7d851e29654ba9c30ee3220b3f01c508711ea3ec9d39a618"
     },
     {
       "file": "feature-shared-oled.png",
@@ -1322,7 +1322,7 @@
       "height": 1228,
       "cssWidth": 994.0,
       "cssHeight": 614.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, oled variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 53,
@@ -1330,7 +1330,7 @@
         "width": 994,
         "height": 614.375
       },
-      "sha256": "9768ef6754032cb3449c0f45c73df0f9f27307ec151dd57f32c88d7bcc589d8a"
+      "sha256": "1e16b732c60a8652752a40c41ab39b50652dd898de09cba972c0a4e1e0fd0c1b"
     },
     {
       "file": "feature-shared-oled-mobile.png",
@@ -1338,7 +1338,7 @@
       "height": 1794,
       "cssWidth": 340.0,
       "cssHeight": 897.0,
-      "url": "http://127.0.0.1:61636/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:64348/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, oled variant at 390px; playback paused or not started.",
       "clip": {
         "x": 25,
@@ -1346,7 +1346,7 @@
         "width": 340,
         "height": 897.15625
       },
-      "sha256": "ae0cf6f50ffa154aee10eb7a7eb407fe3a9ade8a3bc5521cc6e2e6c29f626744"
+      "sha256": "009dc8bce9ae0755448916d433ae3aeeab74d5d6c95c5eb11332091b4374811a"
     },
     {
       "file": "feature-set-charcoal.png",
@@ -1354,10 +1354,10 @@
       "height": 1366,
       "cssWidth": 1036.0,
       "cssHeight": 683.0,
-      "url": "http://127.0.0.1:63287/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:49224/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. charcoal at 1100px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "a8f1372c2748d38df7ee6d1b5376dad215b2de19fdcc93943361ab74bd925940"
+      "sha256": "0f3916b3b908b6f761c22ad0b6c1e4ca3296dd20eabca1569db8b3093ff2d7a1"
     },
     {
       "file": "feature-set-charcoal-mobile.png",
@@ -1365,10 +1365,10 @@
       "height": 2348,
       "cssWidth": 354.0,
       "cssHeight": 1174.0,
-      "url": "http://127.0.0.1:63287/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:49224/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. charcoal at 390px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "74463079b7174c7723c317284b84c694d63da2de11aef5914bf5157d075472de"
+      "sha256": "f49e29474b20bdd0a667869b203d719c6ab089cdb2f64569abcffa32929a76fc"
     },
     {
       "file": "feature-set-light.png",
@@ -1376,10 +1376,10 @@
       "height": 1366,
       "cssWidth": 1036.0,
       "cssHeight": 683.0,
-      "url": "http://127.0.0.1:63287/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:49224/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. light at 1100px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "ffbac0685c7bd38ca537762ae849fc3d49949e603b668cfb0cae2962b37f7e34"
+      "sha256": "c2b5247a1a5feeb3e9bb2718a0cda8ffb5aaed6bb4254206659c92b32fc250b5"
     },
     {
       "file": "feature-set-light-mobile.png",
@@ -1387,10 +1387,10 @@
       "height": 2348,
       "cssWidth": 354.0,
       "cssHeight": 1174.0,
-      "url": "http://127.0.0.1:63287/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:49224/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. light at 390px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "4334b87d5b212c0b80867387ff4de69332b30a58cc646fdc3ed99a1834340785"
+      "sha256": "3a8e2291b99ee4e6c82f270830b89493fab053e8eace4271086fb47d7884f78d"
     },
     {
       "file": "feature-set-oled.png",
@@ -1398,10 +1398,10 @@
       "height": 1366,
       "cssWidth": 1036.0,
       "cssHeight": 683.0,
-      "url": "http://127.0.0.1:63287/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:49224/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. oled at 1100px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "d303d5a38b8c0a7fc6c7e108aa4e55f3ef730a2aa249b4f4c71916a1eb738d68"
+      "sha256": "e078589a84ddbf50c2915f17bf6ef3d4c476a1517dd32b2de998a53d80c9d5ed"
     },
     {
       "file": "feature-set-oled-mobile.png",
@@ -1409,10 +1409,10 @@
       "height": 2348,
       "cssWidth": 354.0,
       "cssHeight": 1174.0,
-      "url": "http://127.0.0.1:63287/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:49224/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. oled at 390px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "c5b41fb50486a0509ce69b9576a2838c3937a3cf1a08868572dd1511de82c838"
+      "sha256": "6d9d3c3ff6934bb807fd6a9c4035fa8e20adb80804fcc08c83fcc58e1d6c2132"
     }
   ],
   "pageErrors": [],
@@ -1466,7 +1466,7 @@
   "audio": {
     "media": [
       {
-        "time": 0.067201,
+        "time": 0.061766,
         "readyState": 4,
         "duration": 496.5035599999998,
         "paused": true,
@@ -1485,7 +1485,7 @@
   "sharedAudio": {
     "media": [
       {
-        "time": 0.22,
+        "time": 0.411418,
         "readyState": 4,
         "duration": 496.5035599999996,
         "paused": true,

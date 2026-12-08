@@ -2,7 +2,7 @@
 
 ## 1.4.0
 
-- Added the opt-in Experimental SoundCloud UI redesign across Home, Discover, Library, Search, Track, Artist, System Playlist, Messages, Notifications, and Settings pages with a Studio Navigation Rail, top-of-home New Tracks bar, 1:1 circular artist avatars, borderless transport controls, and smooth scrolling.
+- Added the opt-in Experimental SoundCloud UI redesign across Home, Discover, Library, Search, Track, Artist, System Playlist, Messages, Notifications, and Settings pages with a Studio Navigation Rail, top-of-home New Tracks bar (auto-loading all artists with an expand-all grid toggle and starred-artist priority pinning), 1:1 circular artist avatars, borderless transport controls, and smooth scrolling.
 - Rebuilt the floating player dock across four responsive breakpoints with a centered layout on wide screens, always-visible track titles, snug track actions, and collision-free room for all tempo and semitone control styles.
 - Expanded Appearance settings with 12 themes (`SoundCloud`, `Light`, `Charcoal`, `OLED`, `Frost`, `Paper`, `Matcha`, `Adaptive`, `Midnight`, `Tape`, `Abyss`, `Velvet`), 4 Optical Liquid Glass presets (`Clear Crystal`, `Prism Warp`, `Deep Dome`, `Frost Veil`), 7 accent colors, ambient artwork glow, Go+/Pro promo hiding, and Focus feed, all preserved in settings backups.
 - Added composite-only UI animations with `prefers-reduced-motion` fallbacks and transition-free theme swaps, plus glitch-free Master FX graph routing and cleaner downward pitch-shift waveform splicing.

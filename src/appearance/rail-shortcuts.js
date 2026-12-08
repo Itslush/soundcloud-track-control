@@ -2,6 +2,8 @@
 // inside the left Studio Rail when logged into SoundCloud with Experimental UI active.
 // Zero idle timers: updates active state only on navigation/click and unmounts cleanly.
 
+import { createNewTracks } from './new-tracks.js';
+
 const ITEMS = [
   ['likes', 'Likes', '/you/likes'],
   ['sets', 'Playlists', '/you/sets'],
@@ -18,6 +20,7 @@ export function createRailShortcuts(doc) {
   let homeObserver = null;
   let promotedMod = null;
   let promotedAnchor = null;
+  const newTracks = createNewTracks(doc, win);
 
   function isHomePath() {
     const path = win.location?.pathname || '';
@@ -25,6 +28,7 @@ export function createRailShortcuts(doc) {
   }
 
   function restoreNewTracks() {
+    newTracks.detach();
     if (promotedMod) {
       delete promotedMod.dataset.tempoNewTracksHero;
       if (promotedAnchor?.parentNode && promotedMod.isConnected) {
@@ -44,6 +48,7 @@ export function createRailShortcuts(doc) {
       return;
     }
     if (promotedMod && !promotedMod.isConnected) {
+      newTracks.detach();
       promotedMod = null;
       promotedAnchor?.remove();
       promotedAnchor = null;
@@ -71,6 +76,7 @@ export function createRailShortcuts(doc) {
     mod.dataset.tempoNewTracksHero = 'true';
     main.prepend(mod);
     promotedMod = mod;
+    newTracks.attach(mod);
     homeObserver?.disconnect();
     homeObserver = null;
   }

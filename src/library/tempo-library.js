@@ -51,6 +51,7 @@ export function createTempoStore(api) {
     fx: { ...DEFAULT_FX },
     keybinds: {},
     presets: [],
+    starredArtists: [],
   };
   const storage = () => api.storage();
   const round = (value) => Math.round(value * 1000) / 1000;
@@ -283,6 +284,17 @@ export function createTempoStore(api) {
     if (name === 'fx') return validFxSettings(value);
     if (name === 'keybinds') return validKeybindsPref(value);
     if (name === 'presets') return validPresetsPref(value);
+    if (name === 'starredArtists')
+      return (
+        Array.isArray(value) &&
+        value.length <= 500 &&
+        value.every(
+          (item) =>
+            typeof item === 'string' &&
+            item.trim().length > 0 &&
+            item.length <= 120,
+        )
+      );
     return name === 'outputDb'
       ? validOutputDb(value)
       : Object.hasOwn(preferences, name) && typeof value === 'boolean';
