@@ -7,6 +7,59 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 let cachedMaps = null;
 
+export const DEFAULT_PRISM_COLORS = Object.freeze({
+  mode: 'rgb',
+  a: '#ff2a85',
+  b: '#00e5ff',
+});
+
+function cleanHex(raw, fb) {
+  const s = String(raw || '').trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase();
+  if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+    return (
+      '#' +
+      s
+        .slice(1)
+        .split('')
+        .map((c) => c + c)
+        .join('')
+        .toLowerCase()
+    );
+  }
+  return fb;
+}
+
+function hexToUnitRgb(hex, fb = [1, 0.2, 0.55]) {
+  const s = cleanHex(hex, '');
+  if (!s) return fb;
+  return [
+    parseInt(s.slice(1, 3), 16) / 255,
+    parseInt(s.slice(3, 5), 16) / 255,
+    parseInt(s.slice(5, 7), 16) / 255,
+  ];
+}
+
+export function normalizePrismColors(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const mode =
+    src.mode === 'custom' || src.mode === 'theme' ? src.mode : 'rgb';
+  return {
+    mode,
+    a: cleanHex(src.a, DEFAULT_PRISM_COLORS.a),
+    b: cleanHex(src.b, DEFAULT_PRISM_COLORS.b),
+  };
+}
+
+export function readPrismColors(storage) {
+  try {
+    const raw = storage?.getItem('soundcloud.tempo.prismColors');
+    return normalizePrismColors(raw ? JSON.parse(raw) : null);
+  } catch {
+    return { ...DEFAULT_PRISM_COLORS };
+  }
+}
+
 export function supportsSvgBackdrop() {
   if (typeof CSS === 'undefined' || typeof navigator === 'undefined') {
     return false;
@@ -87,37 +140,34 @@ function buildRoundedRectMap({ width, height, radius, bevel, curve, aimCentre })
 function getOpticalMaps() {
   if (cachedMaps) return cachedMaps;
   cachedMaps = {
-    // Wide dock/bar Clear Crystal map (bevel 19.1%, curve 3.53)
+    // Compact L1-cache-friendly rounded-rect SDF displacement maps
     crystalWide: buildRoundedRectMap({
-      width: 192,
-      height: 64,
+      width: 128,
+      height: 48,
       radius: 0.24,
-      bevel: 0.191,
-      curve: 3.53,
+      bevel: 0.28,
+      curve: 3.1,
       aimCentre: false,
     }),
-    // Panel/modal Clear Crystal map (128x128)
     crystalPanel: buildRoundedRectMap({
-      width: 128,
-      height: 128,
+      width: 96,
+      height: 96,
       radius: 0.16,
-      bevel: 0.191,
-      curve: 3.53,
+      bevel: 0.22,
+      curve: 3.2,
       aimCentre: false,
     }),
-    // Wide Prism Warp map (tight rim dispersion so center stays crisp over icons)
     prismWide: buildRoundedRectMap({
-      width: 192,
-      height: 64,
-      radius: 0.25,
-      bevel: 0.25,
-      curve: 3.593,
-      aimCentre: false,
-    }),
-    // Compact Prism Warp map for popovers/queue/fader
-    prismPanel: buildRoundedRectMap({
       width: 128,
-      height: 128,
+      height: 48,
+      radius: 0.26,
+      bevel: 0.34,
+      curve: 3.4,
+      aimCentre: true,
+    }),
+    prismPanel: buildRoundedRectMap({
+      width: 96,
+      height: 96,
       radius: 0.2,
       bevel: 0.26,
       curve: 3.593,
@@ -130,37 +180,112 @@ function getOpticalMaps() {
 function createCrystalFilterMarkup(id, mapUrl, scale) {
   return `<filter id="${id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">` +
     `<feImage href="${mapUrl}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>` +
-    `<feDisplacementMap in="SourceGraphic" in2="map" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>` +
+    `<feDisplacementMap in="SourceGraphic" in2="map" scale="${scale}" data-base-scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>` +
     `</filter>`;
 }
 
-function createPrismFilterMarkup(id, mapUrl, baseScale) {
-  // charles-liquid-glass Prism Warp RGB chromatic dispersion ratio
-  const rScale = (baseScale * 1.15).toFixed(2);
-  const gScale = baseScale.toFixed(2);
-  const bScale = (baseScale * 0.85).toFixed(2);
-  return `<filter id="${id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">` +
+function createPrismFilterMarkup(id, mapUrl, baseScale, prismColors = DEFAULT_PRISM_COLORS, themeA = '', themeB = '') {
+  const mode = prismColors?.mode || 'rgb';
+  if (mode === 'rgb') {
+    const rScale = (baseScale * 1.15).toFixed(2);
+    const gScale = baseScale.toFixed(2);
+    const bScale = (baseScale * 0.85).toFixed(2);
+    return `<filter id="${id}" data-prism-filter="true" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">` +
+      `<feImage href="${mapUrl}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>` +
+      `<feDisplacementMap in="SourceGraphic" in2="map" scale="${rScale}" data-base-scale="${rScale}" xChannelSelector="R" yChannelSelector="G" result="rRaw"/>` +
+      `<feColorMatrix in="rRaw" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="rCh"/>` +
+      `<feDisplacementMap in="SourceGraphic" in2="map" scale="${gScale}" data-base-scale="${gScale}" xChannelSelector="R" yChannelSelector="G" result="gRaw"/>` +
+      `<feColorMatrix in="gRaw" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="gCh"/>` +
+      `<feDisplacementMap in="SourceGraphic" in2="map" scale="${bScale}" data-base-scale="${bScale}" xChannelSelector="R" yChannelSelector="G" result="bRaw"/>` +
+      `<feColorMatrix in="bRaw" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="bCh"/>` +
+      `<feComposite in="rCh" in2="gCh" operator="arithmetic" k2="1" k3="1" result="rg"/>` +
+      `<feComposite in="rg" in2="bCh" operator="arithmetic" k2="1" k3="1"/>` +
+      `</filter>`;
+  }
+  // Custom / Theme dual-color chromatic edge dispersion:
+  // Preserves exact true-color center C0 while tinting +bevel edges by Color A and -bevel edges by Color B.
+  const colA = mode === 'theme' && themeA ? themeA : prismColors.a;
+  const colB = mode === 'theme' && themeB ? themeB : prismColors.b;
+  const [ar, ag, ab] = hexToUnitRgb(colA, [1, 0.16, 0.52]);
+  const [br, bg, bb] = hexToUnitRgb(colB, [0, 0.9, 1]);
+  const gain = 1.65;
+  const matA = `${(ar * gain).toFixed(3)} 0 0 0 0 0 ${(ag * gain).toFixed(3)} 0 0 0 0 0 ${(ab * gain).toFixed(3)} 0 0 0 0 0 1 0`;
+  const matB = `${(br * gain).toFixed(3)} 0 0 0 0 0 ${(bg * gain).toFixed(3)} 0 0 0 0 0 ${(bb * gain).toFixed(3)} 0 0 0 0 0 1 0`;
+  const pScale = (baseScale * 1.24).toFixed(2);
+  const cScale = baseScale.toFixed(2);
+  const mScale = (baseScale * 0.76).toFixed(2);
+  return `<filter id="${id}" data-prism-filter="true" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">` +
     `<feImage href="${mapUrl}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>` +
-    `<feDisplacementMap in="SourceGraphic" in2="map" scale="${rScale}" xChannelSelector="R" yChannelSelector="G" result="rRaw"/>` +
-    `<feColorMatrix in="rRaw" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="rCh"/>` +
-    `<feDisplacementMap in="SourceGraphic" in2="map" scale="${gScale}" xChannelSelector="R" yChannelSelector="G" result="gRaw"/>` +
-    `<feColorMatrix in="gRaw" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="gCh"/>` +
-    `<feDisplacementMap in="SourceGraphic" in2="map" scale="${bScale}" xChannelSelector="R" yChannelSelector="G" result="bRaw"/>` +
-    `<feColorMatrix in="bRaw" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="bCh"/>` +
-    `<feComposite in="rCh" in2="gCh" operator="arithmetic" k2="1" k3="1" result="rg"/>` +
-    `<feComposite in="rg" in2="bCh" operator="arithmetic" k2="1" k3="1"/>` +
+    `<feDisplacementMap in="SourceGraphic" in2="map" scale="${cScale}" data-base-scale="${cScale}" xChannelSelector="R" yChannelSelector="G" result="c0"/>` +
+    `<feDisplacementMap in="SourceGraphic" in2="map" scale="${pScale}" data-base-scale="${pScale}" xChannelSelector="R" yChannelSelector="G" result="cPlus"/>` +
+    `<feDisplacementMap in="SourceGraphic" in2="map" scale="${mScale}" data-base-scale="${mScale}" xChannelSelector="R" yChannelSelector="G" result="cMinus"/>` +
+    `<feComposite in="cPlus" in2="c0" operator="arithmetic" k2="1" k3="-1" result="dPlus"/>` +
+    `<feComposite in="cMinus" in2="c0" operator="arithmetic" k2="1" k3="-1" result="dMinus"/>` +
+    `<feColorMatrix in="dPlus" type="matrix" values="${matA}" result="tPlus"/>` +
+    `<feColorMatrix in="dMinus" type="matrix" values="${matB}" result="tMinus"/>` +
+    `<feComposite in="c0" in2="tPlus" operator="arithmetic" k2="1" k3="1" result="mixA"/>` +
+    `<feComposite in="mixA" in2="tMinus" operator="arithmetic" k2="1" k3="1"/>` +
     `</filter>`;
 }
 
 function createDomeFilterMarkup(id, mapUrl, scale, blurStd) {
   return `<filter id="${id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">` +
-    `<feGaussianBlur in="SourceGraphic" stdDeviation="${blurStd}" edgeMode="duplicate" result="soft"/>` +
+    `<feGaussianBlur in="SourceGraphic" stdDeviation="${blurStd}" data-base-blur="${blurStd}" edgeMode="duplicate" result="soft"/>` +
     `<feImage href="${mapUrl}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>` +
-    `<feDisplacementMap in="soft" in2="map" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>` +
+    `<feDisplacementMap in="soft" in2="map" scale="${scale}" data-base-scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>` +
     `</filter>`;
 }
 
-export function createOpticalGlassSvg(doc, prefix = 'tempo') {
+export function updateOpticalGlassIntensity(svg, intensityPercent = 100) {
+  if (!svg || typeof svg.querySelectorAll !== 'function') return;
+  const factor = Math.max(0, Math.min(2, Number(intensityPercent) / 100));
+  for (const node of svg.querySelectorAll('feDisplacementMap[data-base-scale]')) {
+    const base = Number(node.getAttribute('data-base-scale'));
+    if (Number.isFinite(base)) {
+      node.setAttribute('scale', (base * factor).toFixed(2));
+    }
+  }
+  for (const node of svg.querySelectorAll('feGaussianBlur[data-base-blur]')) {
+    const base = Number(node.getAttribute('data-base-blur'));
+    if (Number.isFinite(base)) {
+      node.setAttribute('stdDeviation', (base * factor).toFixed(2));
+    }
+  }
+}
+
+function buildDefsMarkup(prefix, maps, prismColors, themeA, themeB) {
+  return `<defs>${
+    createCrystalFilterMarkup(`${prefix}-crystal-bar`, maps.crystalWide, 20) +
+    createCrystalFilterMarkup(`${prefix}-crystal-panel`, maps.crystalPanel, 20) +
+    createPrismFilterMarkup(`${prefix}-prism-dock`, maps.prismWide, 26, prismColors, themeA, themeB) +
+    createPrismFilterMarkup(`${prefix}-prism-panel`, maps.prismPanel, 26, prismColors, themeA, themeB) +
+    createDomeFilterMarkup(`${prefix}-dome-bar`, maps.crystalWide, 30, 7) +
+    createDomeFilterMarkup(`${prefix}-dome-panel`, maps.crystalPanel, 32, 8)
+  }</defs>`;
+}
+
+export function updateOpticalGlassPrismColors(
+  svg,
+  prismColors = DEFAULT_PRISM_COLORS,
+  { themeA = '', themeB = '', intensityPercent = 100 } = {},
+) {
+  if (!svg || !cachedMaps) return;
+  const prefix = svg.getAttribute?.('data-optics-prefix') || 'tempo';
+  const normalized = normalizePrismColors(prismColors);
+  const sig = `${normalized.mode}|${normalized.a}|${normalized.b}|${themeA}|${themeB}`;
+  if (svg.getAttribute?.('data-prism-sig') === sig) return;
+  svg.setAttribute?.('data-prism-sig', sig);
+  svg.innerHTML = buildDefsMarkup(prefix, cachedMaps, normalized, themeA, themeB);
+  if (intensityPercent !== 100) updateOpticalGlassIntensity(svg, intensityPercent);
+}
+
+export function createOpticalGlassSvg(
+  doc,
+  prefix = 'tempo',
+  intensityPercent = 100,
+  prismColors = DEFAULT_PRISM_COLORS,
+  { themeA = '', themeB = '' } = {},
+) {
   if (!doc || !supportsSvgBackdrop()) return null;
   const maps = getOpticalMaps();
   if (!maps.crystalWide || !maps.prismWide) return null;
@@ -171,15 +296,12 @@ export function createOpticalGlassSvg(doc, prefix = 'tempo') {
   svg.setAttribute('width', '0');
   svg.setAttribute('height', '0');
   svg.classList?.add('soundcloud-tempo-optics');
+  svg.setAttribute('data-optics-prefix', prefix);
   svg.style.cssText =
     'position:fixed;width:0;height:0;pointer-events:none;overflow:hidden;';
-  svg.innerHTML = `<defs>${
-    createCrystalFilterMarkup(`${prefix}-crystal-bar`, maps.crystalWide, 14) +
-    createCrystalFilterMarkup(`${prefix}-crystal-panel`, maps.crystalPanel, 15) +
-    createPrismFilterMarkup(`${prefix}-prism-dock`, maps.prismWide, 15) +
-    createPrismFilterMarkup(`${prefix}-prism-panel`, maps.prismPanel, 17) +
-    createDomeFilterMarkup(`${prefix}-dome-bar`, maps.crystalWide, 24, 6.5) +
-    createDomeFilterMarkup(`${prefix}-dome-panel`, maps.crystalPanel, 26, 7.5)
-  }</defs>`;
+  const normalized = normalizePrismColors(prismColors);
+  svg.setAttribute('data-prism-sig', `${normalized.mode}|${normalized.a}|${normalized.b}|${themeA}|${themeB}`);
+  svg.innerHTML = buildDefsMarkup(prefix, maps, normalized, themeA, themeB);
+  if (intensityPercent !== 100) updateOpticalGlassIntensity(svg, intensityPercent);
   return svg;
 }

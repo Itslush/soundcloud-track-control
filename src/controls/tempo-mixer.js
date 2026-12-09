@@ -1,3 +1,5 @@
+import { LIGHT_THEMES } from '../appearance/soundcloud-themes.js';
+
 export const SHOW_MIXER_STORAGE = 'soundcloud.tempo.showMixer';
 
 export const MIXER_THEMES = {
@@ -117,7 +119,7 @@ function createDock() {
   frame.allow = 'autoplay';
   frame.referrerPolicy = 'no-referrer';
   frame.style.cssText =
-    'width:100%;min-height:0;flex:1;border:0;background:transparent';
+    'width:100%;min-height:0;flex:1;border:0;background:transparent;opacity:0;transition:opacity 160ms ease-out';
   frame.src = destination.href;
   panel.append(notice, frame);
   document.body.append(panel);
@@ -162,14 +164,77 @@ function createDock() {
       observedBar = bar;
       barObserver.observe(bar);
     }
+    const modernUi =
+      document.documentElement.getAttribute('data-tempo-ui') === 'modern';
+    const solidPlayer =
+      document.documentElement.getAttribute('data-tempo-solid-player') === 'true';
+    const glassStyle =
+      document.documentElement.getAttribute('data-tempo-glass') || 'crystal';
+    const rootCssPre = getComputedStyle(document.documentElement);
+    const glassI = Math.max(
+      0,
+      Math.min(2, Number(rootCssPre.getPropertyValue('--tempo-glass-i')) || 1),
+    );
+    const useGlass = !solidPlayer && glassI > 0;
     const anchor = touchHost || bar;
-    const bottom = Math.max(
+    const baseBottom = Math.max(
       48,
       anchor
         ? Math.round(window.innerHeight - anchor.getBoundingClientRect().top)
         : 50,
     );
+    const bottom = modernUi ? baseBottom + 10 : baseBottom + 6;
     panel.style.bottom = `${bottom}px`;
+
+    const hasRail =
+      modernUi && window.innerWidth >= 561 && window.innerHeight >= 431;
+    const blurPx =
+      glassStyle === 'dome'
+        ? 22 * glassI
+        : glassStyle === 'frost'
+          ? 16 * glassI
+          : glassStyle === 'prism'
+            ? 5 * glassI
+            : 10 * glassI;
+    const satPct = Math.round(100 + (glassStyle === 'prism' ? 75 : 55) * glassI);
+    const cssBlur = `blur(${blurPx.toFixed(1)}px) saturate(${satPct}%)`;
+    const svgRef =
+      document.documentElement.getAttribute('data-tempo-optics') === 'svg' &&
+      glassStyle !== 'frost'
+        ? glassStyle === 'prism'
+          ? `url(#tempo-prism-dock) blur(${(3 * glassI).toFixed(1)}px) saturate(${satPct}%)`
+          : glassStyle === 'dome'
+            ? `url(#tempo-dome-bar) blur(${(6 * glassI).toFixed(1)}px) saturate(${satPct}%)`
+            : `url(#tempo-crystal-bar) blur(${(6 * glassI).toFixed(1)}px) saturate(${satPct}%)`
+        : cssBlur;
+
+    if (modernUi) {
+      panel.style.left = hasRail ? 'calc(var(--tempo-rail-w, 224px) + 14px)' : '12px';
+      panel.style.right = '14px';
+      panel.style.width = 'auto';
+      panel.style.maxWidth = '1380px';
+      panel.style.marginInline = 'auto';
+      panel.style.borderRadius = '16px';
+      panel.style.border = '1px solid var(--tempo-revamp-hairline-strong, rgba(255,255,255,0.16))';
+      panel.style.boxShadow =
+        'inset 0 1px 0 var(--tempo-revamp-rim, rgba(255,255,255,0.18)), var(--tempo-revamp-shadow-dock, 0 14px 36px rgba(0,0,0,0.48))';
+      panel.style.overflow = 'hidden';
+    } else {
+      panel.style.left = '0';
+      panel.style.right = '0';
+      panel.style.width = '100%';
+      panel.style.maxWidth = 'none';
+      panel.style.marginInline = '0';
+      panel.style.borderRadius = '0';
+      panel.style.border = '0';
+      panel.style.borderTop =
+        '1px solid color-mix(in srgb, var(--tempo-page-ink, #f4f4f4) 16%, transparent)';
+      panel.style.boxShadow =
+        'inset 0 1px 0 rgba(255,255,255,0.12), 0 -10px 28px rgba(0,0,0,0.34)';
+      panel.style.overflow = 'hidden';
+    }
+    panel.style.backdropFilter = useGlass ? svgRef : 'none';
+    panel.style.webkitBackdropFilter = useGlass ? cssBlur : 'none';
 
     const noticeHeight = notice.hidden
       ? 0
@@ -179,17 +244,25 @@ function createDock() {
       reportedHeight > 0
         ? Math.max(52, Math.min(480, Math.ceil(reportedHeight)))
         : fallbackHeight;
-    const total = iframeHeight + noticeHeight;
+    const total = iframeHeight + noticeHeight + (modernUi ? 2 : 0);
     const maxAvailable = Math.max(52, window.innerHeight - bottom - 6);
     const applied = Math.min(total, maxAvailable);
     panel.style.height = `min(${total}px, calc(100dvh - ${bottom + 6}px))`;
     offsetStyle.textContent = panel.hidden
       ? ''
-      : `body { padding-bottom: ${applied}px !important; } html[data-track-control-mobile-layout] body { padding-bottom: calc(var(--tc-phone-dock, 0px) + ${applied}px) !important; }`;
+      : `body { padding-bottom: ${applied + (modernUi ? 18 : 0)}px !important; } html[data-track-control-mobile-layout] body { padding-bottom: calc(var(--tc-phone-dock, 0px) + ${applied}px) !important; }`;
 
     const attr = document.documentElement.getAttribute('data-tempo-appearance');
-    let theme =
-      attr === 'light' || attr === 'charcoal' || attr === 'oled' ? attr : '';
+    const isLightAttr =
+      document.documentElement.getAttribute('data-tempo-light-theme') === 'true' ||
+      LIGHT_THEMES.has(attr);
+    let theme = isLightAttr
+      ? 'light'
+      : attr === 'oled'
+        ? 'oled'
+        : attr && attr !== 'native'
+          ? 'charcoal'
+          : '';
     if (!theme) {
       let rgb = null;
       for (const el of [
@@ -212,16 +285,54 @@ function createDock() {
             ? 'oled'
             : 'charcoal';
     }
-    const palette = MIXER_THEMES[theme] || MIXER_THEMES.charcoal;
-    panel.style.background = palette.ground;
-    panel.style.borderTopColor = palette.line;
+    const basePalette = MIXER_THEMES[theme] || MIXER_THEMES.charcoal;
+    const rootCss = rootCssPre;
+    const cssVar = (name, fb) => rootCss.getPropertyValue(name).trim() || fb;
+    const accentCol = cssVar('--tempo-page-accent', basePalette.accent);
+    const parseColorLum = (str) => {
+      const m = String(str).match(/\d+/g);
+      if (m && m.length >= 3 && str.includes('rgb')) {
+        return (0.2126 * Number(m[0]) + 0.7152 * Number(m[1]) + 0.0722 * Number(m[2])) / 255;
+      }
+      const h = String(str).replace('#', '').trim();
+      if (/^[0-9a-f]{6}$/i.test(h)) {
+        const r = parseInt(h.slice(0, 2), 16);
+        const g = parseInt(h.slice(2, 4), 16);
+        const b = parseInt(h.slice(4, 6), 16);
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      }
+      return theme === 'light' ? 0.25 : 0.65;
+    };
+    const palette = {
+      ground: cssVar('--tempo-page-ground', basePalette.ground),
+      surface: cssVar('--tempo-page-surface', basePalette.surface),
+      raised: cssVar('--tempo-page-raised', basePalette.surface),
+      ink: cssVar('--tempo-page-ink', basePalette.ink),
+      muted: cssVar('--tempo-page-muted', basePalette.muted),
+      line: cssVar('--tempo-page-line', basePalette.line),
+      control: cssVar('--tempo-page-line', basePalette.control),
+      accent: accentCol,
+      accent2: cssVar('--tempo-theme-accent2', accentCol),
+      onAccent: parseColorLum(accentCol) > 0.46 ? '#111216' : '#ffffff',
+      track: cssVar('--tempo-page-line', basePalette.track),
+    };
+    frame.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+    const glassTintAlpha =
+      glassStyle === 'prism' ? '66%' : glassStyle === 'frost' ? '78%' : '74%';
+    panel.style.background = useGlass
+      ? `color-mix(in srgb, ${palette.surface} ${glassTintAlpha}, transparent)`
+      : palette.surface;
     notice.style.color = palette.ink;
-    notice.style.borderBottomColor = palette.line;
+    notice.style.borderBottomColor = `color-mix(in srgb, ${palette.ink} 14%, transparent)`;
     if (ready)
       frame.contentWindow.postMessage(
         {
           type: 'soundcloud-track-control:mixer-theme',
           theme,
+          modern: true,
+          solid: !useGlass,
+          glassStyle,
+          glassIntensity: Math.round(glassI * 100),
           tokens: palette,
         },
         destination.origin,
@@ -250,6 +361,14 @@ function createDock() {
           'style',
           'data-theme',
           'data-tempo-appearance',
+          'data-tempo-light-theme',
+          'data-tempo-accent',
+          'data-tempo-ui',
+          'data-tempo-optics',
+          'data-tempo-glass',
+          'data-tempo-oil-spill',
+          'data-tempo-bg-fx',
+          'data-tempo-solid-player',
         ],
       });
 
@@ -262,6 +381,7 @@ function createDock() {
       return;
     if (event.data === 'soundcloud-track-control:mixer-ready') {
       ready = true;
+      frame.style.opacity = '1';
       clearTimeout(timeout);
       hideNotice();
       position();

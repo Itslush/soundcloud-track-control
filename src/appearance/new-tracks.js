@@ -65,6 +65,8 @@ function makeIcon(doc, pathData) {
 export function createNewTracks(doc, win) {
   let mod = null;
   let observer = null;
+  let storyObserver = null;
+  let storyTimer = 0;
   let pendingTimer = 0;
   let retryTimer = 0;
   let hydrated = false;
@@ -413,6 +415,97 @@ export function createNewTracks(doc, win) {
     });
   }
 
+  function tagStoryLightbox() {
+    if (!doc?.body) return false;
+    const prev = doc.querySelector('[data-tempo-story-modal="true"]');
+    if (prev && prev.isConnected) return true;
+    // Locate "Latest from people you follow" semantically (non-destructive tagging only).
+    let heading = null;
+    for (const node of doc.querySelectorAll('h1, h2, h3, header, span, div')) {
+      if (node.children.length > 1) continue;
+      if ((node.textContent || '').trim() === 'Latest from people you follow') {
+        heading = node;
+        break;
+      }
+    }
+    if (!heading) return false;
+    heading.dataset.tempoStoryHeading = 'true';
+    const vw = win.innerWidth || 1280;
+    const vh = win.innerHeight || 720;
+    let cur = heading.parentElement;
+    let modalRoot = null;
+    let sidebar = null;
+    while (cur && cur !== doc.body && cur.id !== 'app') {
+      const cs = win.getComputedStyle?.(cur);
+      const rect = cur.getBoundingClientRect?.();
+      if (
+        !sidebar &&
+        rect &&
+        rect.width >= 200 &&
+        rect.width <= 420 &&
+        rect.height >= vh * 0.5 &&
+        cur.querySelector('a, button, img, .image, .sc-artwork')
+      ) {
+        sidebar = cur;
+      }
+      if (
+        cs &&
+        (cs.position === 'fixed' || cs.position === 'absolute') &&
+        rect &&
+        rect.width >= vw * 0.78 &&
+        rect.height >= vh * 0.65
+      ) {
+        modalRoot = cur;
+      }
+      cur = cur.parentElement;
+    }
+    if (!modalRoot || modalRoot === doc.body || modalRoot.id === 'app') return false;
+    modalRoot.dataset.tempoStoryModal = 'true';
+    if (sidebar && sidebar !== modalRoot) {
+      sidebar.dataset.tempoStorySidebar = 'true';
+    }
+    return true;
+  }
+
+  function clearStoryTags() {
+    if (!doc) return;
+    for (const el of doc.querySelectorAll(
+      '[data-tempo-story-modal], [data-tempo-story-sidebar], [data-tempo-story-heading]',
+    )) {
+      delete el.dataset.tempoStoryModal;
+      delete el.dataset.tempoStorySidebar;
+      delete el.dataset.tempoStoryHeading;
+    }
+  }
+
+  function watchForStoryOpen() {
+    if (storyTimer) win.clearTimeout(storyTimer);
+    storyObserver?.disconnect();
+    storyObserver = null;
+    if (tagStoryLightbox()) return;
+    if (typeof MutationObserver === 'function' && doc?.body) {
+      storyObserver = new MutationObserver(() => {
+        if (tagStoryLightbox()) {
+          storyObserver?.disconnect();
+          storyObserver = null;
+        }
+      });
+      storyObserver.observe(doc.body, { childList: true, subtree: true });
+      storyTimer = win.setTimeout(() => {
+        storyTimer = 0;
+        storyObserver?.disconnect();
+        storyObserver = null;
+      }, 2500);
+    }
+  }
+
+  function onModClick(event) {
+    if (event.target?.closest?.('.tempo-nt-star, .tempo-nt-controls')) return;
+    if (event.target?.closest?.('.artistShortcutTile, .tileGallery__sliderPanelSlide')) {
+      watchForStoryOpen();
+    }
+  }
+
   function attach(target) {
     if (mod === target) return;
     detach();
@@ -422,6 +515,7 @@ export function createNewTracks(doc, win) {
     hydrated = false;
     expanded = false;
     mod.dataset.tempoNtExpanded = 'false';
+    mod.addEventListener('click', onModClick, false);
     win.addEventListener('storage', onStorage);
     win.addEventListener('resize', updateControls);
 
@@ -444,10 +538,16 @@ export function createNewTracks(doc, win) {
     if (!mod) return;
     if (pendingTimer) win.clearTimeout(pendingTimer);
     if (retryTimer) win.clearTimeout(retryTimer);
+    if (storyTimer) win.clearTimeout(storyTimer);
     pendingTimer = 0;
     retryTimer = 0;
+    storyTimer = 0;
     observer?.disconnect();
     observer = null;
+    storyObserver?.disconnect();
+    storyObserver = null;
+    clearStoryTags();
+    mod.removeEventListener('click', onModClick, false);
     win.removeEventListener('storage', onStorage);
     win.removeEventListener('resize', updateControls);
     scrollEl?.removeEventListener('scroll', onScroll);

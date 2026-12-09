@@ -50,7 +50,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
     readServices: () => ({ outputLevel, wasmAudio, bufferedAudio, crossfade }),
     readPlayback: () => ({ preserve: preservesKey(), useWasm, keyShift: timeline.keyShift() ?? keyShift, rate }),
   });
-  let ui, mobilePlayer, controlSetupShown = false, mountQueued = false, failure = '', storageFailure = '';
+  let ui, mobilePlayer, wasmAudio = null, controlSetupShown = false, mountQueued = false, failure = '', storageFailure = '';
   const mobileAvailability = createMobileAvailability({ document, website: WEBSITE });
   let rate = 1, savedRate = null, trackKey = '', lastTrackKey = '';
   let applySaved = readSavedSetting(), keepTempo = readKeepTempo(), keepPitch = readKeepPitch();
@@ -641,6 +641,8 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
         ui.settingsStatus.textContent =
           'Theme applied for this tab. Could not save it.';
     },
+    readAudio: () => wasmAudio?.readSpectrum?.() ?? null,
+    releaseAudio: () => wasmAudio?.releaseMeter?.(),
   });
   const mixerShortcut = createMixerShortcut({
     parseTrack: parseTrackKey,
@@ -681,7 +683,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
     },
   });
   const outputLevel = createOutputLevel({ references, readUI: () => ui });
-  const wasmAudio = createWasmAudio({
+  wasmAudio = createWasmAudio({
     audioModules,
     peakProtection: readPeakProtection(),
     outputLevel,

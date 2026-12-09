@@ -95,24 +95,20 @@ export function buildRevampPagesCss(ui, lightUi, host) {
       ${host} :is(.mixedSelectionModule, .selectionModule) {
         width: 100% !important;
         box-sizing: border-box !important;
-        padding: 24px 0 0 !important;
+        padding: 22px 14px 18px !important;
         margin: 0 !important;
-        border: 0 !important;
-        border-top: 1px solid var(--tempo-revamp-hairline) !important;
-        border-radius: 0 !important;
-        background: transparent !important;
+        border: 1px solid var(--tempo-revamp-hairline) !important;
+        border-radius: var(--tempo-r-lg) !important;
+        background: var(--tempo-card-bg) !important;
         box-shadow: none !important;
       }
-      ${host} .mixedModularHome__item:first-child :is(.mixedSelectionModule, .selectionModule) {
-        padding-top: 0 !important;
-        border-top: 0 !important;
-      }
       ${host} :is(.mixedSelectionModule__titleText, .selectionModule__titleText) {
-        font-size: 1.25rem !important;
+        font-size: 1.1875rem !important;
         font-weight: 700 !important;
         letter-spacing: -0.02em !important;
-        line-height: 1.25 !important;
-        margin-bottom: 14px !important;
+        line-height: 1.2 !important;
+        margin: 0 !important;
+        padding: 0 !important;
         color: var(--tempo-revamp-ink) !important;
       }
       /* Kill SoundCloud's asymmetric 16px left indent, 48px bottom gap & 208px height cap */
@@ -137,20 +133,49 @@ export function buildRevampPagesCss(ui, lightUi, host) {
           width: 20% !important;
         }
       }
-      @media (max-width: 820px) {
+      @media (max-width: 1040px) {
+        ${host} :is(.mixedSelectionModule, .selectionModule) .tileGallery__sliderPanelSlide {
+          flex: 0 0 33.333% !important;
+          width: 33.333% !important;
+        }
+      }
+      @media (max-width: 740px) {
         ${host} :is(.mixedSelectionModule, .selectionModule) .tileGallery__sliderPanelSlide {
           flex: 0 0 50% !important;
           width: 50% !important;
         }
       }
-      ${host} .tileGallery__sliderButton {
-        width: 32px !important;
-        height: 32px !important;
+      ${host} .tileGallery__sliderButton.tileGallery__sliderButton {
+        position: absolute !important;
+        z-index: 6 !important;
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        padding: 0 !important;
         border-radius: 999px !important;
-        background: var(--tempo-revamp-surface) !important;
-        border: 1px solid var(--tempo-revamp-hairline-strong) !important;
-        box-shadow: 0 4px 14px rgb(0 0 0 / 32%) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: color-mix(in srgb, var(--tempo-revamp-surface) 78%, var(--tempo-revamp-raised)) !important;
+        border: 1.5px solid color-mix(in srgb, var(--tempo-revamp-ink) 28%, transparent) !important;
+        box-shadow: 0 8px 24px rgb(0 0 0 / 64%), 0 0 0 2px var(--tempo-revamp-ground) !important;
         color: var(--tempo-revamp-ink) !important;
+        opacity: 0.98 !important;
+      }
+      ${lightUi} .tileGallery__sliderButton.tileGallery__sliderButton {
+        background: var(--tempo-revamp-surface) !important;
+        border-color: color-mix(in srgb, var(--tempo-revamp-ink) 26%, transparent) !important;
+        box-shadow: 0 8px 22px rgb(15 23 42 / 24%), 0 0 0 2px var(--tempo-revamp-ground) !important;
+      }
+      ${host} :is(.tileGallery__slideForwardButton, .tileGallery__sliderButton.sc-button-next) { right: -14px !important; }
+      ${host} :is(.tileGallery__slideBackwardButton, .tileGallery__sliderButton.sc-button-prev) { left: -14px !important; }
+      @media (hover: hover) and (pointer: fine) {
+        ${host} .tileGallery__sliderButton.tileGallery__sliderButton:hover {
+          background: var(--tempo-revamp-surface) !important;
+          border-color: var(--tempo-revamp-accent) !important;
+          color: var(--tempo-revamp-accent) !important;
+          opacity: 1 !important;
+        }
       }
 
       /* 7. LIBRARY (/you/*): Full-Width Multi-Column Grids + Restyled Toolbar, Filter, View Toggle & Following */
@@ -161,15 +186,17 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         flex-wrap: wrap !important;
         align-items: center !important;
         justify-content: space-between !important;
-        gap: 12px !important;
-        padding: 0 0 16px !important;
-        margin: 0 !important;
+        gap: 16px !important;
+        padding: 4px 2px 18px !important;
+        margin: 0 0 18px !important;
+        border-bottom: 1px solid var(--tempo-revamp-hairline) !important;
       }
       ${host} :is(.collectionSection__subHeading, .playHistory__subHeading) {
         font-size: 0.9375rem !important;
         font-weight: 500 !important;
         color: var(--tempo-revamp-muted) !important;
         margin: 0 !important;
+        line-height: 1.4 !important;
       }
       ${host} .collectionSection__heading {
         font-size: 1.125rem !important;
@@ -181,13 +208,14 @@ export function buildRevampPagesCss(ui, lightUi, host) {
       ${host} .collectionSection__filters {
         width: auto !important;
         display: flex !important;
+        flex-wrap: wrap !important;
         align-items: center !important;
-        gap: 8px !important;
+        gap: 14px !important;
       }
       ${host} .listDisplayToggle {
         display: inline-flex !important;
         align-items: center !important;
-        gap: 8px !important;
+        gap: 10px !important;
       }
       ${host} .listDisplayToggle__title {
         font-size: 12.5px !important;
@@ -196,34 +224,70 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         margin: 0 !important;
       }
       ${host} .listDisplayToggle__options {
-        display: inline-flex !important;
+        display: inline-grid !important;
+        grid-template-columns: 30px 30px !important;
         align-items: center !important;
+        justify-items: center !important;
         gap: 2px !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: 36px !important;
         padding: 2px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
         border-radius: var(--tempo-r-sm) !important;
         background: var(--tempo-input-bg) !important;
         border: 1px solid var(--tempo-revamp-hairline-strong) !important;
       }
+      ${host} .listDisplayToggle__options::before,
+      ${host} .listDisplayToggle__options::after {
+        content: none !important;
+        display: none !important;
+      }
+      ${host} .listDisplayToggle__options > * {
+        margin: 0 !important;
+        padding: 0 !important;
+        float: none !important;
+      }
       ${host} :is(.listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle) {
-        width: 28px !important;
-        height: 28px !important;
-        min-width: 28px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 30px !important;
+        height: 30px !important;
+        min-width: 30px !important;
+        max-width: 30px !important;
+        min-height: 30px !important;
+        margin: 0 !important;
         padding: 0 !important;
         border: 0 !important;
-        border-radius: var(--tempo-r-xs) !important;
+        border-radius: calc(var(--tempo-r-sm) - 3px) !important;
         background: transparent !important;
         box-shadow: none !important;
         color: var(--tempo-revamp-muted) !important;
+        transition: background-color 140ms var(--tempo-revamp-ease), color 140ms var(--tempo-revamp-ease);
+      }
+      ${host} :is(.listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle) > :is(div, span) {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       ${host} :is(.listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle).sc-button-selected {
-        background: var(--tempo-active-bg) !important;
+        background: color-mix(in srgb, var(--tempo-revamp-ink) 13%, transparent) !important;
+        box-shadow: inset 0 1px 0 var(--tempo-revamp-rim) !important;
         color: var(--tempo-revamp-accent) !important;
+      }
+      ${lightUi} :is(.listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle).sc-button-selected {
+        background: rgb(255 255 255 / 92%) !important;
+        box-shadow: 0 1px 3px rgb(15 23 42 / 14%) !important;
       }
       /* Unified flat matte inputs site-wide (Library Filter, Forms — excludes Search which keeps 36px icon clearance) */
       ${host} :is(.textfield__input, .sc-input, input.sc-input-medium):not(.headerSearch__input) {
-        height: 34px !important;
-        min-width: 200px;
-        padding: 0 12px !important;
+        height: 36px !important;
+        min-width: 210px;
+        padding: 0 14px !important;
         border-radius: var(--tempo-r-sm) !important;
         border: 1px solid var(--tempo-revamp-border-input) !important;
         background: var(--tempo-input-bg) !important;
@@ -603,7 +667,17 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         border: 1px solid var(--tempo-revamp-hairline) !important;
         box-shadow: none;
       }
-      ${host} .profileHeaderBackground { position: absolute !important; inset: 0 !important; height: 100% !important; }
+      ${host} .profileHeaderBackground,
+      ${host} .profileHeaderBackground :is(.profileHeaderBackground__visual, .profileHeaderBackground__visualImage, .image, .image__full, img) {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: 100% !important;
+        background-size: cover !important;
+        background-position: center !important;
+        object-fit: cover !important;
+      }
       ${host} .profileHeaderBackground::after {
         content: '';
         position: absolute;
@@ -623,6 +697,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
       ${host} .profileHeaderInfo { display: flex !important; align-items: flex-end !important; gap: 22px !important; width: 100%; }
       ${host} .profileHeaderInfo__avatar { margin: 0 !important; flex: none !important; }
       ${host} .profileHeaderInfo__avatar :is(.image, .sc-artwork) {
+        display: block !important;
         width: 140px !important;
         height: 140px !important;
         border-radius: 999px !important;
@@ -655,26 +730,27 @@ export function buildRevampPagesCss(ui, lightUi, host) {
       }
       ${host} .userInfoBar {
         position: sticky !important;
-        top: 0 !important;
+        top: 10px !important;
         z-index: 25 !important;
         display: flex !important;
         flex-wrap: wrap !important;
         align-items: center !important;
         justify-content: space-between !important;
         gap: 12px !important;
-        margin: 12px 0 22px !important;
-        padding: 8px 0 0 !important;
-        border-radius: 0 !important;
-        background: var(--tempo-revamp-ground) !important;
-        border: 0 !important;
-        border-bottom: 1px solid var(--tempo-revamp-hairline) !important;
+        min-height: 52px !important;
+        margin: 14px 0 20px !important;
+        padding: 6px 16px !important;
+        border-radius: var(--tempo-r-lg) !important;
+        background: var(--tempo-card-bg) !important;
+        border: 1px solid var(--tempo-revamp-hairline-strong) !important;
         box-shadow: none !important;
+        box-sizing: border-box !important;
       }
       @media (max-width: 1099px) {
-        ${host} .userInfoBar { top: 54px !important; }
+        ${host} .userInfoBar { top: 10px !important; }
       }
-      ${host} .userInfoBar .g-tabs { border-bottom: 0 !important; }
-      ${host} .userInfoBar__buttons { display: flex !important; align-items: center !important; gap: 6px !important; padding-bottom: 8px !important; }
+      ${host} .userInfoBar .g-tabs { border-bottom: 0 !important; align-items: center !important; }
+      ${host} .userInfoBar__buttons { display: flex !important; align-items: center !important; gap: 8px !important; padding: 0 !important; margin: 0 !important; }
 
       /* Clean 3-column hairline-divided stats (zero Vista bouncing stat tiles) */
       ${host} .infoStats {
@@ -816,8 +892,8 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         ${host} .commentItem:hover { background: var(--tempo-btn-bg); }
       }
 
-      /* Flat matte buttons site-wide (excludes footer controls which stay 100% transparent) */
-      ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle) {
+      /* Flat matte buttons site-wide (excludes footer controls & carousel arrows) */
+      ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .tileGallery__sliderButton, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle) {
         border-radius: var(--tempo-r-sm) !important;
         background: var(--tempo-btn-bg) !important;
         color: var(--tempo-revamp-ink) !important;
@@ -833,14 +909,14 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         box-shadow: none !important;
         font-weight: 700 !important;
       }
-      ${host} .sc-button.sc-button-selected:not(.sc-button-play, .sc-button-nostyle, .playControls__control, .playbackSoundBadge__like, .playbackSoundBadge__follow, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle) {
+      ${host} .sc-button.sc-button-selected:not(.sc-button-play, .sc-button-nostyle, .tileGallery__sliderButton, .playControls__control, .playbackSoundBadge__like, .playbackSoundBadge__follow, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle) {
         background: color-mix(in srgb, var(--tempo-revamp-accent) 14%, transparent) !important;
         color: var(--tempo-revamp-accent) !important;
         border-color: color-mix(in srgb, var(--tempo-revamp-accent) 36%, transparent) !important;
         box-shadow: none !important;
       }
       @media (hover: hover) {
-        ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle):hover {
+        ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .tileGallery__sliderButton, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle):hover {
           background: var(--tempo-btn-bg-hover) !important;
           border-color: var(--tempo-revamp-border-input) !important;
         }
@@ -849,19 +925,32 @@ export function buildRevampPagesCss(ui, lightUi, host) {
           filter: brightness(1.08);
         }
       }
-      ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue):not(:disabled):active {
+      ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .tileGallery__sliderButton, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue):not(:disabled):active {
         transform: scale(0.96);
       }
 
-      /* Optical Liquid Glass Popovers, Queue, Menus, LinkMenu, Volume Popover, Modals (Surface Family #2) */
-      ${host} :is(.queue, .dropdownContent, .moreActions, .headerMenu, .linkMenu, .modal__modal, .dialog, .autocomplete, .volume.expanded .volume__sliderWrapper) {
+      /* Optical Liquid Glass Popovers, Queue, Messages/Notifications Dropdowns, Menus & Modals */
+      ${host} :is(.queue, .dropdownMenu, .dropdownContent, .moreActions, .headerMenu, .linkMenu, .modal__modal, .dialog, .autocomplete, .volume.expanded .volume__sliderWrapper) {
         background: var(--tempo-revamp-glass-panel) !important;
-        -webkit-backdrop-filter: var(--tempo-revamp-filter-panel-css);
-        backdrop-filter: var(--tempo-revamp-filter-panel);
+        -webkit-backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+        backdrop-filter: var(--tempo-revamp-filter-panel) !important;
         border: 1px solid var(--tempo-revamp-hairline-strong) !important;
         border-radius: var(--tempo-r-lg) !important;
         box-shadow: var(--tempo-revamp-shadow-popover) !important;
         overscroll-behavior: contain;
+      }
+      ${host} .dropdownMenu:has(.headerMenu, .dropdownContent__container) {
+        overflow: hidden !important;
+        padding: 0 !important;
+        z-index: 120 !important;
+      }
+      ${host} .dropdownMenu :is(.headerMenu, .dropdownContent) {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border-radius: 0 !important;
       }
       ${host} .volume:not(.expanded) .volume__sliderWrapper { border: 0 !important; box-shadow: none !important; background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
       ${host} .queue { bottom: 92px !important; right: 14px !important; overflow: hidden !important; }
@@ -887,7 +976,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
       ) { display: none !important; }
       ${host}[data-tempo-focus-feed="true"] .l-fluid-fixed { grid-template-columns: minmax(0, 1fr) !important; }
       ${host}[data-tempo-focus-feed="true"] :is(.l-sidebar-right, .l-sidebar-left) { display: none !important; }
-      ${host}[data-tempo-focus-feed="true"] .l-fluid-fixed > .l-main { max-width: 1120px !important; margin-inline: auto !important; width: 100% !important; }
+      ${host}[data-tempo-focus-feed="true"] .l-fluid-fixed > .l-main { max-width: none !important; margin-inline: 0 !important; padding-inline: 0 !important; width: 100% !important; }
 
       @media (prefers-reduced-transparency: reduce) {
         ${host} :is(.playControls__bg.playControls__bg, .queue, .dropdownContent, .moreActions, .headerMenu, .linkMenu, .modal__modal, .dialog, .autocomplete, .volume.expanded .volume__sliderWrapper) {

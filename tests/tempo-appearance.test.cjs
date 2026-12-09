@@ -23,7 +23,10 @@ function fixture({
   const writes = [];
   const styles = [];
   const fields = [];
-  const body = { prepend: (element) => fields.push(element) };
+  const body = {
+    prepend: (element) => fields.push(element),
+    append: (element) => fields.push(element),
+  };
   const frames = new Map();
   let frameId = 0,
     time = 0;
@@ -45,6 +48,15 @@ function fixture({
     getAttribute: (name) => attributes.get(name) ?? null,
     setAttribute: (name, value) => attributes.set(name, value),
     removeAttribute: (name) => attributes.delete(name),
+    style: {
+      props: new Map(),
+      setProperty(k, v) {
+        this.props.set(k, String(v));
+      },
+      removeProperty(k) {
+        this.props.delete(k);
+      },
+    },
     append(element) {
       styles.push(element);
     },
@@ -53,12 +65,14 @@ function fixture({
     documentElement: rootReady ? root : null,
     head: rootReady ? root : null,
     body: rootReady && bodyReady ? body : null,
+    getElementById: () => null,
     createElement(name) {
-      assert.ok(['style', 'div'].includes(name));
+      assert.ok(['style', 'div', 'canvas', 'svg'].includes(name));
       return {
         textContent: '',
-        style: {},
+        style: { setProperty() {} },
         children: [],
+        getContext: () => null,
         setAttribute() {},
         append(child) {
           this.children.push(child);
@@ -369,10 +383,7 @@ test('the scoped stylesheet covers observed interactive theme tokens without alt
     css,
     /--(?:white|background-light|font-light|input-invalid-border)-color\s*:/,
   );
-  assert.match(
-    css,
-    /html:is\(\[data-tempo-appearance="light"\],\[data-tempo-appearance="charcoal"\],\[data-tempo-appearance="oled"\],\[data-tempo-appearance="frost"\],\[data-tempo-appearance="paper"\],\[data-tempo-appearance="matcha"\],\[data-tempo-appearance="adaptive"\],\[data-tempo-appearance="midnight"\],\[data-tempo-appearance="tape"\],\[data-tempo-appearance="abyss"\],\[data-tempo-appearance="velvet"\]\)/,
-  );
+  assert.match(css, /html\[data-tempo-appearance\]\s*\{/);
   f.appearance.dispose();
 });
 
@@ -735,7 +746,6 @@ test('new themes, accent overrides, adaptive artwork and experimental UI mount l
   assert.match(f.styles[1].textContent, /prefers-reduced-transparency/);
 
   assert.equal(f.appearance.setHideUpsells(true), true);
-  assert.equal(f.appearance.setFocusFeed(true), true);
   assert.equal(f.appearance.setAmbientGlow(false), true);
   assert.equal(f.attributes.get('data-tempo-hide-upsells'), 'true');
   assert.equal(f.attributes.get('data-tempo-focus-feed'), 'true');
@@ -788,10 +798,30 @@ test('new theme palettes preserve WCAG AA foreground and accent contrast', () =>
     { bg: ['e9eef5', 'f7f9fc'], fg: ['0f172a', '475569', '0052cc'] },
     { bg: ['f4efe6', 'fcfaf5'], fg: ['1c1814', '5c5349', 'b83718'] },
     { bg: ['edf2ec', 'f8faf7'], fg: ['132219', '465e50', '156c47'] },
+    { bg: ['f6eef1', 'fdf9fb'], fg: ['24141b', '644654', 'b8185a'] },
+    { bg: ['f1ece3', 'faf7f2'], fg: ['1f1a14', '5a5044', '9c3410'] },
     { bg: ['080b16', '101628'], fg: ['edf2ff', '9aa8cc', '7aa2ff'] },
     { bg: ['120e0b', '1d1712'], fg: ['f6eee3', 'b9a995', 'ff9f1c'] },
     { bg: ['040b0f', '0a171f'], fg: ['e8f5f8', '8daab8', '2ee6a6'] },
     { bg: ['110810', '1c101b'], fg: ['f9edf6', 'c29fb9', 'ff6ea8'] },
+    { bg: ['0e141c', '16202c'], fg: ['edf4fc', '9cb2c9', '72c8ff'] },
+    { bg: ['120d0a', '1e1611'], fg: ['f7ede4', 'bfa997', 'f49f52'] },
+    { bg: ['09110d', '122019'], fg: ['eaf6ef', '97b7a6', '4be08a'] },
+    { bg: ['12090c', '1e1015'], fg: ['faedf1', 'c49ba9', 'ff6b85'] },
+    { bg: ['14171c', '1f242c'], fg: ['eff3f8', 'a8b3c2', '8eb4f0'] },
+    { bg: ['0d0a06', '18120a'], fg: ['fbf2e2', 'c3ad8d', 'ffb84d'] },
+    { bg: ['090814', '131126'], fg: ['f5eefc', 'afa4c9', 'ff6eb4'] },
+    { bg: ['13141c', '1d1f2b'], fg: ['f4f5fa', 'a8adc7', 'bd93f9'] },
+    { bg: ['11111b', '1b1b2b'], fg: ['eff1fc', 'a6adc8', 'cba6f7'] },
+    { bg: ['0f111a', '181c2b'], fg: ['eef2ff', '9ea9cc', '7aa2f7'] },
+    { bg: ['071310', '0f211c'], fg: ['e9f7f2', '95b8ac', '34d399'] },
+    { bg: ['140f0c', '211914'], fg: ['f8efe8', 'c2ab9b', 'f09456'] },
+    { bg: ['120a14', '1f1222'], fg: ['f8eef9', 'be9fc4', 'e382f5'] },
+    { bg: ['12161c', '1c222b'], fg: ['eff4fa', 'a5b2c4', '8ec5fc'] },
+    { bg: ['f2eff9', 'fbfaff'], fg: ['1d1630', '53486e', '5b3cc4'] },
+    { bg: ['faf1ea', 'fffaf6'], fg: ['24170f', '634c3d', 'b03a0e'] },
+    { bg: ['ebf4f4', 'f8fcfc'], fg: ['102325', '435f62', '0b6969'] },
+    { bg: ['f0ebe1', 'faf7f1'], fg: ['211b13', '5b5041', '8a4b14'] },
   ];
   for (const theme of themes)
     for (const fg of theme.fg)
@@ -818,4 +848,124 @@ test('all 4 optical glass styles persist, sync across tabs, and reject invalid v
   assert.equal(f.writes.length, writesBefore);
   f.appearance.dispose();
   assert.equal(f.attributes.has('data-tempo-glass'), false);
+});
+
+test('glassIntensity, solidPlayer and oilSpill persist, sync across tabs, and clean up cleanly', () => {
+  const f = fixture({ saved: 'charcoal' });
+  assert.equal(f.appearance.glassIntensity(), 100);
+  assert.equal(f.appearance.solidPlayer(), false);
+  assert.equal(f.appearance.oilSpill(), false);
+
+  assert.equal(f.appearance.setUiRevamp(true), true);
+  assert.equal(f.appearance.setGlassIntensity(155), true);
+  assert.equal(f.appearance.glassIntensity(), 155);
+  assert.equal(f.values.get('soundcloud.tempo.glassIntensity'), '155');
+  assert.equal(f.root.style.props.get('--tempo-glass-i'), '1.55');
+  assert.throws(
+    () => f.appearance.setGlassIntensity(250),
+    /Glass intensity/,
+  );
+
+  assert.equal(f.appearance.setSolidPlayer(true), true);
+  assert.equal(f.appearance.solidPlayer(), true);
+  assert.equal(f.attributes.get('data-tempo-solid-player'), 'true');
+  assert.equal(f.values.get('soundcloud.tempo.solidPlayer'), 'true');
+
+  assert.equal(f.appearance.setArtworkGlass(true), true);
+  assert.equal(f.appearance.artworkGlass(), true);
+  assert.equal(f.attributes.get('data-tempo-artwork-glass'), 'true');
+  assert.equal(f.values.get('soundcloud.tempo.artworkGlass'), 'true');
+
+  assert.equal(f.appearance.setArtworkColor(true), true);
+  assert.equal(f.appearance.artworkColor(), true);
+  assert.equal(f.attributes.get('data-tempo-artwork-color'), 'true');
+  assert.equal(f.values.get('soundcloud.tempo.artworkColor'), 'true');
+
+  assert.equal(f.appearance.setAvatarColor(true), true);
+  assert.equal(f.appearance.avatarColor(), true);
+  assert.equal(f.attributes.get('data-tempo-avatar-color'), 'true');
+  assert.equal(f.values.get('soundcloud.tempo.avatarColor'), 'true');
+
+  assert.equal(
+    f.appearance.setPrismColors({ mode: 'custom', a: '#ff00aa', b: '#00ffd5' }),
+    true,
+  );
+  assert.deepEqual(
+    { ...f.appearance.prismColors() },
+    { mode: 'custom', a: '#ff00aa', b: '#00ffd5' },
+  );
+
+  assert.equal(
+    f.appearance.setCustomTheme({ ground: '#f2f4f8', surface: '#ffffff', accent: '#1255cc', accent2: '#06b6d4' }),
+    true,
+  );
+  assert.equal(f.appearance.setMode('custom'), true);
+  assert.equal(f.attributes.get('data-tempo-appearance'), 'custom');
+  assert.equal(f.attributes.get('data-tempo-light-theme'), 'true');
+  assert.equal(f.appearance.setMode('charcoal'), true);
+  assert.equal(f.attributes.has('data-tempo-light-theme'), false);
+
+  assert.equal(f.appearance.setOilSpill(true), true);
+  assert.equal(f.appearance.oilSpill(), true);
+  assert.equal(f.attributes.get('data-tempo-oil-spill'), 'true');
+  assert.equal(f.attributes.get('data-tempo-bg-fx'), 'true');
+  assert.equal(f.values.get('soundcloud.tempo.oilSpill'), 'true');
+  // Composable background shaders stack cleanly with individual intensity/size/speed, theme sync, and FPS cap.
+  assert.equal(
+    f.appearance.setBgFx({
+      syncTheme: false,
+      fpsLimit: 300,
+      prism: { enabled: true, intensity: 145, size: 1.4, speed: 1.8 },
+      ripple: { enabled: true, intensity: 90, size: 0.8, speed: 1.2 },
+    }),
+    true,
+  );
+  const bgState = f.appearance.bgFx();
+  assert.equal(bgState.syncTheme, false);
+  assert.equal(bgState.fpsLimit, 300);
+  assert.deepEqual({ ...bgState.oil }, { enabled: true, intensity: 100, size: 1, speed: 1 });
+  assert.deepEqual({ ...bgState.prism }, { enabled: true, intensity: 145, size: 1.4, speed: 1.8 });
+  assert.deepEqual({ ...bgState.ripple }, { enabled: true, intensity: 90, size: 0.8, speed: 1.2 });
+  assert.equal(bgState.plasma.enabled, false);
+  assert.equal(bgState.vortex.enabled, false);
+  assert.equal(f.values.get('soundcloud.tempo.bgSyncTheme'), 'false');
+  assert.equal(f.values.get('soundcloud.tempo.bgFpsLimit'), '300');
+  assert.equal(f.attributes.get('data-tempo-bg-fx'), 'true');
+
+  // Cross-tab sync updates without echoing writes.
+  const writesBefore = f.writes.length;
+  f.sync({ key: 'soundcloud.tempo.glassIntensity', newValue: '60' });
+  f.sync({ key: 'soundcloud.tempo.solidPlayer', newValue: 'false' });
+  f.sync({ key: 'soundcloud.tempo.bgSyncTheme', newValue: 'true' });
+  f.sync({ key: 'soundcloud.tempo.bgFpsLimit', newValue: '144' });
+  f.sync({
+    key: 'soundcloud.tempo.bgShaders',
+    newValue: JSON.stringify({
+      oil: { enabled: false, intensity: 100, size: 1, speed: 1 },
+      prism: { enabled: false, intensity: 100, size: 1, speed: 1 },
+      ripple: { enabled: false, intensity: 100, size: 1, speed: 1 },
+      plasma: { enabled: false, intensity: 100, size: 1, speed: 1 },
+      vortex: { enabled: false, intensity: 100, size: 1, speed: 1 },
+    }),
+  });
+  assert.equal(f.appearance.glassIntensity(), 60);
+  assert.equal(f.appearance.solidPlayer(), false);
+  assert.equal(f.appearance.oilSpill(), false);
+  const syncedBg = f.appearance.bgFx();
+  assert.equal(syncedBg.syncTheme, true);
+  assert.equal(syncedBg.fpsLimit, 144);
+  assert.equal(syncedBg.oil.enabled, false);
+  assert.equal(syncedBg.prism.enabled, false);
+  assert.equal(syncedBg.ripple.enabled, false);
+  assert.equal(f.root.style.props.get('--tempo-glass-i'), '0.60');
+  assert.equal(f.attributes.has('data-tempo-solid-player'), false);
+  assert.equal(f.attributes.has('data-tempo-oil-spill'), false);
+  assert.equal(f.attributes.has('data-tempo-bg-fx'), false);
+  assert.equal(f.writes.length, writesBefore);
+
+  f.appearance.dispose();
+  assert.equal(f.root.style.props.has('--tempo-glass-i'), false);
+  assert.equal(f.attributes.has('data-tempo-solid-player'), false);
+  assert.equal(f.attributes.has('data-tempo-oil-spill'), false);
+  assert.equal(f.attributes.has('data-tempo-bg-fx'), false);
 });

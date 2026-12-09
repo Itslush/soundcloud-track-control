@@ -54,9 +54,10 @@ def tab(page, name):
 
 
 def theme(page, name):
-    tab(page, 'appearance')
+    tab(page, 'themes')
     page.locator(f'[name=appearance][value={name}]').check()
     page.locator('body').evaluate('(body, light) => {body.classList.toggle("theme-dark", !light); body.classList.toggle("theme-light", light)}', name == 'light')
+    tab(page, 'appearance')
 
 
 try:

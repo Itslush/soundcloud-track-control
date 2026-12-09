@@ -3,6 +3,7 @@ import { buildRevampDockCss } from './soundcloud-revamp-dock.js';
 import { buildRevampPagesCss } from './soundcloud-revamp-pages.js';
 import { buildRevampIconsCss } from './soundcloud-revamp-icons.js';
 import { buildRevampNicheAndMotionCss } from './soundcloud-revamp-niche.js';
+import { buildRevampExtrasCss } from './soundcloud-revamp-extras.js';
 
 export function buildRevampCss() {
   const ui = 'html[data-tempo-ui="modern"]';
@@ -47,14 +48,17 @@ export function buildRevampCss() {
         --tempo-play-bg: transparent;
         --tempo-play-fg: var(--tempo-revamp-ink);
 
-        /* 4 selectable charles-liquid-glass optical presets (Dock & Floating Popovers ONLY) */
-        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 80%, transparent);
-        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 90%, transparent);
-        --tempo-revamp-filter-bar-css: blur(12px) saturate(145%);
-        --tempo-revamp-filter-bar: blur(12px) saturate(145%);
-        --tempo-revamp-filter-panel-css: blur(14px) saturate(145%);
-        --tempo-revamp-filter-panel: blur(14px) saturate(145%);
-        --tempo-revamp-rim: rgb(255 255 255 / 7%);
+        /* 4 selectable charles-liquid-glass optical presets (scaled live by --tempo-glass-i: 0..2) */
+        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 58%, transparent);
+        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 64%, transparent);
+        --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 54%, transparent);
+        --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 68%, transparent);
+        --tempo-revamp-filter-bar-css: blur(calc(14px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-bar: blur(calc(14px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-panel-css: blur(calc(16px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-panel: blur(calc(16px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-card: blur(calc(8px * var(--tempo-glass-i, 1))) saturate(calc(100% + 28% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-rim: rgb(255 255 255 / 16%);
         --tempo-revamp-shadow-dock: inset 0 1px 0 var(--tempo-revamp-rim), 0 14px 36px rgb(0 0 0 / 48%), 0 2px 8px rgb(0 0 0 / 28%);
         --tempo-revamp-shadow-popover: inset 0 1px 0 var(--tempo-revamp-rim), 0 18px 44px rgb(0 0 0 / 48%), 0 3px 10px rgb(0 0 0 / 24%);
         --tempo-revamp-ambient-alpha: 0.22;
@@ -62,50 +66,59 @@ export function buildRevampCss() {
 
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        scroll-padding-top: 68px;
+        scroll-padding-top: 24px;
         scroll-padding-bottom: 108px;
-        scrollbar-width: thin;
-        scrollbar-color: color-mix(in srgb, var(--tempo-revamp-ink) 20%, transparent) transparent;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
       }
       ${ui}[data-tempo-optics="svg"] {
-        --tempo-revamp-filter-bar: url(#tempo-crystal-bar) blur(3.5px) saturate(145%);
-        --tempo-revamp-filter-panel: url(#tempo-crystal-panel) blur(6px) saturate(145%);
+        --tempo-revamp-filter-bar: url(#tempo-crystal-bar) blur(calc(5.5px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-panel: url(#tempo-crystal-panel) blur(calc(7px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-glass="prism"] {
-        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 72%, transparent);
-        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 82%, transparent);
-        --tempo-revamp-filter-bar-css: blur(3px) saturate(170%) contrast(1.04);
-        --tempo-revamp-filter-bar: blur(3px) saturate(170%) contrast(1.04);
-        --tempo-revamp-filter-panel-css: blur(4px) saturate(165%) contrast(1.04);
-        --tempo-revamp-filter-panel: blur(4px) saturate(165%) contrast(1.04);
+        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 48%, transparent);
+        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 54%, transparent);
+        --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 46%, transparent);
+        --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 60%, transparent);
+        --tempo-revamp-rim: rgb(255 255 255 / 24%);
+        --tempo-revamp-filter-bar-css: blur(calc(10px * var(--tempo-glass-i, 1))) saturate(calc(100% + 90% * var(--tempo-glass-i, 1))) contrast(1.06);
+        --tempo-revamp-filter-bar: blur(calc(10px * var(--tempo-glass-i, 1))) saturate(calc(100% + 90% * var(--tempo-glass-i, 1))) contrast(1.06);
+        --tempo-revamp-filter-panel-css: blur(calc(11px * var(--tempo-glass-i, 1))) saturate(calc(100% + 85% * var(--tempo-glass-i, 1))) contrast(1.06);
+        --tempo-revamp-filter-panel: blur(calc(11px * var(--tempo-glass-i, 1))) saturate(calc(100% + 85% * var(--tempo-glass-i, 1))) contrast(1.06);
+        --tempo-revamp-filter-card: blur(calc(8px * var(--tempo-glass-i, 1))) saturate(calc(100% + 36% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-optics="svg"][data-tempo-glass="prism"] {
-        --tempo-revamp-filter-bar: url(#tempo-prism-dock) blur(1.5px) saturate(160%);
-        --tempo-revamp-filter-panel: url(#tempo-prism-panel) blur(3px) saturate(160%);
+        --tempo-revamp-filter-bar: url(#tempo-prism-dock) blur(calc(3.5px * var(--tempo-glass-i, 1))) saturate(calc(100% + 85% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-panel: url(#tempo-prism-panel) blur(calc(4px * var(--tempo-glass-i, 1))) saturate(calc(100% + 85% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-glass="dome"] {
-        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 82%, transparent);
-        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 88%, transparent);
-        --tempo-revamp-filter-bar-css: blur(22px) saturate(160%);
-        --tempo-revamp-filter-bar: blur(22px) saturate(160%);
-        --tempo-revamp-filter-panel-css: blur(24px) saturate(160%);
-        --tempo-revamp-filter-panel: blur(24px) saturate(160%);
+        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 60%, transparent);
+        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 66%, transparent);
+        --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 58%, transparent);
+        --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 72%, transparent);
+        --tempo-revamp-rim: rgb(255 255 255 / 22%);
+        --tempo-revamp-filter-bar-css: blur(calc(24px * var(--tempo-glass-i, 1))) saturate(calc(100% + 70% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-bar: blur(calc(24px * var(--tempo-glass-i, 1))) saturate(calc(100% + 70% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-panel-css: blur(calc(26px * var(--tempo-glass-i, 1))) saturate(calc(100% + 70% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-panel: blur(calc(26px * var(--tempo-glass-i, 1))) saturate(calc(100% + 70% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-optics="svg"][data-tempo-glass="dome"] {
-        --tempo-revamp-filter-bar: url(#tempo-dome-bar) blur(4px) saturate(155%);
-        --tempo-revamp-filter-panel: url(#tempo-dome-panel) blur(5px) saturate(155%);
+        --tempo-revamp-filter-bar: url(#tempo-dome-bar) blur(calc(6px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-panel: url(#tempo-dome-panel) blur(calc(6.5px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-glass="frost"] {
-        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 78%, transparent);
-        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 86%, transparent);
-        --tempo-revamp-filter-bar-css: blur(18px) saturate(160%);
-        --tempo-revamp-filter-bar: blur(18px) saturate(160%);
-        --tempo-revamp-filter-panel-css: blur(18px) saturate(160%);
-        --tempo-revamp-filter-panel: blur(18px) saturate(160%);
+        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 56%, transparent);
+        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 62%, transparent);
+        --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 54%, transparent);
+        --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 68%, transparent);
+        --tempo-revamp-filter-bar-css: blur(calc(20px * var(--tempo-glass-i, 1))) saturate(calc(100% + 70% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-bar: blur(calc(20px * var(--tempo-glass-i, 1))) saturate(calc(100% + 70% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-panel-css: blur(calc(20px * var(--tempo-glass-i, 1))) saturate(calc(100% + 70% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-panel: blur(calc(20px * var(--tempo-glass-i, 1))) saturate(calc(100% + 70% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-optics="svg"][data-tempo-glass="frost"] {
-        --tempo-revamp-filter-bar: blur(18px) saturate(160%);
-        --tempo-revamp-filter-panel: blur(18px) saturate(160%);
+        --tempo-revamp-filter-bar: blur(calc(20px * var(--tempo-glass-i, 1))) saturate(calc(100% + 70% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-panel: blur(calc(20px * var(--tempo-glass-i, 1))) saturate(calc(100% + 70% * var(--tempo-glass-i, 1)));
       }
       ${lightUi} {
         --tempo-revamp-accent-fg: #ffffff;
@@ -119,8 +132,10 @@ export function buildRevampCss() {
         --tempo-input-bg: color-mix(in srgb, var(--tempo-revamp-surface) 100%, #ffffff);
         --tempo-card-bg: var(--tempo-revamp-surface);
         --tempo-card-bg-hover: color-mix(in srgb, var(--tempo-revamp-ink) 3%, var(--tempo-revamp-surface));
-        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 86%, transparent);
-        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 93%, transparent);
+        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 66%, transparent);
+        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 72%, transparent);
+        --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 68%, transparent);
+        --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 78%, transparent);
         --tempo-revamp-rim: rgb(255 255 255 / 80%);
         --tempo-revamp-shadow-dock: inset 0 1px 0 var(--tempo-revamp-rim), 0 12px 32px rgb(15 23 42 / 14%), 0 2px 6px rgb(15 23 42 / 8%);
         --tempo-revamp-shadow-popover: inset 0 1px 0 var(--tempo-revamp-rim), 0 16px 38px rgb(15 23 42 / 14%), 0 3px 8px rgb(15 23 42 / 8%);
@@ -168,31 +183,43 @@ export function buildRevampCss() {
         --tempo-revamp-ambient-alpha-2: 0.08;
       }
 
-      /* Themed browser surfaces: selection, caret, scrollbars, keyboard focus rings */
+      /* Hide page scrollbar cleanly while animated scroll handles navigation */
+      ${ui}, ${ui} body {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+      }
+      ${ui}::-webkit-scrollbar, ${ui} body::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
       ${ui} ::selection {
         background: color-mix(in srgb, var(--tempo-revamp-accent) 30%, transparent);
         color: var(--tempo-revamp-ink);
       }
       ${ui} :is(input, textarea) { caret-color: var(--tempo-revamp-accent); }
-      ${ui} ::-webkit-scrollbar { width: 8px; height: 8px; }
-      ${ui} ::-webkit-scrollbar-track { background: transparent; }
-      ${ui} ::-webkit-scrollbar-thumb {
+      ${ui} :not(body)::-webkit-scrollbar { width: 6px; height: 6px; }
+      ${ui} :not(body)::-webkit-scrollbar-track { background: transparent; }
+      ${ui} :not(body)::-webkit-scrollbar-thumb {
         background: color-mix(in srgb, var(--tempo-revamp-ink) 18%, transparent);
         border-radius: 999px;
-        border: 2px solid transparent;
-        background-clip: padding-box;
-      }
-      ${ui} ::-webkit-scrollbar-thumb:hover {
-        background: color-mix(in srgb, var(--tempo-revamp-ink) 32%, transparent);
-        border: 2px solid transparent;
-        background-clip: padding-box;
       }
       ${ui} :is(a, button, input, select, [tabindex]):focus-visible {
         outline: 2px solid var(--tempo-revamp-accent) !important;
         outline-offset: 2px !important;
       }
 
-      /* 2. Full-Width Matte App Shell + Docked Studio Rail (>= 1100px) */
+      /* 2. Full-Width App Shell + Persistent Fluid Left Studio Rail (> 560px) */
+      ${host} {
+        --header-height: 0px;
+        --tempo-rail-w: 224px;
+      }
+      @media (max-width: 1079px) {
+        ${host} { --tempo-rail-w: 192px; }
+      }
+      @media (max-width: 759px) {
+        ${host} { --tempo-rail-w: 164px; }
+      }
       ${host} body {
         width: 100% !important;
         box-sizing: border-box !important;
@@ -207,15 +234,14 @@ export function buildRevampCss() {
         border-color: var(--tempo-revamp-hairline) !important;
       }
 
-      @media (min-width: 1100px) {
-        ${host} { --header-height: 0px; }
-        ${host} body { padding-left: 224px !important; }
+      @media (min-width: 561px) and (min-height: 431px) {
+        ${host} body { padding-left: var(--tempo-rail-w, 224px) !important; }
         ${host} .l-container:not(.header__inner):not(.playControls__wrapper) {
           width: 100% !important;
-          max-width: 1680px !important;
+          max-width: 1436px !important;
           min-width: 0 !important;
           margin-inline: auto !important;
-          padding-inline: 28px !important;
+          padding-inline: clamp(14px, 2.2vw, 28px) !important;
           box-sizing: border-box !important;
         }
         ${host} .l-container.l-content { padding-top: 20px !important; }
@@ -240,23 +266,29 @@ export function buildRevampCss() {
           background: transparent !important;
         }
 
-        /* Solid Matte Docked Left Studio Rail (flush to viewport edge, zero Vista chrome, zero floating void) */
+        /* Optical Glass Left Studio Rail (persists gracefully down to 561px — never strips Search or '...') */
         ${host} .header.header {
           position: fixed !important;
           top: 0 !important;
           left: 0 !important;
           bottom: 0 !important;
           right: auto !important;
-          width: 224px !important;
+          width: var(--tempo-rail-w, 224px) !important;
           height: 100dvh !important;
           border-radius: 0 !important;
           border: 0 !important;
-          border-right: 1px solid var(--tempo-revamp-hairline) !important;
-          background: var(--tempo-revamp-rail) !important;
-          backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important;
-          box-shadow: none !important;
+          border-right: 1px solid var(--tempo-revamp-hairline-strong) !important;
+          background: var(--tempo-revamp-glass-rail) !important;
+          -webkit-backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+          backdrop-filter: var(--tempo-revamp-filter-panel) !important;
+          box-shadow: inset -1px 0 0 var(--tempo-revamp-rim) !important;
           z-index: 80 !important;
+        }
+        ${host}[data-tempo-solid-player="true"] .header.header {
+          background: var(--tempo-revamp-rail) !important;
+          -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+          box-shadow: none !important;
         }
         ${host} .header__inner.header__inner {
           display: flex !important;
@@ -372,18 +404,34 @@ export function buildRevampCss() {
         }
         ${host} .headerSearch__input {
           width: 100% !important;
-          height: 34px !important;
+          height: 36px !important;
           border-radius: var(--tempo-r-sm) !important;
-          padding: 0 36px 0 10px !important;
-          border: 1px solid var(--tempo-revamp-border-input) !important;
-          background: var(--tempo-input-bg) !important;
-          box-shadow: none !important;
+          padding: 0 36px 0 12px !important;
+          border: 1px solid color-mix(in srgb, var(--tempo-revamp-ink) 18%, transparent) !important;
+          background: linear-gradient(180deg, color-mix(in srgb, var(--tempo-revamp-ink) 13%, transparent), color-mix(in srgb, var(--tempo-revamp-ink) 5%, transparent)) !important;
+          -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+          box-shadow: inset 0 1px 0 var(--tempo-revamp-rim), inset 0 -1px 0 color-mix(in srgb, var(--tempo-revamp-ink) 5%, transparent), 0 4px 12px rgb(0 0 0 / 18%) !important;
           color: var(--tempo-revamp-ink) !important;
           font-size: 13px !important;
           box-sizing: border-box !important;
+          transition: background-color 150ms var(--tempo-revamp-ease), border-color 150ms var(--tempo-revamp-ease), box-shadow 150ms var(--tempo-revamp-ease);
+        }
+        ${lightUi} .headerSearch__input {
+          border-color: color-mix(in srgb, var(--tempo-revamp-ink) 16%, transparent) !important;
+          background: linear-gradient(180deg, rgb(255 255 255 / 76%), rgb(255 255 255 / 46%)) !important;
+          box-shadow: inset 0 1px 0 rgb(255 255 255 / 94%), 0 2px 10px rgb(15 23 42 / 7%) !important;
+        }
+        ${host} .headerSearch__input:hover {
+          border-color: color-mix(in srgb, var(--tempo-revamp-ink) 28%, transparent) !important;
+          background: linear-gradient(180deg, color-mix(in srgb, var(--tempo-revamp-ink) 16%, transparent), color-mix(in srgb, var(--tempo-revamp-ink) 7%, transparent)) !important;
+        }
+        ${lightUi} .headerSearch__input:hover {
+          background: linear-gradient(180deg, rgb(255 255 255 / 86%), rgb(255 255 255 / 58%)) !important;
         }
         ${host} .headerSearch__input:focus {
           border-color: var(--tempo-revamp-accent) !important;
+          box-shadow: inset 0 1px 0 var(--tempo-revamp-rim), 0 0 0 2px color-mix(in srgb, var(--tempo-revamp-accent) 26%, transparent) !important;
         }
         ${host} .headerSearch__submit { top: 50% !important; transform: translateY(-50%); right: 6px !important; width: 24px !important; height: 24px !important; }
         ${host} .header__search .autocomplete { left: 0 !important; width: 340px !important; z-index: 200 !important; }
@@ -596,73 +644,21 @@ export function buildRevampCss() {
         }
       }
 
-      /* Tablet & narrow desktop (< 1100px): compact solid matte top bar */
-      @media (max-width: 1099px) {
-        ${host} .tempo-rail-library { display: none !important; }
-        ${host} .l-container:not(.header__inner):not(.playControls__wrapper) {
-          width: 100% !important;
-          max-width: 1080px !important;
-          min-width: 0 !important;
-          padding-inline: 16px !important;
-          box-sizing: border-box !important;
-        }
-        ${host} .header.header {
-          height: 54px !important;
-          background: var(--tempo-revamp-rail) !important;
-          backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important;
-          border-bottom: 1px solid var(--tempo-revamp-hairline) !important;
-          box-shadow: none !important;
-        }
-        ${host} .header__inner.header__inner {
-          height: 54px !important;
-          width: 100% !important;
-          max-width: 1080px !important;
-          padding-inline: 16px !important;
-          min-width: 0 !important;
-          display: flex !important;
-          align-items: center !important;
-          gap: 10px;
-          box-sizing: border-box !important;
-          background: transparent !important;
-          border: 0 !important;
-        }
-        ${host} :is(.header__left, .header__middle, .header__right) { display: flex !important; align-items: center !important; min-width: 0; background: transparent !important; }
-        ${host} .header__left { flex: 0 0 auto; gap: 8px; }
-        ${host} .header__middle { flex: 1 1 180px !important; min-width: 150px !important; max-width: 360px; overflow: hidden; margin-inline: auto; }
-        ${host} .header__right { flex: 0 0 auto; gap: 6px; }
-        ${host} .header__loginMenu, ${host} .header__userNav { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; gap: 4px; flex-shrink: 0; }
-        ${host} .header__userNavUsernameButton { display: inline-flex !important; align-items: center !important; gap: 6px !important; height: 32px !important; padding: 0 6px !important; margin: 0 !important; border-radius: var(--tempo-r-sm) !important; }
-        ${host} :is(.header__userNavActivitiesButton, .header__userNavMessagesButton, .header__moreButton) { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 32px !important; height: 32px !important; padding: 0 !important; margin: 0 !important; border-radius: var(--tempo-r-sm) !important; color: var(--tempo-revamp-muted) !important; }
-        ${host} .header__right > ul.header__navMenu { display: flex !important; align-items: center !important; margin: 0 !important; padding: 0 !important; }
-        ${host} .header__loginMenu > :is(button, a) { flex-shrink: 0 !important; white-space: nowrap !important; height: 32px !important; padding: 0 12px !important; border-radius: var(--tempo-r-sm) !important; }
-        ${host} .header__left .header__navMenu { display: flex !important; align-items: center !important; gap: 2px; padding: 0; background: transparent; }
-        ${host} .header__left .header__navMenu > li > a { display: inline-flex !important; align-items: center !important; gap: 6px; height: 32px !important; line-height: 1.2 !important; width: auto !important; padding: 0 10px !important; border: 0 !important; border-radius: var(--tempo-r-sm) !important; background: transparent !important; font-size: 13px !important; font-weight: 600 !important; color: var(--tempo-revamp-muted) !important; }
-        ${host} .header__left .header__navMenu > li > a.selected { background: var(--tempo-active-bg) !important; color: var(--tempo-revamp-ink) !important; }
-        ${host} .headerSearch { width: 100% !important; min-width: 0 !important; padding: 0 !important; box-sizing: border-box !important; }
-        ${host} .headerSearch__input { width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; height: 34px !important; border-radius: var(--tempo-r-sm) !important; padding: 0 36px 0 12px !important; border: 1px solid var(--tempo-revamp-border-input) !important; background: var(--tempo-input-bg) !important; color: var(--tempo-revamp-ink) !important; }
-        ${host} .headerSearch__submit { top: 50% !important; transform: translateY(-50%); right: 6px !important; width: 24px !important; height: 24px !important; }
-        ${host} .header__logoLink, ${host} .header__logoLink svg { color: var(--tempo-revamp-ink) !important; }
-        ${host} .header__logoLink svg path { fill: currentColor !important; }
-        ${host} body:has(> .webiIframeV2Layout:not(.fullScreen):not(.sc-hidden)) {
-          grid-template-rows: 54px minmax(0, 1fr) !important;
-          height: 100dvh !important;
-        }
-        ${host} body:has(> .webiIframeV2Layout:not(.fullScreen):not(.sc-hidden)) #content { display: none !important; }
-        ${host} .webiIframeV2Layout:not(.fullScreen):not(.sc-hidden) {
-          height: 100% !important;
-          background: transparent !important;
-        }
-        ${host} :is(.header__upsellWrapper, .header__forArtistsButton, .header__soundInput, .header__upload, .header__right .uploadButton) { display: none !important; }
+      /* Graceful slim-rail scaling (561px - 1079px): preserves Search, Library, and '...' menu cleanly */
+      @media (min-width: 561px) and (max-width: 1079px) and (min-height: 431px) {
+        ${host} .header__inner.header__inner { padding: 14px 10px 12px !important; gap: 10px !important; }
+        ${host} .header__left .header__navMenu > li > a { padding: 7px 8px !important; font-size: 13px !important; gap: 8px !important; }
+        ${host} .headerSearch__input { height: 32px !important; padding: 0 30px 0 9px !important; font-size: 12.5px !important; }
+        ${host} .tempo-rail-library__link { padding: 5px 8px; font-size: 12.5px; gap: 8px; }
+        ${host} .header__userNavUsername { display: none !important; }
+        ${host} .header__userNavUsernameButton { flex: 0 0 auto !important; padding: 0 4px !important; }
+        ${host} .header__userNav { justify-content: space-between !important; }
       }
-      @media (max-width: 860px) {
-        ${host} .header__middle { display: none !important; }
-      }
-      @media (max-width: 720px) {
-        ${host} .header__right :is(.header__moreButton, .header__moreMenu) { display: none !important; }
-        ${host} .header__logo { width: 42px !important; overflow: hidden !important; }
-        ${host} .header__left .header__navMenu > li > a { padding: 0 8px !important; font-size: 12.5px !important; }
-        ${host} .header__left .header__navMenu > li > a::before { display: none !important; }
+      @media (min-width: 561px) and (max-width: 759px) and (min-height: 431px) {
+        ${host} .header__inner.header__inner { padding: 12px 8px 10px !important; gap: 8px !important; }
+        ${host} .header__logo { padding: 0 6px !important; }
+        ${host} .header__right > :is(.header__upsellWrapper, .header__forArtistsButton) { display: none !important; }
+        ${host} :is(.l-container.l-content, .l-listen-wrapper, .l-main) { padding-bottom: 164px; }
       }
 
       /* Modern CSS Grid 2-column page layout (336px right rail fits Webi Insights cleanly) */
@@ -675,7 +671,7 @@ export function buildRevampCss() {
         width: 100% !important;
         min-width: 0 !important;
       }
-      ${host} .l-fluid-fixed > .l-main { width: auto !important; min-width: 0 !important; margin-right: 0 !important; padding-right: 0 !important; border-right: 0 !important; }
+      ${host} .l-fluid-fixed > .l-main { width: auto !important; min-width: 0 !important; margin-inline: 0 !important; padding-inline: 0 !important; border-right: 0 !important; }
       ${host} .l-fluid-fixed > .l-sidebar-right { position: sticky !important; top: 20px !important; right: auto !important; bottom: auto !important; width: auto !important; min-width: 0 !important; margin: 0 !important; float: none !important; }
       @media (max-width: 1099px) {
         ${host} .l-fluid-fixed { grid-template-columns: minmax(0, 1fr) 300px !important; gap: 22px !important; }
@@ -690,6 +686,7 @@ export function buildRevampCss() {
       ${buildRevampDockCss(lightUi, host)}
       ${buildRevampPagesCss(ui, lightUi, host)}
       ${buildRevampNicheAndMotionCss(ui, lightUi, host)}
+      ${buildRevampExtrasCss(ui, lightUi, host)}
       ${buildRevampIconsCss(ui)}
     }
   `;

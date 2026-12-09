@@ -1,4 +1,5 @@
 import { cardTrack } from './page-artwork.js';
+import { lightThemeSelector } from '../appearance/soundcloud-themes.js';
 
 export const DJ_TARGET_MODES = Object.freeze(['auto', 'A', 'B']);
 
@@ -20,6 +21,26 @@ const DJ_STYLE_CSS = `
   vertical-align: middle;
   z-index: 4;
 }
+.tempo-dj-pills--tile {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  margin: 0;
+  gap: 4px;
+  z-index: 8;
+  pointer-events: auto;
+}
+.tempo-dj-pills--tile .tempo-dj-pill {
+  background: rgba(14, 14, 18, 0.84);
+  color: #f4f4f6;
+  border-color: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  padding: 4px 8px;
+  min-height: 24px;
+  font-size: 11px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+}
 .tempo-dj-pill {
   appearance: none;
   font: inherit;
@@ -34,6 +55,41 @@ const DJ_STYLE_CSS = `
   color: var(--tempo-page-ink, #fff);
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+html[data-tempo-ui="modern"] .tempo-dj-pills {
+  gap: 5px;
+  margin-left: 8px;
+}
+html[data-tempo-ui="modern"] .tempo-dj-pills--tile {
+  margin: 0;
+  top: 7px;
+  left: 7px;
+  gap: 4px;
+}
+html[data-tempo-ui="modern"] .tempo-dj-pill {
+  padding: 5px 9px;
+  min-height: 26px;
+  border-radius: 999px;
+  border-color: var(--tempo-revamp-hairline-strong, rgba(255,255,255,0.16));
+  background: var(--tempo-card-bg, var(--tempo-page-surface, #181818));
+  color: var(--tempo-revamp-ink, var(--tempo-page-ink, #f4f4f6));
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 26%);
+}
+html[data-tempo-ui="modern"] .tempo-dj-pills--tile .tempo-dj-pill {
+  background: rgba(12, 12, 16, 0.8);
+  color: #f4f4f6;
+  border-color: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  padding: 3px 7px;
+  min-height: 22px;
+  font-size: 10.5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.44);
+}
+html[data-tempo-ui="modern"] .tempo-dj-pill:active {
+  transform: scale(0.94);
 }
 .tempo-dj-pill:hover,
 .tempo-dj-pill:focus-visible {
@@ -41,8 +97,8 @@ const DJ_STYLE_CSS = `
   border-color: var(--tempo-page-accent, #ff5500);
   color: #141414;
 }
-html[data-tempo-appearance="light"] .tempo-dj-pill:hover,
-html[data-tempo-appearance="light"] .tempo-dj-pill:focus-visible {
+${lightThemeSelector('data-tempo-appearance')} .tempo-dj-pill:hover,
+${lightThemeSelector('data-tempo-appearance')} .tempo-dj-pill:focus-visible {
   color: #fff;
 }
 .tempo-dj-pill:focus-visible {
@@ -116,11 +172,16 @@ export function createDjMode({
         button.closest(IGNORE_ANCESTORS)
       )
         continue;
-      if (button.nextElementSibling?.classList?.contains(PILLS_CLASS)) continue;
+      const tileArtwork = button.closest('.playableTile__artwork, .soundBadge__avatar');
+      if (tileArtwork) {
+        if (tileArtwork.querySelector(`:scope > .${PILLS_CLASS}`)) continue;
+      } else if (button.nextElementSibling?.classList?.contains(PILLS_CLASS)) {
+        continue;
+      }
       const track = trackFor(button, doc);
       if (!track) continue;
       const wrap = doc.createElement('span');
-      wrap.className = PILLS_CLASS;
+      wrap.className = tileArtwork ? `${PILLS_CLASS} tempo-dj-pills--tile` : PILLS_CLASS;
       wrap.dataset.djTrack = track;
       for (const deck of ['A', 'B']) {
         const pill = doc.createElement('button');
@@ -132,7 +193,11 @@ export function createDjMode({
         pill.textContent = `+${deck}`;
         wrap.append(pill);
       }
-      button.insertAdjacentElement('afterend', wrap);
+      if (tileArtwork) {
+        tileArtwork.append(wrap);
+      } else {
+        button.insertAdjacentElement('afterend', wrap);
+      }
     }
   }
 

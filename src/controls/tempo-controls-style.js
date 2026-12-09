@@ -1,4 +1,5 @@
 import { tempoExtrasStyle } from './tempo-extras-style.js';
+import { tempoThemesStyle } from './tempo-themes-style.js';
 import { tempoFieldStyle } from './tempo-fields.js';
 import { tempoLiquidGlassStyle } from './tempo-liquid-glass.js';
 import { tempoRangeStyle } from './tempo-range.js';
@@ -297,11 +298,13 @@ export const controlsStyle = `
           margin: auto;
           writing-mode: vertical-lr;
           direction: rtl;
-          background: linear-gradient(to top, var(--tempo-accent) var(--range-fill, 0%), var(--tempo-track) var(--range-fill, 0%)) center / 2px calc(100% - 12px) no-repeat;
+          background:
+            linear-gradient(to top, var(--tempo-accent) 0%, var(--tempo-accent) var(--range-fill, 0%), transparent var(--range-fill, 0%)) center / 4px calc(100% - 14px) no-repeat,
+            linear-gradient(color-mix(in srgb, var(--tempo-fg) 16%, transparent), color-mix(in srgb, var(--tempo-fg) 16%, transparent)) center / 4px calc(100% - 14px) no-repeat;
         }
-        .slider-wrap[data-style='vertical'] #rate-slider::-webkit-slider-runnable-track { width: 2px; height: 100%; }
+        .slider-wrap[data-style='vertical'] #rate-slider::-webkit-slider-runnable-track { width: 4px; height: 100%; }
         .slider-wrap[data-style='vertical'] #rate-slider::-webkit-slider-thumb { margin-top: 0; margin-left: -5px; }
-        .slider-wrap[data-style='vertical'] #rate-slider::-moz-range-track { width: 2px; height: 100%; }
+        .slider-wrap[data-style='vertical'] #rate-slider::-moz-range-track { width: 4px; height: 100%; }
         .control-style-label,
         .key-shift-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; flex-wrap: wrap; }
         .settings select { font: inherit; color: inherit; background: var(--tempo-surface); border: 1px solid var(--tempo-track); min-height: 32px; }
@@ -332,6 +335,9 @@ export const controlsStyle = `
           font-family: inherit;
           font-size: 12px;
           line-height: 1.5;
+        }
+        @media (max-height: 430px) {
+          .settings { max-height: calc(100dvh - 20px); }
         }
 
         .settings > * {
@@ -370,7 +376,7 @@ export const controlsStyle = `
         .settings .settings-tab {
           flex: 1 0 auto;
           min-height: 30px;
-          padding: 4px 10px;
+          padding: 4px 8px;
           border: 0;
           border-radius: 6px;
           background: transparent;
@@ -385,9 +391,17 @@ export const controlsStyle = `
             inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent);
         }
         .settings .pin-settings[aria-pressed='true'] {
-          border-color: var(--tempo-accent-ink, var(--tempo-accent));
-          color: var(--tempo-accent-ink, var(--tempo-accent));
-          font-weight: 600;
+          background: var(--tempo-accent);
+          border-color: var(--tempo-accent);
+          color: var(--tempo-on-accent, #141414);
+          font-weight: 700;
+          box-shadow: 0 2px 10px color-mix(in srgb, var(--tempo-accent) 36%, transparent);
+        }
+        .settings[data-pinned] {
+          box-shadow:
+            inset 0 1px 0 var(--tempo-glass-lip-top, rgb(255 255 255 / 16%)),
+            0 18px 46px rgb(0 0 0 / 56%),
+            0 0 0 1px color-mix(in srgb, var(--tempo-accent) 38%, transparent);
         }
         .settings-panels {
           display: flex;
@@ -411,11 +425,52 @@ export const controlsStyle = `
         #settings-panel-appearance > * {
           margin: 0;
         }
+        .appearance-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 14px;
+          align-items: start;
+        }
+        .appearance-col,
+        .effects-col {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          min-width: 0;
+        }
+        .effects-col {
+          padding: 10px 12px;
+          border-radius: 10px;
+          border: 1px solid color-mix(in srgb, var(--tempo-fg) 12%, transparent);
+          background: color-mix(in srgb, var(--tempo-fg) 3.5%, transparent);
+        }
+        .effects-col-title {
+          margin: 0;
+          font-size: 12px;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          opacity: 0.78;
+        }
+        .settings[data-pinned] .appearance-grid,
+        .settings[data-choosing-style] .appearance-grid {
+          grid-template-columns: 1fr;
+        }
+        @media (max-width: 540px) {
+          .appearance-grid {
+            grid-template-columns: 1fr;
+          }
+        }
         .settings[data-choosing-style] .settings-tabs,
         .settings[data-choosing-style] .pin-settings,
         .settings[data-choosing-style] .open-editor,
         .settings[data-choosing-style] .settings-panel:not(.appearance-settings),
+        .settings[data-choosing-style] .effects-col,
         .settings[data-choosing-style] .appearance-options,
+        .settings[data-choosing-style] .glass-intensity-wrap,
+        .settings[data-choosing-style] .solid-player-label,
+        .settings[data-choosing-style] .artwork-glass-label,
+        .settings[data-choosing-style] .artwork-color-pair,
+        .settings[data-choosing-style] .oil-spill-label,
         .settings[data-choosing-style] .accent-label,
         .settings[data-choosing-style] .revamp-section,
         .settings[data-choosing-style] .show-mixer-label,
@@ -933,4 +988,5 @@ export const controlsStyle = `
 .pitch-bounds label,.increment-label{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .increment-label{margin:12px 0}
 ${tempoExtrasStyle}
+${tempoThemesStyle}
 `;

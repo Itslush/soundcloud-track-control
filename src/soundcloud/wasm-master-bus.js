@@ -83,3 +83,35 @@ export function readDspSnapshot(
     ...peak,
   };
 }
+
+export function readAudioSpectrum({
+  references,
+  states,
+  currentFx,
+  connect,
+  disconnect,
+}) {
+  let activeState = null;
+  for (const reference of references) {
+    const audio = reference.deref();
+    if (!audio) continue;
+    const candidate = states.get(audio);
+    if (!candidate || candidate.source.context.state === 'closed') continue;
+    if (!audio.paused && !audio.ended) {
+      activeState = candidate;
+      break;
+    }
+  }
+  if (!activeState) {
+    return { bass: 0, mid: 0, treble: 0, energy: 0, active: false };
+  }
+  return (
+    ensureMasterFx(activeState, currentFx, connect, disconnect)?.readSpectrum?.() ?? {
+      bass: 0,
+      mid: 0,
+      treble: 0,
+      energy: 0,
+      active: false,
+    }
+  );
+}

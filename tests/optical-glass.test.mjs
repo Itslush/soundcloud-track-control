@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   createOpticalGlassSvg,
   supportsSvgBackdrop,
+  updateOpticalGlassIntensity,
 } from '../src/appearance/optical-glass.js';
 
 function withGlobals(overrides, fn) {
@@ -133,4 +134,33 @@ test('createOpticalGlassSvg builds Clear Crystal and RGB Prism Warp defs and cac
       assert.equal(createOpticalGlassSvg(doc, 'tempo'), null);
     },
   );
+});
+
+test('updateOpticalGlassIntensity scales feDisplacementMap scale and feGaussianBlur stdDeviation cleanly', () => {
+  const makeFilterChild = (baseAttr, baseVal) => {
+    const attrs = new Map([[baseAttr, String(baseVal)]]);
+    return {
+      getAttribute: (k) => attrs.get(k) ?? null,
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      attrs,
+    };
+  };
+  const disp = makeFilterChild('data-base-scale', 42);
+  const blur = makeFilterChild('data-base-blur', 0.4);
+  const mockSvg = {
+    querySelectorAll(sel) {
+      if (sel.includes('data-base-scale')) return [disp];
+      if (sel.includes('data-base-blur')) return [blur];
+      return [];
+    },
+  };
+  updateOpticalGlassIntensity(mockSvg, 150);
+  assert.equal(disp.attrs.get('scale'), '63.00');
+  assert.equal(blur.attrs.get('stdDeviation'), '0.60');
+  updateOpticalGlassIntensity(mockSvg, 0);
+  assert.equal(disp.attrs.get('scale'), '0.00');
+  assert.equal(blur.attrs.get('stdDeviation'), '0.00');
+  updateOpticalGlassIntensity(mockSvg, 500);
+  assert.equal(disp.attrs.get('scale'), '84.00');
+  assert.equal(blur.attrs.get('stdDeviation'), '0.80');
 });

@@ -10,65 +10,112 @@ export function syncTempoRange(input) {
 export const tempoRangeStyle = `
   input[type='range'] {
     --range-thumb-opacity: 1;
+    --range-rail-bg: color-mix(in srgb, var(--tempo-fg, #f4f4f4) 16%, transparent);
+    --range-fill-grad: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--tempo-accent, #ff5500) 76%, var(--tempo-fg, #fff) 14%),
+      var(--tempo-accent, #ff5500)
+    );
     appearance: none;
     -webkit-appearance: none;
     display: block;
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    height: 32px;
+    height: 30px;
     margin: 0;
     padding: 0;
     border: 0;
-    background: linear-gradient(to right,
-      var(--tempo-accent) var(--range-fill, 0%),
-      var(--tempo-track) var(--range-fill, 0%))
-      center / calc(100% - 12px) 2px no-repeat;
+    background:
+      linear-gradient(
+        to right,
+        var(--tempo-accent, #ff5500) 0%,
+        var(--tempo-accent, #ff5500) var(--range-fill, 0%),
+        transparent var(--range-fill, 0%)
+      ) center / calc(100% - 14px) 4px no-repeat,
+      linear-gradient(var(--range-rail-bg), var(--range-rail-bg))
+      center / calc(100% - 14px) 4px no-repeat;
     cursor: pointer;
     touch-action: none;
   }
   input[type='range']::-webkit-slider-runnable-track {
-    height: 2px;
+    height: 4px;
+    border-radius: 999px;
     background: transparent;
   }
   input[type='range']::-webkit-slider-thumb {
     appearance: none;
     -webkit-appearance: none;
     box-sizing: border-box;
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     margin-top: -5px;
-    border: 1.5px solid color-mix(in srgb, var(--tempo-accent) 90%, var(--tempo-fg));
-    border-radius: 50%;
-    background: var(--tempo-surface);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+    border: 2px solid var(--tempo-accent, #ff5500);
+    border-radius: 999px;
+    background: radial-gradient(
+      circle at 35% 30%,
+      #ffffff 0%,
+      color-mix(in srgb, #ffffff 82%, var(--tempo-surface, #202020)) 100%
+    );
+    box-shadow:
+      0 2px 7px rgb(0 0 0 / 38%),
+      inset 0 1px 1px rgb(255 255 255 / 90%),
+      0 0 0 0 color-mix(in srgb, var(--tempo-accent, #ff5500) 32%, transparent);
     opacity: var(--range-thumb-opacity);
-    transition: opacity 120ms ease-out, transform 110ms ease-out;
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 140ms ease-out;
+  }
+  input[type='range']:not(:disabled):hover::-webkit-slider-thumb {
+    transform: scale(1.08);
+    box-shadow:
+      0 2px 8px rgb(0 0 0 / 42%),
+      inset 0 1px 1px rgb(255 255 255 / 92%),
+      0 0 0 3px color-mix(in srgb, var(--tempo-accent, #ff5500) 24%, transparent);
   }
   input[type='range']:not(:disabled):active::-webkit-slider-thumb {
-    transform: scale(1.16);
+    transform: scale(1.18);
+    box-shadow:
+      0 2px 10px rgb(0 0 0 / 46%),
+      inset 0 1px 1px rgb(255 255 255 / 95%),
+      0 0 0 5px color-mix(in srgb, var(--tempo-accent, #ff5500) 32%, transparent);
   }
-  input[type='range']::-moz-range-track,
+  input[type='range']::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: transparent;
+  }
   input[type='range']::-moz-range-progress {
-    height: 2px;
+    height: 4px;
+    border-radius: 999px;
     background: transparent;
   }
   input[type='range']::-moz-range-thumb {
     box-sizing: border-box;
-    width: 12px;
-    height: 12px;
-    border: 1.5px solid color-mix(in srgb, var(--tempo-accent) 90%, var(--tempo-fg));
-    border-radius: 50%;
-    background: var(--tempo-surface);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--tempo-accent, #ff5500);
+    border-radius: 999px;
+    background: radial-gradient(
+      circle at 35% 30%,
+      #ffffff 0%,
+      color-mix(in srgb, #ffffff 82%, var(--tempo-surface, #202020)) 100%
+    );
+    box-shadow:
+      0 2px 7px rgb(0 0 0 / 38%),
+      inset 0 1px 1px rgb(255 255 255 / 90%);
     opacity: var(--range-thumb-opacity);
-    transition: opacity 120ms ease-out, transform 110ms ease-out;
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 140ms ease-out;
   }
   input[type='range']:not(:disabled):active::-moz-range-thumb {
-    transform: scale(1.16);
+    transform: scale(1.18);
   }
   input[type='range']:disabled {
-    opacity: .45;
+    opacity: .42;
     cursor: default;
   }
   @media (hover: hover) and (pointer: fine) {

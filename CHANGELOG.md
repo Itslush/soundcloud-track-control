@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1
+
+- Expanded the Theme Gallery to 85 WCAG-AA verified palettes across Neutral, Studio, Dark, Light, Neon, Dynamic, and a live Custom Theme builder in its own dedicated Themes settings tab, plus a compact two-column Appearance menu and glass-styled sliders.
+- Added a unified single-draw-call 300fps-capable WebGL multi-shader background engine (Oil Spill, Prism Distortion, Liquid Ripples, Iridescent Silk, and Warp Depth) with per-shader intensity, size, and speed controls, live Theme Color Sync, scroll-uninterrupted rendering, and an adjustable FPS cap.
+- Added customizable Prism Warp tinting (`RGB`, `Theme`, or `Custom` dual pickers), Glassmorphism Intensity scaling across all glass surfaces, Solid Player mode, opt-in Glassy themed artwork, and zero-overhead Theme artwork and Theme PFPs palette grading that overrides pitch hue-shift when active.
+- Reworked responsive layout and symmetry across the floating player dock (0px centered transport, unclipped artwork across all 4 tiers, dedicated compact Mini-Player), Home shelves, Artist Profile banners and glass toolbar, Messages and Notifications popovers, `/messages` messenger, Two-Deck Mixer, and New Tracks story overlay.
+- Expanded Master FX & Space with richer drive, warmth, width, and reverb controls, aligned DJ mode with revamped play icons, and fixed Pin settings behavior.
+
 ## 1.4.0
 
 - Added the opt-in Experimental SoundCloud UI redesign across Home, Discover, Library, Search, Track, Artist, System Playlist, Messages, Notifications, and Settings pages with a Studio Navigation Rail, top-of-home New Tracks bar (auto-loading all artists with an expand-all grid toggle and starred-artist priority pinning), 1:1 circular artist avatars, borderless transport controls, and smooth scrolling.

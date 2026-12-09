@@ -1,7 +1,35 @@
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
 
-export function createSettingsTabs({ root, settings, onTabChange }) {
+export function positionSettingsPanel(settings, { dockHeight = 0, pinned = false } = {}) {
+  if (!settings || settings.hidden) return;
+  if (pinned) {
+    const width = Math.min(440, Math.max(280, innerWidth - 24));
+    const bottomGap = dockHeight ? dockHeight + 92 : 96;
+    const maxH = Math.max(220, innerHeight - bottomGap - 16);
+    settings.style.width = `${width}px`;
+    settings.style.maxHeight = `${maxH}px`;
+    settings.style.left = 'auto';
+    settings.style.right = '16px';
+    settings.style.top = '16px';
+    settings.style.bottom = 'auto';
+    settings.style.transform = 'none';
+    return;
+  }
+  const width = Math.min(600, Math.max(0, innerWidth - 24));
+  const maxH = Math.max(180, innerHeight - (dockHeight ? dockHeight + 74 : 80));
+  settings.style.width = `${width}px`;
+  settings.style.maxHeight = `${maxH}px`;
+  settings.style.right = 'auto';
+  settings.style.left = `${(innerWidth - width) / 2}px`;
+  settings.style.top = dockHeight
+    ? `${Math.round((innerHeight - dockHeight - 50) / 2)}px`
+    : '50%';
+  settings.style.bottom = 'auto';
+  settings.style.transform = 'translateY(-50%)';
+}
+
+export function createSettingsTabs({ root, settings, onTabChange, onPinChange }) {
   const tablist = root.querySelector('.settings-tabs');
   const tabs = [...root.querySelectorAll('[role="tab"][data-settings-tab]')];
   const panels = [
@@ -56,6 +84,7 @@ export function createSettingsTabs({ root, settings, onTabChange }) {
     }
     settings.toggleAttribute('data-pinned', pinned);
     settings.setAttribute('aria-modal', String(!pinned));
+    onPinChange?.(pinned);
   }
 
   function setChooserMode(enabled) {

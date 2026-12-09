@@ -8,6 +8,7 @@ import { defaultTempoIncrement, validTempoIncrement } from '../controls/tempo-in
 
 import {
   ACCENT_MODES,
+  GLASS_STYLES,
   THEME_MODES,
 } from '../appearance/soundcloud-themes.js';
 import {
@@ -27,6 +28,10 @@ export function createTempoStore(api) {
     keepPitch: true,
     appearance: 'native',
     accent: 'auto',
+    glassStyle: 'crystal',
+    glassIntensity: 100,
+    solidPlayer: false,
+    oilSpill: false,
     uiRevamp: false,
     hideUpsells: false,
     focusFeed: false,
@@ -275,6 +280,9 @@ export function createTempoStore(api) {
       return ['slider', 'dial', 'vertical'].includes(value);
     if (name === 'appearance') return THEME_MODES.has(value);
     if (name === 'accent') return ACCENT_MODES.has(value);
+    if (name === 'glassStyle') return GLASS_STYLES.has(value);
+    if (name === 'glassIntensity')
+      return Number.isInteger(value) && value >= 0 && value <= 200;
     if (name === 'pitchControls') return validPitchSettings(value);
     if (name === 'pitchEngine') return validPitchEngine(value);
     if (name === 'tempoIncrement') return validTempoIncrement(value);
@@ -397,7 +405,12 @@ export function createTempoStore(api) {
           JSON.stringify(entry.cues),
         ]);
     }
-    const rawStringPrefs = new Set(['appearance', 'accent', 'controlStyle']);
+    const rawStringPrefs = new Set([
+      'appearance',
+      'accent',
+      'glassStyle',
+      'controlStyle',
+    ]);
     for (const [name, value] of Object.entries(data.preferences))
       changes.push([
         'soundcloud.tempo.' + name,

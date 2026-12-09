@@ -1,5 +1,7 @@
 import { controlsStyle } from './tempo-controls-style.js';
 import { iconMarkup, LUCIDE, memoryButtonSvg } from './tempo-ui-icons.js';
+import { themesPanelMarkup } from './tempo-themes-ui.js';
+import { shadersPanelMarkup } from './tempo-shaders-ui.js';
 
 function dialTicks() {
   return Array.from({ length: 17 }, (_, index) => {
@@ -179,6 +181,18 @@ export function controlsTemplate({
           </button>
           <button
             class="settings-tab"
+            id="tab-themes"
+            type="button"
+            role="tab"
+            data-settings-tab="themes"
+            aria-controls="settings-panel-themes"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            Themes
+          </button>
+          <button
+            class="settings-tab"
             id="tab-appearance"
             type="button"
             role="tab"
@@ -281,13 +295,24 @@ export function controlsTemplate({
             hidden
           >
             <div class="settings-subsection fx-panel">
-              <h3 class="settings-section-title">Master FX &amp; Space</h3>
+              <div class="fx-head-row">
+                <h3 class="settings-section-title">Master FX &amp; Space</h3>
+                <button id="fx-reset" class="extras-btn" type="button">
+                  Reset FX
+                </button>
+              </div>
               <div class="extras-stack">
                 <div class="fx-row">
                   <label for="fx-bass"
                     >Sub / Bass shelf <output id="fx-bass-value">0 dB</output></label
                   >
-                  <input id="fx-bass" type="range" min="0" max="9" step="0.5" value="0" />
+                  <input id="fx-bass" type="range" min="0" max="12" step="0.5" value="0" />
+                </div>
+                <div class="fx-row">
+                  <label for="fx-treble"
+                    >Air / Treble shelf <output id="fx-treble-value">0 dB</output></label
+                  >
+                  <input id="fx-treble" type="range" min="-6" max="8" step="0.5" value="0" />
                 </div>
                 <div class="fx-row">
                   <label for="fx-filter"
@@ -304,27 +329,92 @@ export function controlsTemplate({
                 </div>
                 <div class="fx-row">
                   <label for="fx-space"
-                    >Slowed + Reverb space
+                    >Reverb space
                     <output id="fx-space-value">0%</output></label
                   >
                   <input id="fx-space" type="range" min="0" max="100" step="1" value="0" />
                 </div>
                 <label class="extras-select-row" for="fx-room"
-                  >Space room
+                  >Space acoustics
                   <select id="fx-room">
                     <option value="room">Room</option>
-                    <option value="hall">Hall</option>
+                    <option value="studio">Studio Booth</option>
+                    <option value="plate">Plate</option>
+                    <option value="hall">Concert Hall</option>
+                    <option value="cathedral">Cathedral</option>
                     <option value="cavern">Cavern</option>
                   </select></label
                 >
+                <div class="fx-row">
+                  <label for="fx-echo"
+                    >Dub echo <output id="fx-echo-value">0%</output></label
+                  >
+                  <input id="fx-echo" type="range" min="0" max="60" step="1" value="0" />
+                </div>
+                <details class="deck-disclosure fx-advanced">
+                  <summary><span>Tone, Width, Warmth &amp; Space Sculpt</span>${iconMarkup(LUCIDE.ChevronDown, { size: 14, strokeWidth: 2, cls: 'summary-chevron' })}</summary>
+                  <div class="extras-stack">
+                    <div class="fx-row">
+                      <label for="fx-bass-freq"
+                        >Sub focus <output id="fx-bass-freq-value">75 Hz</output></label
+                      >
+                      <input id="fx-bass-freq" type="range" min="55" max="140" step="5" value="75" />
+                    </div>
+                    <div class="fx-row">
+                      <label for="fx-mid"
+                        >Presence / Mid <output id="fx-mid-value">0 dB</output></label
+                      >
+                      <input id="fx-mid" type="range" min="-6" max="6" step="0.5" value="0" />
+                    </div>
+                    <div class="fx-row">
+                      <label for="fx-filter-q"
+                        >Filter resonance (Q) <output id="fx-filter-q-value">1.2</output></label
+                      >
+                      <input id="fx-filter-q" type="range" min="0.7" max="8" step="0.1" value="1.2" />
+                    </div>
+                    <div class="fx-row">
+                      <label for="fx-width"
+                        >Stereo width <output id="fx-width-value">100%</output></label
+                      >
+                      <input id="fx-width" type="range" min="0" max="180" step="5" value="100" />
+                    </div>
+                    <div class="fx-row">
+                      <label for="fx-warmth"
+                        >Tape warmth <output id="fx-warmth-value">0%</output></label
+                      >
+                      <input id="fx-warmth" type="range" min="0" max="100" step="1" value="0" />
+                    </div>
+                    <div class="fx-row">
+                      <label for="fx-space-tone"
+                        >Reverb tone <output id="fx-space-tone-value">65%</output></label
+                      >
+                      <input id="fx-space-tone" type="range" min="0" max="100" step="1" value="65" />
+                    </div>
+                    <div class="fx-row">
+                      <label for="fx-space-predelay"
+                        >Reverb pre-delay <output id="fx-space-predelay-value">12 ms</output></label
+                      >
+                      <input id="fx-space-predelay" type="range" min="0" max="80" step="2" value="12" />
+                    </div>
+                    <div class="fx-row">
+                      <label for="fx-echo-ms"
+                        >Echo time <output id="fx-echo-ms-value">260 ms</output></label
+                      >
+                      <input id="fx-echo-ms" type="range" min="80" max="600" step="10" value="260" />
+                    </div>
+                    <div class="fx-row">
+                      <label for="fx-echo-fb"
+                        >Echo feedback <output id="fx-echo-fb-value">35%</output></label
+                      >
+                      <input id="fx-echo-fb" type="range" min="0" max="75" step="1" value="35" />
+                    </div>
+                  </div>
+                </details>
                 <div class="fx-actions">
                   <label class="check-label"
                     ><input id="fx-soft-clip" type="checkbox" />Soft-clip warm
-                    saturation</label
+                    ceiling</label
                   >
-                  <button id="fx-reset" class="extras-btn" type="button">
-                    Reset FX
-                  </button>
                 </div>
               </div>
             </div>
@@ -669,6 +759,7 @@ export function controlsTemplate({
               </div>
             </details>
           </section>
+          ${themesPanelMarkup()}
           <section
             id="settings-panel-appearance"
             class="settings-panel appearance-settings"
@@ -677,115 +768,130 @@ export function controlsTemplate({
             data-settings-panel="appearance"
             hidden
           >
-            <label class="check-label"
-              ><input id="show-key" type="checkbox" checked />Show semitone
-              adjustment in player</label
-            >
-            <label class="check-label show-mixer-label"
-              ><input id="show-mixer" type="checkbox" />Show two-deck mixer</label
-            >
-            <label class="control-style-label"
-              >Tempo control
-              <select id="control-style">
-                <option value="slider">Slider</option>
-                <option value="dial">Dial</option>
-                <option value="vertical">Vertical slider</option>
-              </select></label
-            >
-            <label class="increment-label"
-              >Default tempo increment
-              <input
-                id="tempo-increment"
-                type="number"
-                min="0.001"
-                max="1"
-                step="0.001"
-                value="0.025"
-                aria-label="Default tempo increment"
-              />
-              <span>×</span></label
-            >
-            <fieldset class="appearance-options" aria-label="SoundCloud theme">
-              <legend class="settings-subtitle">Theme</legend>
-              <label
-                ><input type="radio" name="appearance" value="native" checked />SoundCloud</label
-              >
-              <label><input type="radio" name="appearance" value="light" />Light</label>
-              <label
-                ><input type="radio" name="appearance" value="charcoal" />Charcoal</label
-              >
-              <label><input type="radio" name="appearance" value="oled" />OLED</label>
-              <label><input type="radio" name="appearance" value="frost" />Frost</label>
-              <label><input type="radio" name="appearance" value="paper" />Paper</label>
-              <label><input type="radio" name="appearance" value="matcha" />Matcha</label>
-              <label><input type="radio" name="appearance" value="adaptive" />Adaptive</label>
-              <label><input type="radio" name="appearance" value="midnight" />Midnight</label>
-              <label><input type="radio" name="appearance" value="tape" />Tape</label>
-              <label><input type="radio" name="appearance" value="abyss" />Abyss</label>
-              <label><input type="radio" name="appearance" value="velvet" />Velvet</label>
-            </fieldset>
-            <fieldset class="appearance-options glass-options" aria-label="Glass effect">
-              <legend class="settings-subtitle">Glass effect</legend>
-              <label
-                ><input type="radio" name="glass-style" value="crystal" checked />Clear Crystal</label
-              >
-              <label
-                ><input type="radio" name="glass-style" value="prism" />Prism Warp</label
-              >
-              <label
-                ><input type="radio" name="glass-style" value="dome" />Deep Dome</label
-              >
-              <label
-                ><input type="radio" name="glass-style" value="frost" />Frost Veil</label
-              >
-            </fieldset>
-            <label class="control-style-label accent-label"
-              >Accent color
-              <select id="accent-color">
-                <option value="auto">Theme default</option>
-                <option value="orange">SoundCloud orange</option>
-                <option value="white">Monochrome</option>
-                <option value="cyan">Cobalt</option>
-                <option value="amber">Amber</option>
-                <option value="rose">Crimson</option>
-                <option value="mint">Mint</option>
-              </select></label
-            >
-            <div class="settings-subsection revamp-section">
-              <label class="check-label"
-                ><input id="ui-revamp" type="checkbox" />Experimental SoundCloud UI</label
-              >
-              <div class="revamp-options" hidden>
+            <div class="appearance-grid">
+              <div class="appearance-col">
                 <label class="check-label"
-                  ><input id="ui-ambient-glow" type="checkbox" checked />Ambient
-                  artwork glow</label
+                  ><input id="show-key" type="checkbox" checked />Show semitone
+                  adjustment in player</label
                 >
-                <label class="check-label"
-                  ><input id="ui-hide-upsells" type="checkbox" />Hide Go+ &amp; Pro
-                  promos</label
+                <label class="check-label show-mixer-label"
+                  ><input id="show-mixer" type="checkbox" />Show two-deck mixer</label
                 >
-                <label class="check-label"
-                  ><input id="ui-focus-feed" type="checkbox" />Focus feed (hide
-                  sidebar)</label
+                <label class="control-style-label"
+                  >Tempo control
+                  <select id="control-style">
+                    <option value="slider">Slider</option>
+                    <option value="dial">Dial</option>
+                    <option value="vertical">Vertical slider</option>
+                  </select></label
                 >
+                <label class="increment-label"
+                  >Default tempo increment
+                  <input
+                    id="tempo-increment"
+                    type="number"
+                    min="0.001"
+                    max="1"
+                    step="0.001"
+                    value="0.025"
+                    aria-label="Default tempo increment"
+                  />
+                  <span>×</span></label
+                >
+                <label class="check-label solid-player-label"
+                  ><input id="solid-player" type="checkbox" />Solid player background</label
+                >
+                <label class="check-label artwork-glass-label"
+                  ><input id="artwork-glass" type="checkbox" />Glassy themed artwork</label
+                >
+                <div class="artwork-color-pair">
+                  <label class="check-label" title="Color-grade covers to match theme palette (overrides pitch/tempo hue shift)"
+                    ><input id="artwork-theme-color" type="checkbox" />Theme artwork</label
+                  >
+                  <label class="check-label" title="Color-grade artist profile pictures to match theme palette"
+                    ><input id="avatar-theme-color" type="checkbox" />Theme PFPs</label
+                  >
+                </div>
+                <div class="settings-subsection revamp-section">
+                  <label class="check-label"
+                    ><input id="ui-revamp" type="checkbox" />Experimental SoundCloud UI</label
+                  >
+                  <div class="revamp-options" hidden>
+                    <label class="check-label"
+                      ><input id="ui-ambient-glow" type="checkbox" checked />Ambient
+                      artwork glow</label
+                    >
+                    <label class="check-label"
+                      ><input id="ui-hide-upsells" type="checkbox" />Hide Go+ &amp; Pro
+                      promos</label
+                    >
+                  </div>
+                </div>
+                <div class="star-motion-group">
+                  <label class="check-label star-motion-label"
+                    ><input id="star-motion" type="checkbox" />Star motion</label
+                  >
+                  <div class="star-speed-wrap" hidden>
+                    <label class="output-label" for="star-speed"
+                      >Star speed <output id="star-speed-value">1.5×</output></label
+                    >
+                    <input
+                      id="star-speed"
+                      type="range"
+                      min="0.5"
+                      max="4"
+                      step="0.25"
+                      value="1.5"
+                      aria-label="Star motion speed"
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
-            <label class="check-label star-motion-label"
-              ><input id="star-motion" type="checkbox" />Star motion</label
-            >
-            <div class="star-speed-wrap" hidden>
-              <label class="output-label" for="star-speed"
-                >Star speed <output id="star-speed-value">1.5×</output></label
-              >
-              <input
-                id="star-speed"
-                type="range"
-                min="0.5"
-                max="4"
-                step="0.25"
-                value="1.5"
-                aria-label="Star motion speed"
-              />
+              <div class="effects-col" aria-label="Visual effects">
+                <h3 class="settings-section-title effects-col-title">Effects</h3>
+                <fieldset class="appearance-options glass-options" aria-label="Glass effect">
+                  <legend class="settings-subtitle">Glass effect</legend>
+                  <label
+                    ><input type="radio" name="glass-style" value="crystal" checked />Clear Crystal</label
+                  >
+                  <label
+                    ><input type="radio" name="glass-style" value="prism" />Prism Warp</label
+                  >
+                  <label
+                    ><input type="radio" name="glass-style" value="dome" />Deep Dome</label
+                  >
+                  <label
+                    ><input type="radio" name="glass-style" value="frost" />Frost Veil</label
+                  >
+                </fieldset>
+                <div class="fx-row glass-intensity-wrap">
+                  <label class="output-label" for="glass-intensity"
+                    >Glass intensity <output id="glass-intensity-value">100%</output></label
+                  >
+                  <input
+                    id="glass-intensity"
+                    type="range"
+                    min="0"
+                    max="200"
+                    step="5"
+                    value="100"
+                    aria-label="Glassmorphism intensity"
+                  />
+                </div>
+                <div class="prism-tint-row" hidden>
+                  <span class="prism-tint-label">Prism tint</span>
+                  <div class="prism-mode-group" role="group" aria-label="Prism chromatic colors">
+                    <button class="prism-mode-btn" type="button" data-prism-mode="rgb" aria-pressed="true">RGB</button>
+                    <button class="prism-mode-btn" type="button" data-prism-mode="theme" aria-pressed="false">Theme</button>
+                    <button class="prism-mode-btn" type="button" data-prism-mode="custom" aria-pressed="false">Custom</button>
+                  </div>
+                  <span class="prism-swatches" hidden>
+                    <input id="prism-color-a" type="color" value="#ff2a85" aria-label="Prism tint color A" title="Leading prism edge color" />
+                    <input id="prism-color-b" type="color" value="#00e5ff" aria-label="Prism tint color B" title="Trailing prism edge color" />
+                  </span>
+                </div>
+                ${shadersPanelMarkup()}
+              </div>
             </div>
           </section>
           <section

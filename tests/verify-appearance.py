@@ -14,6 +14,7 @@ TRACK = 'https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-r
 
 
 def theme(page, mode):
+    page.locator('[data-settings-tab="themes"]').click()
     page.locator(f'[name=appearance][value={mode}]').check()
     if mode == 'native':
         expect(page.locator(f'html[{ATTRIBUTE}]')).to_have_count(0)
@@ -85,25 +86,55 @@ def fixture(browser):
         page.locator('.settings-button').click()
         page.locator('[data-settings-tab="appearance"]').click()
         for mode, expected_bg in [
-            ('frost', 'rgb(233, 238, 245)'),
-            ('paper', 'rgb(244, 239, 230)'),
-            ('matcha', 'rgb(237, 242, 236)'),
-            ('midnight', 'rgb(8, 11, 22)'),
-            ('tape', 'rgb(18, 14, 11)'),
-            ('abyss', 'rgb(4, 11, 15)'),
-            ('velvet', 'rgb(17, 8, 16)'),
+            ('frost', 'rgb(228, 240, 251)'),
+            ('paper', 'rgb(245, 238, 223)'),
+            ('matcha', 'rgb(230, 241, 228)'),
+            ('sakura', 'rgb(252, 232, 239)'),
+            ('linen', 'rgb(242, 231, 220)'),
+            ('lavender', 'rgb(239, 233, 252)'),
+            ('peach', 'rgb(253, 236, 224)'),
+            ('glacier', 'rgb(225, 245, 243)'),
+            ('sand', 'rgb(238, 228, 209)'),
+            ('sollight', 'rgb(253, 246, 227)'),
+            ('rosequartz', 'rgb(248, 226, 232)'),
+            ('swiss', 'rgb(236, 236, 236)'),
+            ('cyber', 'rgb(16, 8, 38)'),
+            ('synthwave', 'rgb(28, 10, 56)'),
+            ('matrix', 'rgb(4, 26, 11)'),
+            ('vaporwave', 'rgb(20, 25, 61)'),
+            ('bloodmoon', 'rgb(33, 5, 9)'),
+            ('hyperblue', 'rgb(5, 20, 56)'),
+            ('midnight', 'rgb(11, 21, 48)'),
+            ('tape', 'rgb(30, 24, 18)'),
+            ('abyss', 'rgb(6, 34, 41)'),
+            ('velvet', 'rgb(36, 12, 22)'),
+            ('nord', 'rgb(36, 41, 51)'),
+            ('espresso', 'rgb(33, 21, 15)'),
+            ('forest', 'rgb(35, 45, 39)'),
+            ('crimson', 'rgb(28, 8, 16)'),
+            ('graphite', 'rgb(28, 33, 41)'),
+            ('amber', 'rgb(20, 13, 4)'),
+            ('dracula', 'rgb(40, 42, 54)'),
+            ('mocha', 'rgb(30, 30, 46)'),
+            ('tokyonight', 'rgb(26, 27, 38)'),
+            ('gruvbox', 'rgb(40, 40, 40)'),
+            ('emerald', 'rgb(7, 33, 25)'),
+            ('copper', 'rgb(18, 34, 34)'),
+            ('plum', 'rgb(32, 16, 46)'),
+            ('slate', 'rgb(25, 34, 45)'),
         ]:
             theme(page, mode)
             expect(page.locator('body')).to_have_css('background-color', expected_bg)
             assert text_contrast(page.locator('#tempo-settings')) >= 4.5
-        for glass in ['prism', 'dome', 'frost', 'crystal']:
-            page.locator(f'input[name="glass-style"][value="{glass}"]').check(force=True)
-            expect(page.locator('#soundcloud-tempo-control')).to_have_attribute('data-tempo-glass', glass)
-            assert 'blur(' in page.locator('#tempo-settings').evaluate('e => getComputedStyle(e).backdropFilter')
         theme(page, 'adaptive')
         expect(page.locator('html')).to_have_attribute(ATTRIBUTE, 'adaptive')
         page.locator('#accent-color').select_option('cyan', force=True)
         expect(page.locator('html')).to_have_attribute('data-tempo-accent', 'cyan')
+        page.locator('[data-settings-tab="appearance"]').click()
+        for glass in ['prism', 'dome', 'frost', 'crystal']:
+            page.locator(f'input[name="glass-style"][value="{glass}"]').check(force=True)
+            expect(page.locator('#soundcloud-tempo-control')).to_have_attribute('data-tempo-glass', glass)
+            assert 'blur(' in page.locator('#tempo-settings').evaluate('e => getComputedStyle(e).backdropFilter')
         expect(page.locator('#ui-revamp')).not_to_be_checked()
         expect(page.locator('.revamp-options')).to_be_hidden()
         page.locator('#ui-revamp').check()
@@ -116,7 +147,7 @@ def fixture(browser):
             return btns.every(b => getComputedStyle(b).backgroundColor === 'rgba(0, 0, 0, 0)');
         }''')
         page.locator('#ui-hide-upsells').check()
-        page.locator('#ui-focus-feed').check()
+        expect(page.locator('#ui-focus-feed')).to_have_count(0)
         expect(page.locator('html')).to_have_attribute('data-tempo-hide-upsells', 'true')
         expect(page.locator('html')).to_have_attribute('data-tempo-focus-feed', 'true')
         page.reload()
@@ -131,6 +162,7 @@ def fixture(browser):
         expect(page.locator('html[data-tempo-ui]')).to_have_count(0)
         expect(page.locator('html[data-tempo-hide-upsells]')).to_have_count(0)
         expect(page.locator('html[data-tempo-focus-feed]')).to_have_count(0)
+        page.locator('[data-settings-tab="themes"]').click()
         page.locator('#accent-color').select_option('auto', force=True)
         expect(page.locator('html[data-tempo-accent]')).to_have_count(0)
         theme(page, 'native')

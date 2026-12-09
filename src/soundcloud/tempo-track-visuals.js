@@ -92,7 +92,9 @@ export function createTrackVisuals({ document, readTrack }) {
       filteredImage = currentImage;
       nativeFilter = currentImage?.style.filter || '';
     }
-    const filter = artworkFilter(rate, shift, preserve);
+    const themeGraded =
+      document.documentElement?.getAttribute('data-tempo-artwork-color') === 'true';
+    const filter = themeGraded ? '' : artworkFilter(rate, shift, preserve);
     if (currentImage)
       currentImage.style.filter = [nativeFilter, filter]
         .filter(Boolean)

@@ -16,64 +16,64 @@ export const tempoLiquidGlassStyle = `
     scrollbar-color: var(--tempo-track) transparent;
   }
 
-  /* 4-way optical glass surfaces (Clear Crystal default, Prism Warp, Deep Dome, Frost Veil) */
+  /* 4-way optical glass surfaces (scaled live by --tempo-glass-i: 0..2) */
   .settings,
   .tempo-editor:not(.tempo-editor-inline),
   .tempo-choice-list {
     background: var(--tempo-glass-bg);
-    -webkit-backdrop-filter: blur(8px) saturate(145%);
-    backdrop-filter: blur(8px) saturate(145%);
+    -webkit-backdrop-filter: blur(calc(8px * var(--tempo-glass-i, 1))) saturate(calc(100% + 45% * var(--tempo-glass-i, 1)));
+    backdrop-filter: blur(calc(8px * var(--tempo-glass-i, 1))) saturate(calc(100% + 45% * var(--tempo-glass-i, 1)));
     border-color: var(--tempo-glass-border);
     box-shadow: var(--tempo-glass-shadow);
     overscroll-behavior: contain;
   }
   :host([data-tempo-optics='svg']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list) {
-    backdrop-filter: url(#tempo-shadow-crystal-panel) blur(6px) saturate(145%);
+    backdrop-filter: url(#tempo-shadow-crystal-panel) blur(calc(6px * var(--tempo-glass-i, 1))) saturate(calc(100% + 45% * var(--tempo-glass-i, 1)));
   }
 
   /* Prism Warp: RGB chromatic dispersion rim + crisp interior */
   :host([data-tempo-glass='prism']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
     background: color-mix(in srgb, var(--tempo-surface, #202020) 80%, transparent);
-    -webkit-backdrop-filter: blur(4px) saturate(175%) contrast(1.04);
-    backdrop-filter: blur(4px) saturate(175%) contrast(1.04);
+    -webkit-backdrop-filter: blur(calc(4px * var(--tempo-glass-i, 1))) saturate(calc(100% + 75% * var(--tempo-glass-i, 1))) contrast(1.04);
+    backdrop-filter: blur(calc(4px * var(--tempo-glass-i, 1))) saturate(calc(100% + 75% * var(--tempo-glass-i, 1))) contrast(1.04);
     box-shadow:
       inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent),
       0 22px 54px rgb(0 0 0 / 50%);
   }
   :host([data-tempo-optics='svg'][data-tempo-glass='prism']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
-    backdrop-filter: url(#tempo-shadow-prism-panel) blur(3px) saturate(165%);
+    backdrop-filter: url(#tempo-shadow-prism-panel) blur(calc(3px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
   }
 
   /* Deep Dome: heavy sculpted frosted core + deep curved lens bend at rim */
   :host([data-tempo-glass='dome']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
     background: color-mix(in srgb, var(--tempo-surface, #202020) 84%, transparent);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(calc(22px * var(--tempo-glass-i, 1))) saturate(calc(100% + 60% * var(--tempo-glass-i, 1)));
+    backdrop-filter: blur(calc(22px * var(--tempo-glass-i, 1))) saturate(calc(100% + 60% * var(--tempo-glass-i, 1)));
     box-shadow:
       inset 0 1px 0 color-mix(in srgb, #ffffff 20%, transparent),
       inset 0 -1px 0 color-mix(in srgb, #ffffff 8%, transparent),
       0 26px 56px rgb(0 0 0 / 50%);
   }
   :host([data-tempo-optics='svg'][data-tempo-glass='dome']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
-    backdrop-filter: url(#tempo-shadow-dome-panel) blur(6px) saturate(160%);
+    backdrop-filter: url(#tempo-shadow-dome-panel) blur(calc(6px * var(--tempo-glass-i, 1))) saturate(calc(100% + 60% * var(--tempo-glass-i, 1)));
   }
 
   /* Frost Veil: measured charles-liquid-glass frost.css satin veil (0 edge warp) */
   :host([data-tempo-glass='frost']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
     background: color-mix(in srgb, var(--tempo-surface, #202020) 82%, transparent);
-    -webkit-backdrop-filter: blur(16px) saturate(165%);
-    backdrop-filter: blur(16px) saturate(165%);
+    -webkit-backdrop-filter: blur(calc(16px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
+    backdrop-filter: blur(calc(16px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
     box-shadow: var(--tempo-glass-shadow);
   }
   :host([data-tempo-optics='svg'][data-tempo-glass='frost']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
-    backdrop-filter: blur(16px) saturate(165%);
+    backdrop-filter: blur(calc(16px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
   }
 
   /* Floating vertical tempo fader popover (inherits active glass; Prism Warp when Crystal default) */
   #tempo-fader[popover] {
     background: var(--tempo-prism-bg);
-    -webkit-backdrop-filter: blur(8px) saturate(165%);
-    backdrop-filter: blur(8px) saturate(165%);
+    -webkit-backdrop-filter: blur(calc(8px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
+    backdrop-filter: blur(calc(8px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
     border-color: var(--tempo-glass-border);
     box-shadow: var(--tempo-glass-shadow);
     overscroll-behavior: contain;
@@ -81,7 +81,7 @@ export const tempoLiquidGlassStyle = `
     padding: 10px;
   }
   :host([data-tempo-optics='svg']:not([data-tempo-glass='dome']):not([data-tempo-glass='frost'])) #tempo-fader[popover] {
-    backdrop-filter: url(#tempo-shadow-prism-panel) blur(4px) saturate(165%);
+    backdrop-filter: url(#tempo-shadow-prism-panel) blur(calc(4px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
   }
 
   .settings {

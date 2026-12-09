@@ -2,10 +2,13 @@
 // Modals, Empty States, Top-of-Home New Tracks Bar) + Emil Kowalski / better-motion
 // composite-only choreographed animation system.
 
+import { LIGHT_THEMES } from './soundcloud-themes.js';
+
 export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
   const widget = `${ui}[data-tempo-widget="true"]`;
   const trackEmbed = `${ui}[data-tempo-embedded="true"]:not([data-tempo-widget="true"])`;
-  const lightTrackEmbed = `${trackEmbed}:is([data-tempo-appearance="light"],[data-tempo-appearance="frost"],[data-tempo-appearance="paper"],[data-tempo-appearance="matcha"],:not([data-tempo-appearance]):not(.mui-theme-dark))`;
+  const lightAttrs = [...LIGHT_THEMES].map((m) => `[data-tempo-appearance="${m}"]`).join(',');
+  const lightTrackEmbed = `${trackEmbed}:is(${lightAttrs},:not([data-tempo-appearance]):not(.mui-theme-dark))`;
 
   return `
       /* 13. SAME-ORIGIN WEBI WIDGET IFRAMES & EMBEDDED TRACK PAGE (/n/<artist>/<track>) */
@@ -155,6 +158,7 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         padding: 0 !important;
         margin: 0 !important;
       }
+      ${host} .artistShortcutTile__avatar,
       ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__avatar {
         position: relative !important;
         width: 60px !important;
@@ -163,13 +167,52 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         border-radius: 999px !important;
         overflow: visible !important;
         margin: 0 !important;
-        box-shadow: 0 0 0 2px var(--tempo-revamp-ground), 0 0 0 3.5px color-mix(in srgb, var(--tempo-revamp-accent) 72%, transparent) !important;
+        box-shadow: none !important;
+        outline: 0 !important;
         transition: transform 200ms var(--tempo-ease-out);
       }
+      /* Properly aligned concentric half-circle arc outline (sweeps smoothly across upper-left) */
+      ${host} .artistShortcutTile__avatar::before,
+      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__avatar::before {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 999px;
+        padding: 2px;
+        background: conic-gradient(
+          from 195deg,
+          transparent 0deg,
+          color-mix(in srgb, var(--tempo-revamp-accent) 95%, transparent) 16deg,
+          var(--tempo-revamp-accent) 100deg,
+          color-mix(in srgb, var(--tempo-revamp-accent) 95%, transparent) 178deg,
+          transparent 196deg,
+          transparent 360deg
+        );
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        transition: transform 240ms var(--tempo-ease-out);
+      }
+      ${host} .artistShortcutTile__avatar :is(.image, .image__full, .sc-artwork, img),
       ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__avatar :is(.image, .image__full, .sc-artwork, img) {
+        display: block !important;
+        width: 60px !important;
+        height: 60px !important;
+        max-width: 60px !important;
+        max-height: 60px !important;
+        margin: 0 !important;
         border-radius: 999px !important;
         overflow: hidden !important;
+        outline: 1px solid oklch(1 0 0 / 0.12);
+        outline-offset: -1px;
       }
+      ${lightUi} .artistShortcutTile__avatar :is(.image, .image__full, .sc-artwork, img),
+      ${lightUi} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__avatar :is(.image, .image__full, .sc-artwork, img) {
+        outline-color: oklch(0 0 0 / 0.1);
+      }
+      ${host} .artistShortcutTile__badge,
       ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__badge {
         position: absolute !important;
         left: auto !important;
@@ -177,11 +220,35 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         top: -2px !important;
         z-index: 3 !important;
       }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] [data-tempo-starred="true"] .artistShortcutTile__avatar {
-        box-shadow: 0 0 0 2px var(--tempo-revamp-ground), 0 0 0 3.5px #f5b942 !important;
+      ${host} [data-tempo-starred="true"] .artistShortcutTile__avatar::before,
+      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] [data-tempo-starred="true"] .artistShortcutTile__avatar::before {
+        background: conic-gradient(
+          from 195deg,
+          transparent 0deg,
+          color-mix(in srgb, #f5b942 95%, transparent) 16deg,
+          #f5b942 100deg,
+          color-mix(in srgb, #f5b942 95%, transparent) 178deg,
+          transparent 196deg,
+          transparent 360deg
+        );
       }
-      ${lightUi} .sidebarModule[data-tempo-new-tracks-hero="true"] [data-tempo-starred="true"] .artistShortcutTile__avatar {
-        box-shadow: 0 0 0 2px var(--tempo-revamp-ground), 0 0 0 3.5px #d97706 !important;
+      ${lightUi} [data-tempo-starred="true"] .artistShortcutTile__avatar::before,
+      ${lightUi} .sidebarModule[data-tempo-new-tracks-hero="true"] [data-tempo-starred="true"] .artistShortcutTile__avatar::before {
+        background: conic-gradient(
+          from 195deg,
+          transparent 0deg,
+          color-mix(in srgb, #d97706 95%, transparent) 16deg,
+          #d97706 100deg,
+          color-mix(in srgb, #d97706 95%, transparent) 178deg,
+          transparent 196deg,
+          transparent 360deg
+        );
+      }
+      @media (hover: hover) and (pointer: fine) {
+        ${host} .artistShortcutTile:hover .artistShortcutTile__avatar::before,
+        ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile:hover .artistShortcutTile__avatar::before {
+          transform: rotate(12deg);
+        }
       }
       ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__username {
         width: 72px !important;
@@ -477,7 +544,95 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         font-weight: 600 !important;
       }
 
-      /* 17. NOTIFICATIONS (/notifications), SETTINGS (/settings) & EMPTY STATES */
+      /* 17. MESSAGES & NOTIFICATIONS DROPDOWN POPOVERS + /notifications + /settings + EMPTY STATES */
+      ${host} .dropdownContent__container {
+        background: transparent !important;
+        padding: 0 !important;
+        min-width: 340px !important;
+        max-width: min(410px, calc(100vw - 24px)) !important;
+      }
+      ${host} .dropdownContent__header {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 13px 16px 11px !important;
+        margin: 0 !important;
+        border-bottom: 1px solid var(--tempo-revamp-hairline) !important;
+        background: transparent !important;
+      }
+      ${host} .dropdownContent__header :is(h2, .sc-text-h3) {
+        margin: 0 !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.015em !important;
+        color: var(--tempo-revamp-ink) !important;
+      }
+      ${host} .dropdownContent__headerButton {
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: var(--tempo-revamp-muted) !important;
+        padding: 3px 9px !important;
+        border-radius: 999px !important;
+        background: var(--tempo-btn-bg) !important;
+        transition: background-color 140ms var(--tempo-ease-out), color 140ms var(--tempo-ease-out);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        ${host} .dropdownContent__headerButton:hover { background: var(--tempo-btn-bg-hover) !important; color: var(--tempo-revamp-ink) !important; }
+      }
+      ${host} .dropdownContent__main {
+        padding: 8px !important;
+        max-height: min(390px, 60dvh) !important;
+        overflow-y: auto !important;
+      }
+      ${host} .dropdownContent__list { list-style: none !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; gap: 3px !important; }
+      ${host} .dropdownContent__listItem {
+        border: 0 !important;
+        border-radius: var(--tempo-r-md) !important;
+        padding: 2px !important;
+        margin: 0 !important;
+        transition: background-color 140ms var(--tempo-ease-out);
+      }
+      ${host} .dropdownContent__listItem :is(.conversationBadge, .notificationBadge, .activityBadge) {
+        padding: 9px 11px !important;
+        border-radius: var(--tempo-r-md) !important;
+        background: transparent !important;
+        border: 0 !important;
+        gap: 11px !important;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        ${host} .dropdownContent__listItem:hover { background: var(--tempo-btn-bg) !important; }
+      }
+      ${host} .dropdownContent__footerLink {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 11px 16px !important;
+        margin: 0 !important;
+        border-top: 1px solid var(--tempo-revamp-hairline) !important;
+        background: color-mix(in srgb, var(--tempo-revamp-ink) 3%, transparent) !important;
+        color: var(--tempo-revamp-ink) !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        text-align: center !important;
+        transition: background-color 140ms var(--tempo-ease-out), color 140ms var(--tempo-ease-out);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        ${host} .dropdownContent__footerLink:hover {
+          background: color-mix(in srgb, var(--tempo-revamp-accent) 12%, transparent) !important;
+          color: var(--tempo-revamp-accent) !important;
+        }
+      }
+      ${host} .headerMenu__list { padding: 6px !important; margin: 0 !important; }
+      ${host} .headerMenu__link {
+        border-radius: var(--tempo-r-sm) !important;
+        padding: 8px 12px !important;
+        color: var(--tempo-revamp-ink) !important;
+        font-weight: 500 !important;
+        transition: background-color 130ms var(--tempo-ease-out);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        ${host} .headerMenu__link:hover { background: var(--tempo-btn-bg) !important; }
+      }
       ${host} .activitiesListFull {
         background: var(--tempo-card-bg) !important;
         border: 1px solid var(--tempo-revamp-hairline) !important;
@@ -629,6 +784,131 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         ${host} :is(.playableTile:hover, .userBadgeListItem:hover, .artistShortcutTile:hover, .soundList__item:hover) :is(.image__full, .sc-artwork, img, .artistShortcutTile__avatar) {
           transform: none !important;
         }
+      }
+
+      /* Synchronized Liquid Glass surfaces when Oil Spill or layered background FX are active:
+         Fixed floating chrome (Dock, Rail, Popovers, Settings) keeps live optical SVG backdrop-filter.
+         Scrolling page cards sit over the already-smooth Oil Spill/Aurora canvas, so translucent
+         specular glass tints + top light rims achieve the same frosted-glass look with ZERO per-card
+         backdrop-filter GPU readbacks during scrolling! */
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(
+        .sidebarModule,
+        .mixedSelectionModule,
+        .selectionModule,
+        .listenEngagement,
+        .commentForm,
+        .collectionSection,
+        .playHistory,
+        .infoStats,
+        .searchOptions
+      ) {
+        background: linear-gradient(180deg, color-mix(in srgb, var(--tempo-revamp-surface) 58%, transparent), color-mix(in srgb, var(--tempo-revamp-surface) 46%, transparent)) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        border: 1px solid var(--tempo-revamp-hairline-strong) !important;
+        border-radius: var(--tempo-r-lg) !important;
+        box-shadow: inset 0 1px 0 var(--tempo-revamp-rim), 0 8px 22px rgb(0 0 0 / 24%) !important;
+        box-sizing: border-box !important;
+        contain: layout style;
+      }
+      ${lightUi}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(
+        .sidebarModule,
+        .mixedSelectionModule,
+        .selectionModule,
+        .listenEngagement,
+        .commentForm,
+        .collectionSection,
+        .playHistory,
+        .infoStats,
+        .searchOptions
+      ) {
+        background: linear-gradient(180deg, rgb(255 255 255 / 78%), rgb(255 255 255 / 64%)) !important;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 92%), 0 6px 20px rgb(15 23 42 / 7%) !important;
+      }
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(
+        .soundList__item,
+        .userStreamItem,
+        .trackList__item,
+        .systemPlaylistTile,
+        .soundBadge
+      ) {
+        background: var(--tempo-revamp-glass-card, var(--tempo-revamp-glass-panel)) !important;
+        background-color: var(--tempo-revamp-glass-card, var(--tempo-revamp-glass-panel)) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        border: 1px solid var(--tempo-revamp-hairline-strong) !important;
+        border-radius: var(--tempo-r-lg) !important;
+        box-shadow: inset 0 1px 0 var(--tempo-revamp-rim) !important;
+        box-sizing: border-box !important;
+      }
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(.mixedSelectionModule, .selectionModule) {
+        padding: 22px 14px 18px !important;
+        margin: 0 !important;
+      }
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(.collectionSection, .playHistory) {
+        padding: 22px 24px !important;
+        margin-bottom: 22px !important;
+      }
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(.sidebarModule:not([data-tempo-new-tracks-hero="true"]), .listenEngagement, .commentForm, .infoStats, .searchOptions) {
+        padding: 16px 20px !important;
+      }
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(.soundList__item, .userStreamItem) {
+        padding: 16px !important;
+        margin-bottom: 14px !important;
+      }
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(.trackList__item, .soundBadge) {
+        padding: 10px 14px !important;
+      }
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) .systemPlaylistTile {
+        padding: 12px !important;
+      }
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(
+        .tileGallery__sliderButton.tileGallery__sliderButton,
+        .tempo-nt-toggle,
+        .tempo-nt-arrow
+      ) {
+        background: var(--tempo-revamp-glass-bar) !important;
+        -webkit-backdrop-filter: var(--tempo-revamp-filter-bar-css) !important;
+        backdrop-filter: var(--tempo-revamp-filter-bar) !important;
+        border-color: var(--tempo-revamp-hairline-strong) !important;
+        box-shadow: inset 0 1px 0 var(--tempo-revamp-rim) !important;
+      }
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(
+        .headerSearch__input,
+        .collectionSection .textfield__input,
+        .collectionSection .sc-input,
+        .collectionSection .listDisplayToggle__options,
+        .playHistory .textfield__input,
+        .playHistory .sc-input
+      ) {
+        background: linear-gradient(180deg, color-mix(in srgb, var(--tempo-revamp-ink) 12%, transparent), color-mix(in srgb, var(--tempo-revamp-ink) 4.5%, transparent)) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        border-color: color-mix(in srgb, var(--tempo-revamp-ink) 18%, transparent) !important;
+        box-shadow: inset 0 1px 0 var(--tempo-revamp-rim), inset 0 -1px 0 color-mix(in srgb, var(--tempo-revamp-ink) 5%, transparent), 0 4px 12px rgb(0 0 0 / 18%) !important;
+      }
+      ${lightUi}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(
+        .headerSearch__input,
+        .collectionSection .textfield__input,
+        .collectionSection .sc-input,
+        .collectionSection .listDisplayToggle__options,
+        .playHistory .textfield__input,
+        .playHistory .sc-input
+      ) {
+        background: linear-gradient(180deg, rgb(255 255 255 / 76%), rgb(255 255 255 / 46%)) !important;
+        border-color: color-mix(in srgb, var(--tempo-revamp-ink) 16%, transparent) !important;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 94%), 0 2px 10px rgb(15 23 42 / 7%) !important;
+      }
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(.mixedSelectionModule, .selectionModule) .playableTile {
+        background: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) .playableTile:hover {
+        background: color-mix(in srgb, var(--tempo-revamp-ink) 7%, transparent) !important;
+        border-color: var(--tempo-revamp-hairline-strong) !important;
       }
   `;
 }

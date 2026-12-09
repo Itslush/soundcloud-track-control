@@ -1,5 +1,5 @@
 import { createTempoExtrasUi } from './tempo-extras-ui.js';
-import { createSettingsTabs } from './tempo-settings-tabs.js';
+import { createSettingsTabs, positionSettingsPanel } from './tempo-settings-tabs.js';
 import { initMixerDock, isMixerVisible, mixerDockHeight, readShowMixer, setMixerVisible } from './tempo-mixer.js';
 import { controlsTemplate } from './tempo-controls-template.js';
 import { enhanceTempoFields } from './tempo-fields.js';
@@ -689,6 +689,7 @@ export function createTempoControls({
         return;
       }
       if (event.key === 'Escape' && !ui.settings.hidden) {
+        if (settingsTabs?.isPinned()) return;
         event.preventDefault();
         event.stopPropagation();
         closeSettings(true);
@@ -735,6 +736,14 @@ export function createTempoControls({
       root,
       settings: ui.settings,
       onTabChange: (tabId) => ui.extras?.onTabChange?.(tabId),
+      onPinChange: (pinned) => {
+        positionSettings();
+        if (ui?.settingsStatus && !ui.settings.hidden) {
+          ui.settingsStatus.textContent = pinned
+            ? 'Pinned to top-right — stays open while clicking SoundCloud.'
+            : 'Unpinned — centered modal.';
+        }
+      },
     });
     render();
     return ui;
@@ -817,17 +826,10 @@ export function createTempoControls({
 
   function positionSettings() {
     if (!ui || ui.settings.hidden) return;
-    const dockH = website ? mixerDockHeight() : 0;
-    const width = Math.min(600, Math.max(0, innerWidth - 24));
-    const maxH = Math.max(180, innerHeight - (dockH ? dockH + 74 : 80));
-    ui.settings.style.width = `${width}px`;
-    ui.settings.style.maxHeight = `${maxH}px`;
-    ui.settings.style.left = `${(innerWidth - width) / 2}px`;
-    ui.settings.style.top = dockH
-      ? `${Math.round((innerHeight - dockH - 50) / 2)}px`
-      : '50%';
-    ui.settings.style.bottom = 'auto';
-    ui.settings.style.transform = 'translateY(-50%)';
+    positionSettingsPanel(ui.settings, {
+      dockHeight: website ? mixerDockHeight() : 0,
+      pinned: Boolean(settingsTabs?.isPinned()),
+    });
   }
 
   function openSettings(trigger = ui.memory) {

@@ -28,8 +28,9 @@ with sync_playwright() as runtime:
             if theme == 'light':
                 page.locator('body').evaluate('el => el.classList.add("light")')
             page.locator('.settings-button').click()
-            page.locator('[data-settings-tab="appearance"]').click()
+            page.locator('[data-settings-tab="themes"]').click()
             page.locator(f'input[name=appearance][value={"native" if theme == "light" else theme}]').check()
+            page.locator('[data-settings-tab="appearance"]').click()
             choice = page.locator('#control-style').locator('..').locator('.tempo-choice-trigger')
             increment = page.locator('#tempo-increment')
             increment.fill('0.1')

@@ -65,6 +65,11 @@ export const tempoExtrasStyle = `
 .star-speed-wrap {
   margin-top: 8px;
 }
+.artwork-color-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
 .extras-stack {
   display: grid;
   gap: 8px;
@@ -87,6 +92,19 @@ export const tempoExtrasStyle = `
 .fx-row input[type='range'] {
   width: 100%;
   accent-color: var(--tempo-accent);
+}
+.fx-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.fx-head-row .settings-section-title {
+  margin: 0;
+}
+.glass-intensity-wrap {
+  margin: 6px 0 8px;
 }
 .fx-actions {
   display: flex;
@@ -323,6 +341,199 @@ export const tempoExtrasStyle = `
 .settings .kb-clear:disabled {
   opacity: 0.45;
   cursor: default;
+}
+.prism-tint-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--tempo-fg) 12%, transparent);
+  background: color-mix(in srgb, var(--tempo-fg) 3.5%, transparent);
+}
+.prism-tint-row[hidden] {
+  display: none;
+}
+.prism-tint-label {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.84;
+}
+.prism-mode-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tempo-fg) 6%, transparent);
+}
+.settings .prism-mode-btn {
+  min-height: 22px;
+  padding: 1px 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.settings .prism-mode-btn[aria-pressed='true'] {
+  background: var(--tempo-accent);
+  color: var(--tempo-on-accent, #141414);
+}
+.prism-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.prism-swatches[hidden] {
+  display: none;
+}
+.prism-swatches input[type='color'] {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--tempo-fg) 26%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.prism-swatches input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.prism-swatches input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 999px;
+}
+.bg-layers-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--tempo-fg) 10%, transparent);
+}
+.bg-shaders-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bg-layers-heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.fps-inline-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.fps-inline-label .tempo-choice {
+  width: 86px;
+}
+.fps-inline-label .tempo-choice-trigger {
+  min-height: 26px;
+  padding: 2px 7px;
+  font-size: 11px;
+}
+.shader-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.shader-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--tempo-fg) 10%, transparent);
+  background: color-mix(in srgb, var(--tempo-fg) 3%, transparent);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.shader-card[data-active='true'] {
+  border-color: color-mix(in srgb, var(--tempo-accent) 44%, transparent);
+  background: color-mix(in srgb, var(--tempo-accent) 7%, transparent);
+}
+.shader-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.shader-toggle-label {
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.shader-title {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.settings .shader-tune-btn {
+  min-height: 22px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--tempo-fg) 18%, transparent);
+  background: color-mix(in srgb, var(--tempo-fg) 6%, transparent);
+}
+.settings .shader-tune-btn[aria-expanded='true'] {
+  border-color: var(--tempo-accent);
+  color: var(--tempo-accent-ink, var(--tempo-accent));
+  background: color-mix(in srgb, var(--tempo-accent) 14%, transparent);
+}
+.settings .shader-tune-btn[hidden] {
+  display: none;
+}
+.shader-params {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 5px;
+  border-top: 1px solid color-mix(in srgb, var(--tempo-fg) 10%, transparent);
+}
+.shader-params[hidden] {
+  display: none;
+}
+.shader-mini {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.shader-mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+.shader-mini-head output {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+  font-size: 10.5px;
+}
+.shader-mini input[type='range'] {
+  height: 22px;
+  accent-color: var(--tempo-accent);
+}
+.star-motion-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--tempo-fg) 10%, transparent);
 }
 @media (pointer: coarse) {
   .settings .extras-btn,

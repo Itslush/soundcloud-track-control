@@ -1,51 +1,72 @@
-// 4-Tier Responsive Floating Optical Liquid Glass Player Dock
-// Tier 1 (>= 1260px): Dead-centered transport, symmetric wings, full track title, max-width 1380px
-// Tier 2 (820-1259px): Sleek 2-row studio console (Now Playing + Transport top, Timeline + Tempo bottom)
-// Tier 3 (560-819px): Balanced 3-row card with full-width timeline & centered tempo controls
-// Tier 4 (<= 559px): Thumb-friendly mobile deck
+// Fluid Floating Optical Liquid Glass Player Dock + Dedicated Ultra-Compact Mini-Player
+// Tier 1 (>= 1420px): Mathematically dead-centered transport (0px offset across all Tempo styles), expanding track metadata, max-width 1380px
+// Tier 2 (780-1419px): Sleek 2-row studio console (Full expanding Now Playing + Transport top, Timeline + Tempo bottom)
+// Tier 3 (561-779px): Compact 3-row studio deck synced with slim left rail
+// Tier 4 (<= 560px width OR <= 430px height): Dedicated centered Mini-Player (hides header & page UI, keeps ambient FX)
 
 export function buildRevampDockCss(lightUi, host) {
   return `
-      /* 3. Floating Optical Liquid Glass Player Dock (centered across all 4 responsive sizes) */
+      /* 3. Floating Optical Liquid Glass Player Dock (fluidly synced with --tempo-rail-w) */
       ${host} .playControls.playControls {
         position: fixed !important;
-        left: 238px !important;
+        left: calc(var(--tempo-rail-w, 224px) + 14px) !important;
         right: 14px !important;
         bottom: 0 !important;
         width: auto !important;
         max-width: 1380px !important;
         height: auto !important;
         margin-inline: auto !important;
-        border-radius: var(--tempo-r-lg) !important;
+        border-radius: 20px !important;
         border: 0 !important;
         background: transparent !important;
         background-color: transparent !important;
         box-shadow: none !important;
         overflow: visible !important;
+        perspective: none !important;
+        transform: none !important;
+        filter: none !important;
+        opacity: 1 !important;
+        isolation: auto !important;
         z-index: 90 !important;
         --button-secondary-background-color: transparent;
         --button-secondary-disabled-background-color: transparent;
         --button-secondary-active-background-color: transparent;
         --button-secondary-loading-background-color: transparent;
       }
-      ${host} .playControls.playControls.m-visible { bottom: 12px !important; }
-      @media (max-width: 1099px) {
-        ${host} .playControls.playControls { left: 12px !important; right: 12px !important; max-width: 1060px !important; }
+      ${host} .playControls.playControls.m-visible {
+        visibility: visible !important;
+        bottom: 12px !important;
+      }
+      @media (max-width: 1079px) {
+        ${host} .playControls.playControls {
+          left: calc(var(--tempo-rail-w, 192px) + 12px) !important;
+          right: 12px !important;
+        }
         ${host} .playControls.playControls.m-visible { bottom: 10px !important; }
       }
       ${host} .playControls__bg.playControls__bg {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
         position: absolute !important;
         inset: 0 !important;
         width: 100% !important;
         height: 100% !important;
         margin: 0 !important;
-        border-radius: var(--tempo-r-lg) !important;
+        border-radius: 20px !important;
         border: 1px solid var(--tempo-revamp-hairline-strong) !important;
         background: var(--tempo-revamp-glass-bar) !important;
-        -webkit-backdrop-filter: var(--tempo-revamp-filter-bar-css);
-        backdrop-filter: var(--tempo-revamp-filter-bar);
+        -webkit-backdrop-filter: var(--tempo-revamp-filter-bar-css) !important;
+        backdrop-filter: var(--tempo-revamp-filter-bar) !important;
         box-shadow: var(--tempo-revamp-shadow-dock) !important;
         pointer-events: none;
+        z-index: 0 !important;
+      }
+      ${host}[data-tempo-solid-player="true"] .playControls__bg.playControls__bg {
+        background: var(--tempo-revamp-surface) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        border-color: var(--tempo-revamp-hairline-strong) !important;
       }
       ${host} :is(.playControls__inner.playControls__inner, .playControls__wrapper.playControls__wrapper) {
         position: relative !important;
@@ -61,14 +82,18 @@ export function buildRevampDockCss(lightUi, host) {
         border: 0 !important;
         box-shadow: none !important;
       }
+      ${host} .playControls.m-visible .playControls__inner.playControls__inner {
+        transform: none !important;
+        visibility: visible !important;
+      }
 
-      /* Tier 1 — Desktop & Wide (>= 1260px): Dead-Centered Transport, Symmetric Outer Wings */
+      /* Tier 1 — Wide Desktop (>= 1420px): Exact 0px Dead-Centered Transport, Symmetric 10px Insets */
       ${host} .playControls__elements.playControls__elements,
       ${host} .playControls__elements.soundcloud-tempo-footer {
         position: relative !important;
         z-index: 2;
         display: grid !important;
-        grid-template-columns: minmax(256px, 1.06fr) minmax(72px, 144px) 30px 40px 30px minmax(72px, 144px) minmax(max-content, 1fr) 30px !important;
+        grid-template-columns: 30px minmax(180px, 1fr) minmax(36px, 84px) 30px 40px 30px minmax(36px, 84px) minmax(180px, 1fr) 30px !important;
         column-gap: 8px !important;
         row-gap: 3px !important;
         align-items: center !important;
@@ -76,34 +101,38 @@ export function buildRevampDockCss(lightUi, host) {
         max-width: none !important;
         height: auto !important;
         min-height: 68px !important;
-        padding: 8px 18px !important;
+        padding: 10px 12px !important;
         margin: 0 !important;
         box-sizing: border-box !important;
       }
       ${host} .playControls__elements.playControls__elements > * { margin: 0 !important; order: 0 !important; }
       ${host} .playControls__elements.playControls__elements > .playControls__castControl { display: none !important; }
       ${host} .playControls__elements.playControls__elements > .playControls__soundBadge {
-        grid-column: 1 !important;
+        grid-column: 1 / 3 !important;
         grid-row: 1 / 3 !important;
         align-self: center !important;
-        justify-self: start !important;
+        justify-self: stretch !important;
         width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
         min-width: 0 !important;
-        max-width: 340px !important;
-        padding-right: 12px !important;
+        max-width: none !important;
+        padding: 0 12px 0 0 !important;
+        margin: 0 !important;
         overflow: hidden !important;
         box-sizing: border-box !important;
       }
-      ${host} .playControls__elements.playControls__elements > .playControls__shuffle { grid-column: 2 !important; grid-row: 1 !important; justify-self: end !important; opacity: 0.76; }
-      ${host} .playControls__elements.playControls__elements > .playControls__prev { grid-column: 3 !important; grid-row: 1 !important; justify-self: center !important; }
-      ${host} .playControls__elements.playControls__elements > .playControls__play { grid-column: 4 !important; grid-row: 1 !important; justify-self: center !important; }
-      ${host} .playControls__elements.playControls__elements > .playControls__next { grid-column: 5 !important; grid-row: 1 !important; justify-self: center !important; }
-      ${host} .playControls__elements.playControls__elements > .playControls__repeat { grid-column: 6 !important; grid-row: 1 !important; justify-self: start !important; opacity: 0.76; }
+      ${host} .playControls__elements.playControls__elements > .playControls__shuffle { grid-column: 3 !important; grid-row: 1 !important; justify-self: end !important; opacity: 0.76; }
+      ${host} .playControls__elements.playControls__elements > .playControls__prev { grid-column: 4 !important; grid-row: 1 !important; justify-self: center !important; }
+      ${host} .playControls__elements.playControls__elements > .playControls__play { grid-column: 5 !important; grid-row: 1 !important; justify-self: center !important; }
+      ${host} .playControls__elements.playControls__elements > .playControls__next { grid-column: 6 !important; grid-row: 1 !important; justify-self: center !important; }
+      ${host} .playControls__elements.playControls__elements > .playControls__repeat { grid-column: 7 !important; grid-row: 1 !important; justify-self: start !important; opacity: 0.76; }
       @media (hover: hover) and (pointer: fine) {
         ${host} .playControls__elements.playControls__elements > :is(.playControls__shuffle, .playControls__repeat):hover { opacity: 1; }
       }
       ${host} .playControls__elements.playControls__elements > .playControls__timeline {
-        grid-column: 2 / 7 !important;
+        grid-column: 3 / 8 !important;
         grid-row: 2 !important;
         width: 100% !important;
         max-width: none !important;
@@ -145,18 +174,18 @@ export function buildRevampDockCss(lightUi, host) {
         margin-top: -3.5px !important;
         box-shadow: 0 1px 4px rgb(0 0 0 / 42%) !important;
       }
-      ${host} .playControls__elements.playControls__elements > #soundcloud-tempo-control { grid-column: 7 !important; grid-row: 1 / 3 !important; align-self: center !important; justify-self: end !important; padding-left: 16px !important; box-sizing: border-box !important; }
-      ${host} .playControls__elements.playControls__elements > .playControls__volume { grid-column: 8 !important; grid-row: 1 / 3 !important; align-self: center !important; justify-self: end !important; }
+      ${host} .playControls__elements.playControls__elements > #soundcloud-tempo-control { grid-column: 8 !important; grid-row: 1 / 3 !important; align-self: center !important; justify-self: end !important; padding-left: 0 !important; box-sizing: border-box !important; }
+      ${host} .playControls__elements.playControls__elements > .playControls__volume { grid-column: 9 !important; grid-row: 1 / 3 !important; align-self: center !important; justify-self: end !important; }
 
-      /* Tier 2 — Medium Desktop & Tablet Landscape (820px-1259px): Sleek 2-Row Studio Console */
-      @media (max-width: 1259px) {
+      /* Tier 2 — Medium Desktop (780px-1419px): Sleek 2-Row Studio Console */
+      @media (max-width: 1419px) {
         ${host} .playControls__elements.playControls__elements,
         ${host} .playControls__elements.soundcloud-tempo-footer {
           grid-template-columns: minmax(180px, 1fr) minmax(0, auto) 28px 30px 40px 30px 28px 32px !important;
           column-gap: 6px !important;
           row-gap: 8px !important;
           min-height: 0 !important;
-          padding: 9px 16px 10px !important;
+          padding: 12px !important;
           flex-wrap: nowrap !important;
         }
         ${host} .playControls__elements.playControls__elements > .playControls__soundBadge { grid-column: 1 / 3 !important; grid-row: 1 !important; min-width: 0 !important; max-width: none !important; padding-right: 12px !important; }
@@ -191,59 +220,123 @@ export function buildRevampDockCss(lightUi, host) {
           border-top: 1px solid var(--tempo-revamp-hairline) !important;
         }
       }
-      /* Tier 3 — Compact Tablet & Narrow Window (<= 819px): Balanced Centered 3-Row Deck */
-      @media (max-width: 819px) {
+      /* Tier 3 — Compact Window (561px-779px): Clean 3-Row Studio Deck alongside Slim Rail */
+      @media (max-width: 779px) {
         ${host} .playControls__elements.playControls__elements,
         ${host} .playControls__elements.soundcloud-tempo-footer {
-          grid-template-columns: minmax(0, 1fr) 28px 30px 40px 30px 28px 32px !important;
+          grid-template-columns: 26px 26px 36px 26px 26px minmax(0, 1fr) 28px !important;
+          column-gap: 4px !important;
+          row-gap: 7px !important;
+          padding: 9px 12px 9px !important;
         }
-        ${host} .playControls__elements.playControls__elements > .playControls__soundBadge { grid-column: 1 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__shuffle { grid-column: 2 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__prev { grid-column: 3 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__play { grid-column: 4 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__next { grid-column: 5 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__repeat { grid-column: 6 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__volume { grid-column: 7 !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__soundBadge { grid-column: 1 / -1 !important; grid-row: 1 !important; padding-right: 0 !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__shuffle { grid-column: 1 !important; grid-row: 2 !important; justify-self: center !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__prev { grid-column: 2 !important; grid-row: 2 !important; justify-self: center !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__play { grid-column: 3 !important; grid-row: 2 !important; justify-self: center !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__next { grid-column: 4 !important; grid-row: 2 !important; justify-self: center !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__repeat { grid-column: 5 !important; grid-row: 2 !important; justify-self: center !important; }
         ${host} .playControls__elements.playControls__elements > .playControls__timeline {
-          grid-column: 1 / -1 !important;
+          grid-column: 6 !important;
           grid-row: 2 !important;
           align-self: center !important;
           width: 100% !important;
-          padding: 2px 0 8px !important;
+          padding: 0 4px 0 6px !important;
           border-top: 0 !important;
-          border-bottom: 1px solid var(--tempo-revamp-hairline) !important;
+          border-bottom: 0 !important;
         }
+        ${host} .playControls__elements.playControls__elements > .playControls__volume { grid-column: 7 !important; grid-row: 2 !important; justify-self: end !important; }
         ${host} .playControls__elements.playControls__elements > #soundcloud-tempo-control {
           grid-column: 1 / -1 !important;
           grid-row: 3 !important;
           align-self: center !important;
           justify-self: center !important;
-          width: auto !important;
+          width: 100% !important;
           max-width: 100% !important;
           min-width: 0 !important;
           display: flex !important;
           justify-content: center !important;
-          padding: 2px 0 0 !important;
-          border-top: 0 !important;
+          padding: 6px 0 0 !important;
+          border-top: 1px solid var(--tempo-revamp-hairline) !important;
         }
       }
-      /* Tier 4 — Mobile (<= 559px): Full-Width Thumb-Friendly Stacked Deck */
-      @media (max-width: 559px) {
-        ${host} .playControls.playControls { left: 8px !important; right: 8px !important; border-radius: var(--tempo-r-md) !important; }
-        ${host} .playControls.playControls.m-visible { bottom: 8px !important; }
-        ${host} .playControls__bg.playControls__bg { border-radius: var(--tempo-r-md) !important; }
+      /* Tier 4 — Dedicated Ultra-Compact Mini-Player (<= 560px width OR <= 430px height) */
+      @media (max-width: 560px), (max-height: 430px) {
+        ${host} .header.header,
+        ${host} #content,
+        ${host} .l-container:not(.playControls__wrapper),
+        ${host} .webiIframeV2Layout {
+          display: none !important;
+        }
+        ${host} body {
+          padding: 0 !important;
+          margin: 0 !important;
+          overflow: hidden !important;
+          height: 100dvh !important;
+          min-height: 0 !important;
+        }
+        ${host} .playControls.playControls,
+        ${host} .playControls.playControls.m-visible {
+          position: fixed !important;
+          top: 12px !important;
+          bottom: 12px !important;
+          left: 12px !important;
+          right: 12px !important;
+          margin: auto !important;
+          width: calc(100% - 24px) !important;
+          max-width: 480px !important;
+          height: fit-content !important;
+          max-height: calc(100dvh - 24px) !important;
+          border-radius: var(--tempo-r-lg) !important;
+          z-index: 95 !important;
+        }
+        ${host} .playControls__bg.playControls__bg { border-radius: var(--tempo-r-lg) !important; }
         ${host} .playControls__elements.playControls__elements,
-        ${host} .playControls__elements.soundcloud-tempo-footer { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; row-gap: 7px !important; padding: 9px 12px 10px !important; }
+        ${host} .playControls__elements.soundcloud-tempo-footer {
+          grid-template-columns: minmax(28px, 1fr) 32px 32px 42px 32px 32px minmax(28px, 1fr) !important;
+          column-gap: 6px !important;
+          row-gap: 10px !important;
+          min-height: 0 !important;
+          padding: 14px 16px !important;
+        }
         ${host} .playControls__elements.playControls__elements > .playControls__soundBadge { grid-column: 1 / -1 !important; grid-row: 1 !important; padding-right: 0 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__timeline { grid-column: 1 / -1 !important; grid-row: 2 !important; padding: 0 !important; border-bottom: 0 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__shuffle { grid-column: 1 !important; grid-row: 3 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__prev { grid-column: 2 !important; grid-row: 3 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__play { grid-column: 3 !important; grid-row: 3 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__next { grid-column: 4 !important; grid-row: 3 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__repeat { grid-column: 5 !important; grid-row: 3 !important; }
-        ${host} .playControls__elements.playControls__elements > .playControls__volume { grid-column: 6 !important; grid-row: 3 !important; justify-self: center !important; }
-        ${host} .playControls__elements.playControls__elements > #soundcloud-tempo-control { grid-column: 1 / -1 !important; grid-row: 4 !important; padding: 4px 0 0 !important; }
-        ${host} .playbackSoundBadge__actions { margin-left: auto !important; }
+        ${host} .playbackSoundBadge__avatar { width: 52px !important; height: 52px !important; border-radius: 10px !important; }
+        ${host} .playbackSoundBadge__avatar :is(.image, .sc-artwork) { width: 52px !important; height: 52px !important; border-radius: 10px !important; }
+        ${host} .playbackSoundBadge__titleLink { font-size: 14.5px !important; }
+        ${host} .playbackSoundBadge__lightLink { font-size: 12px !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__timeline {
+          grid-column: 1 / -1 !important;
+          grid-row: 2 !important;
+          width: 100% !important;
+          padding: 2px 0 !important;
+          border-top: 0 !important;
+          border-bottom: 0 !important;
+        }
+        ${host} .playControls__elements.playControls__elements > .playControls__shuffle { grid-column: 2 !important; grid-row: 3 !important; justify-self: center !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__prev { grid-column: 3 !important; grid-row: 3 !important; justify-self: center !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__play { grid-column: 4 !important; grid-row: 3 !important; justify-self: center !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__next { grid-column: 5 !important; grid-row: 3 !important; justify-self: center !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__repeat { grid-column: 6 !important; grid-row: 3 !important; justify-self: center !important; }
+        ${host} .playControls__elements.playControls__elements > .playControls__volume { grid-column: 7 !important; grid-row: 3 !important; justify-self: end !important; }
+        ${host} .playControls__elements.playControls__elements > #soundcloud-tempo-control {
+          grid-column: 1 / -1 !important;
+          grid-row: 4 !important;
+          width: auto !important;
+          min-width: 0 !important;
+          max-width: 100% !important;
+          justify-self: center !important;
+          display: flex !important;
+          justify-content: center !important;
+          padding: 8px 0 0 !important;
+          border-top: 1px solid var(--tempo-revamp-hairline) !important;
+        }
+      }
+      @media (max-height: 290px) {
+        ${host} .playControls.playControls,
+        ${host} .playControls.playControls.m-visible { top: 6px !important; bottom: 6px !important; left: 8px !important; right: 8px !important; width: calc(100% - 16px) !important; }
+        ${host} .playControls__elements.playControls__elements,
+        ${host} .playControls__elements.soundcloud-tempo-footer { row-gap: 6px !important; padding: 10px 12px !important; }
+        ${host} .playbackSoundBadge__avatar,
+        ${host} .playbackSoundBadge__avatar :is(.image, .sc-artwork) { width: 40px !important; height: 40px !important; }
       }
 
       /* 100% transparent footer icon controls + Borderless Apple Music Play + Guaranteed Track Name */
@@ -291,10 +384,19 @@ export function buildRevampDockCss(lightUi, host) {
         .playbackSoundBadge__actions button
       ):not(:disabled):active { transform: scale(0.96); }
       ${host} .playControls :is(.playControls__shuffle, .playControls__repeat, .playControls__volume) {
-        height: 28px !important;
+        height: 30px !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
+      }
+      ${host} .playControls :is(.playControls__volume, .volume, .volume__iconWrapper, button.volume__button) {
+        width: 30px !important;
+        min-width: 30px !important;
+        max-width: 30px !important;
+        height: 30px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
       }
       ${host} .playControls button.playControls__play {
         flex: none !important;
@@ -324,48 +426,64 @@ export function buildRevampDockCss(lightUi, host) {
         align-items: center !important;
         gap: 10px !important;
         width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        max-width: none !important;
         min-width: 0 !important;
       }
+      /* Concentric inner radius (outer dock 20px - 12px inset = 8px exact curvature on all corners) */
       ${host} .playbackSoundBadge__avatar {
         flex: none !important;
-        width: 42px !important;
-        height: 42px !important;
+        width: 52px !important;
+        height: 52px !important;
         margin: 0 !important;
-        border-radius: var(--tempo-r-sm) !important;
-        overflow: hidden;
-        outline: 1px solid oklch(1 0 0 / 0.1);
-        outline-offset: -1px;
+        border-radius: 8px !important;
+        overflow: hidden !important;
+        outline: none !important;
+        background: transparent !important;
+        box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.12);
       }
-      ${lightUi} .playbackSoundBadge__avatar { outline-color: oklch(0 0 0 / 0.1); }
-      ${host} .playbackSoundBadge__avatar :is(.image, .sc-artwork) { width: 42px !important; height: 42px !important; border-radius: var(--tempo-r-sm) !important; }
-      ${host} .playbackSoundBadge__titleContextContainer {
+      ${lightUi} .playbackSoundBadge__avatar { box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1); }
+      ${host} .playbackSoundBadge__avatar :is(.image, .image__full, .sc-artwork, img) {
+        display: block !important;
+        width: 52px !important;
+        height: 52px !important;
+        border-radius: 8px !important;
+        overflow: hidden !important;
+      }
+      ${host} .playbackSoundBadge__titleContextContainer,
+      ${host} .soundcloud-tempo-footer .playbackSoundBadge__titleContextContainer {
         display: flex !important;
         flex-direction: column !important;
         justify-content: center !important;
         gap: 1px !important;
-        width: auto !important;
         flex: 0 1 auto !important;
-        min-width: 48px !important;
-        max-width: 224px !important;
+        container-type: normal !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
         margin: 0 !important;
         overflow: hidden !important;
       }
-      @media (max-width: 1259px) {
-        ${host} .playbackSoundBadge__titleContextContainer { max-width: 320px !important; }
-      }
-      ${host} .playbackSoundBadge__title { display: block !important; width: 100% !important; height: auto !important; overflow: hidden !important; }
-      ${host} .playbackSoundBadge__titleLink { font-size: 13px !important; font-weight: 600 !important; line-height: 1.25 !important; letter-spacing: -0.01em; color: var(--tempo-revamp-ink) !important; display: block !important; width: 100% !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
-      ${host} .playbackSoundBadge__lightLink { font-size: 11.5px !important; line-height: 1.25 !important; height: auto !important; color: var(--tempo-revamp-muted) !important; display: block !important; width: 100% !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+      ${host} .playbackSoundBadge__title { display: block !important; width: 100% !important; max-width: none !important; height: auto !important; overflow: hidden !important; }
+      ${host} .playbackSoundBadge__titleLink { font-size: 13px !important; font-weight: 600 !important; line-height: 1.25 !important; letter-spacing: -0.01em; color: var(--tempo-revamp-ink) !important; display: block !important; width: 100% !important; max-width: none !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+      ${host} .playbackSoundBadge__titleLink > span { display: inline !important; max-width: none !important; }
+      ${host} .playbackSoundBadge__lightLink { font-size: 11.5px !important; line-height: 1.25 !important; height: auto !important; color: var(--tempo-revamp-muted) !important; display: block !important; width: 100% !important; max-width: none !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
       ${host} .playbackSoundBadge__actions {
         display: inline-flex !important;
         align-items: center !important;
         gap: 2px;
-        flex: none !important;
+        flex: 0 0 auto !important;
+        margin-left: 4px !important;
         opacity: 0.85;
         transition: opacity 140ms var(--tempo-ease-out);
       }
       @media (hover: hover) and (pointer: fine) {
         ${host} .playbackSoundBadge:hover .playbackSoundBadge__actions { opacity: 1; }
+      }
+      @media (max-width: 779px), (max-height: 430px) {
+        ${host} .playbackSoundBadge__actions { margin-left: auto !important; }
       }
   `;
 }

@@ -7,6 +7,7 @@ import {
   DEFAULT_FX,
   FX_STORAGE,
   PITCH_ENGINE_STORAGE,
+  ROOM_PRESETS,
   buildImpulseBuffer,
   createMasterFx,
   isDefaultFx,
@@ -16,6 +17,7 @@ import {
   softClipCurve,
   validFxSettings,
   validPitchEngine,
+  warmthCurve,
 } from '../src/audio/master-fx.mjs';
 
 function makeAudioContext(samples = [0.25, -0.5]) {
@@ -42,6 +44,12 @@ function makeAudioContext(samples = [0.25, -0.5]) {
           this.value = v;
         },
       };
+      this.delayTime = {
+        value: 0,
+        setValueAtTime(v) {
+          this.value = v;
+        },
+      };
       created.push(this);
     }
     connect(dest) {
@@ -62,6 +70,9 @@ function makeAudioContext(samples = [0.25, -0.5]) {
     createBiquadFilter: () => new MockNode('biquad'),
     createConvolver: () => new MockNode('convolver'),
     createWaveShaper: () => new MockNode('shaper'),
+    createDelay: () => new MockNode('delay'),
+    createChannelSplitter: () => new MockNode('splitter'),
+    createChannelMerger: () => new MockNode('merger'),
     createBuffer: (channels, length, sampleRate) => {
       const data = Array.from(
         { length: channels },
@@ -77,10 +88,17 @@ function makeAudioContext(samples = [0.25, -0.5]) {
     createAnalyser: () => {
       const node = new MockNode('analyser');
       node.fftSize = 1024;
+      node.frequencyBinCount = 512;
       node.getFloatTimeDomainData = (out) => {
         out.fill(0);
         for (let i = 0; i < samples.length && i < out.length; i++)
           out[i] = samples[i];
+      };
+      node.getByteFrequencyData = (out) => {
+        out.fill(0);
+        for (let i = 1; i < 7 && i < out.length; i++) out[i] = 204;
+        for (let i = 7; i < 38 && i < out.length; i++) out[i] = 102;
+        for (let i = 38; i < 140 && i < out.length; i++) out[i] = 51;
       };
       return node;
     },
@@ -106,9 +124,23 @@ test('pitch engine and fx validators handle valid, partial, JSON and corrupt sto
 
   assert.equal(isDefaultFx(DEFAULT_FX), true);
   assert.equal(validFxSettings(DEFAULT_FX), true);
-  assert.equal(validFxSettings({ ...DEFAULT_FX, bassDb: 9.5 }), false);
+  assert.equal(validFxSettings({ ...DEFAULT_FX, bassDb: 12 }), true);
+  assert.equal(validFxSettings({ ...DEFAULT_FX, bassDb: 12.5 }), false);
   assert.equal(validFxSettings({ ...DEFAULT_FX, filter: -1.1 }), false);
   assert.equal(validFxSettings({ ...DEFAULT_FX, room: 'garage' }), false);
+  assert.equal(validFxSettings({ ...DEFAULT_FX, width: 2.1 }), false);
+  assert.equal(validFxSettings({ ...DEFAULT_FX, echo: 0.9 }), false);
+  // Legacy 5-field FX payloads stay valid and normalize onto defaults.
+  assert.equal(
+    validFxSettings({
+      bassDb: 4,
+      filter: 0.25,
+      space: 0.3,
+      room: 'hall',
+      softClip: true,
+    }),
+    true,
+  );
 
   const normalized = normalizeFxSettings({
     bassDb: 20,
@@ -118,7 +150,8 @@ test('pitch engine and fx validators handle valid, partial, JSON and corrupt sto
     softClip: 1,
   });
   assert.deepEqual(normalized, {
-    bassDb: 9,
+    ...DEFAULT_FX,
+    bassDb: 12,
     filter: -1,
     space: 0.5,
     room: 'room',
@@ -136,6 +169,7 @@ test('pitch engine and fx validators handle valid, partial, JSON and corrupt sto
     }),
   );
   assert.deepEqual(readFxSettings(storage), {
+    ...DEFAULT_FX,
     bassDb: 4,
     filter: 0.25,
     space: 0.3,
@@ -144,6 +178,17 @@ test('pitch engine and fx validators handle valid, partial, JSON and corrupt sto
   });
   mem.set(FX_STORAGE, '{broken');
   assert.deepEqual(readFxSettings(storage), { ...DEFAULT_FX });
+});
+
+test('warmthCurve saturates monotonically and caches curves by bucket', () => {
+  const gentle = warmthCurve(0.2, 1025);
+  const hot = warmthCurve(0.8, 1025);
+  assert.equal(warmthCurve(0.8, 1025), hot);
+  assert.ok(Math.abs(gentle[512]) < 0.05);
+  assert.ok(hot[1024] <= 1.05 && hot[1024] > 0.9);
+  assert.ok(hot[0] >= -1.05 && hot[0] < -0.9);
+  // Higher drive pushes mid-level input closer to saturation than gentle drive.
+  assert.ok(hot[768] > gentle[768]);
 });
 
 test('softClipCurve keeps unity slope within knee and saturates peaks smoothly', () => {
@@ -157,18 +202,56 @@ test('softClipCurve keeps unity slope within knee and saturates peaks smoothly',
   assert.ok(curve[0] < -0.85 && curve[0] > -0.92);
 });
 
-test('buildImpulseBuffer is deterministic per room and sampleRate', () => {
+test('buildImpulseBuffer is deterministic across all 6 rooms and sampleRate', () => {
   const { context } = makeAudioContext();
-  const a = buildImpulseBuffer(context, 'hall');
-  const b = buildImpulseBuffer(context, 'hall');
-  assert.equal(a, b);
-  assert.equal(a.numberOfChannels, 2);
-  assert.deepEqual(
-    a.getChannelData(0).subarray(0, 64),
-    b.getChannelData(0).subarray(0, 64),
-  );
+  for (const room of Object.keys(ROOM_PRESETS)) {
+    const first = buildImpulseBuffer(context, room);
+    const second = buildImpulseBuffer(context, room);
+    assert.equal(first, second, `cache hit for ${room}`);
+    assert.equal(first.numberOfChannels, 2);
+  }
+  const hall = buildImpulseBuffer(context, 'hall');
+  const cathedral = buildImpulseBuffer(context, 'cathedral');
   const cavern = buildImpulseBuffer(context, 'cavern');
-  assert.ok(cavern.length > a.length);
+  assert.ok(cavern.length > hall.length);
+  assert.ok(cathedral.length > cavern.length);
+});
+
+test('createMasterFx lazily wires expanded EQ, warmth, width, pre-delayed space and dub echo', () => {
+  const { context } = makeAudioContext([0.2, -0.25]);
+  const fx = createMasterFx(context, context.destination, DEFAULT_FX);
+  assert.deepEqual(
+    context.created.map((n) => n.kind),
+    ['destination', 'gain'],
+  );
+  fx.update({
+    ...DEFAULT_FX,
+    bassDb: 5,
+    bassFreq: 68,
+    midDb: -2,
+    trebleDb: 3.5,
+    filter: -0.3,
+    filterQ: 2.4,
+    warmth: 0.45,
+    width: 1.4,
+    space: 0.35,
+    room: 'plate',
+    spaceTone: 0.5,
+    spacePreDelay: 25,
+    echo: 0.3,
+    echoMs: 320,
+    echoFeedback: 0.5,
+    softClip: true,
+  });
+  const kinds = context.created.map((n) => n.kind);
+  assert.ok(kinds.includes('biquad'));
+  assert.ok(kinds.includes('shaper'));
+  assert.ok(kinds.includes('splitter'));
+  assert.ok(kinds.includes('merger'));
+  assert.ok(kinds.includes('convolver'));
+  assert.ok(kinds.includes('delay'));
+  fx.dispose();
+  assert.equal(fx.input.connections.size, 0);
 });
 
 test('createMasterFx bypasses heavy nodes at defaults, wires active chain, and tracks peak hold + clip reset', () => {
@@ -409,4 +492,20 @@ test('LivePitch worklet skips waveform pitch DSP during steady-state smooth spec
   processor.schedule({ active: true, semitones: -2, engine: 'punch' });
   processor.process([[inL, inR]], [[outL, outR]]);
   assert.equal(waveCalls, 1);
+});
+
+test('createMasterFx.readSpectrum lazily taps analyser bands and releases cleanly', () => {
+  const { context } = makeAudioContext();
+  const fx = createMasterFx(context, context.destination, DEFAULT_FX);
+  assert.equal(context.created.filter((n) => n.kind === 'analyser').length, 0);
+  const spec = fx.readSpectrum();
+  assert.equal(context.created.filter((n) => n.kind === 'analyser').length, 1);
+  assert.equal(spec.active, true);
+  assert.ok(spec.bass > 0.75 && spec.bass <= 0.85, `bass=${spec.bass}`);
+  assert.ok(spec.mid > 0.35 && spec.mid <= 0.45, `mid=${spec.mid}`);
+  assert.ok(spec.treble > 0.15 && spec.treble <= 0.25, `treble=${spec.treble}`);
+  assert.ok(spec.energy > 0.5 && spec.energy < 0.7, `energy=${spec.energy}`);
+  fx.releaseMeter();
+  assert.equal(fx.input.connections.has(context.destination), true);
+  fx.dispose();
 });

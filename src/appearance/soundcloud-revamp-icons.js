@@ -198,6 +198,70 @@ export function buildRevampIconsCss(ui) {
         color: var(--tempo-revamp-accent);
       }
 
+      /* Unified redesigned circular Play/Pause buttons site-wide (replaces dated 2012 white/orange triangles) */
+      ${ui} :is(a, button).sc-button-play:not(.playControls__play) {
+        position: relative !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 999px !important;
+        background: var(--tempo-revamp-accent) !important;
+        background-image: none !important;
+        color: var(--tempo-revamp-accent-fg) !important;
+        border: 0 !important;
+        box-shadow: 0 8px 22px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 24%) !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+        text-indent: -9999px !important;
+        overflow: hidden !important;
+        transition: transform 160ms var(--tempo-ease-out), filter 140ms var(--tempo-ease-out), box-shadow 160ms var(--tempo-ease-out) !important;
+      }
+      ${ui} :is(a, button).sc-button-play:not(.playControls__play)::before {
+        display: none !important;
+        content: none !important;
+      }
+      ${ui} :is(a, button).sc-button-play:not(.playControls__play) :is(svg, span, div) {
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      ${ui} :is(a, button).sc-button-play:not(.playControls__play)::after {
+        content: '' !important;
+        position: absolute !important;
+        inset: 0 !important;
+        margin: auto !important;
+        width: 44% !important;
+        height: 44% !important;
+        min-width: 12px !important;
+        min-height: 12px !important;
+        max-width: 26px !important;
+        max-height: 26px !important;
+        background-color: var(--tempo-revamp-accent-fg) !important;
+        -webkit-mask: ${ICONS.play} center / contain no-repeat !important;
+        mask: ${ICONS.play} center / contain no-repeat !important;
+        transform: translateX(7%) !important;
+        pointer-events: none !important;
+      }
+      ${ui} :is(a, button).sc-button-play:is(.sc-button-pause, .playing):not(.playControls__play)::after {
+        -webkit-mask: ${ICONS.pause} center / contain no-repeat !important;
+        mask: ${ICONS.pause} center / contain no-repeat !important;
+        transform: none !important;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        ${ui} :is(a, button).sc-button-play:not(.playControls__play):hover {
+          transform: scale(1.06) !important;
+          filter: brightness(1.08) !important;
+          box-shadow: 0 10px 26px rgb(0 0 0 / 46%), inset 0 1px 0 rgb(255 255 255 / 30%) !important;
+        }
+      }
+      ${ui} :is(a, button).sc-button-play:not(.playControls__play):active {
+        transform: scale(0.95) !important;
+      }
+      /* Keep artwork tile play button dead-center even when DJ pills sit on the artwork */
+      ${ui} .playableTile__playButton {
+        display: grid !important;
+        place-items: center !important;
+      }
+
       /* Accent highlight for active playback & engagement states */
       ${ui} :is(
         button.shuffleControl.m-shuffling,

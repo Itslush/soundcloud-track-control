@@ -7,6 +7,13 @@ import {
   readPitchEngine,
 } from '../audio/master-fx.mjs';
 import {
+  DEFAULT_PRISM_COLORS,
+  updateOpticalGlassIntensity,
+  updateOpticalGlassPrismColors,
+} from '../appearance/optical-glass.js';
+import { initThemesTab } from './tempo-themes-ui.js';
+import { initShadersUi } from './tempo-shaders-ui.js';
+import {
   KEYBIND_ACTIONS,
   eventToChord,
   formatChord,
@@ -46,21 +53,55 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
   const keepPitchEl = get('#keep-pitch');
   const accentEl = get('#accent-color');
   const glassInputs = [...root.querySelectorAll('input[name="glass-style"]')];
+  const glassIntensityEl = get('#glass-intensity');
+  const glassIntensityOut = get('#glass-intensity-value');
+  const solidPlayerEl = get('#solid-player');
+  const artworkGlassEl = get('#artwork-glass');
+  const artworkColorEl = get('#artwork-theme-color');
+  const avatarColorEl = get('#avatar-theme-color');
+  const prismTintRow = get('.prism-tint-row');
+  const prismModeBtns = [...root.querySelectorAll('.prism-mode-btn')];
+  const prismSwatches = get('.prism-swatches');
+  const prismColorA = get('#prism-color-a');
+  const prismColorB = get('#prism-color-b');
+  const shadersUi = initShadersUi({ root, appearance: services.appearance });
   const uiRevampEl = get('#ui-revamp');
   const revampOptsEl = get('.revamp-options');
   const uiAmbientEl = get('#ui-ambient-glow');
   const uiHideUpsellsEl = get('#ui-hide-upsells');
-  const uiFocusFeedEl = get('#ui-focus-feed');
+  const themesTab = initThemesTab({ root, appearance: services.appearance });
   const pitchEngineEl = get('#pitch-engine');
   const outputMaxEl = get('#output-max-db');
   const fxBassEl = get('#fx-bass');
+  const fxBassFreqEl = get('#fx-bass-freq');
+  const fxMidEl = get('#fx-mid');
+  const fxTrebleEl = get('#fx-treble');
   const fxFilterEl = get('#fx-filter');
+  const fxFilterQEl = get('#fx-filter-q');
+  const fxWidthEl = get('#fx-width');
+  const fxWarmthEl = get('#fx-warmth');
   const fxSpaceEl = get('#fx-space');
   const fxRoomEl = get('#fx-room');
+  const fxSpaceToneEl = get('#fx-space-tone');
+  const fxSpacePreEl = get('#fx-space-predelay');
+  const fxEchoEl = get('#fx-echo');
+  const fxEchoMsEl = get('#fx-echo-ms');
+  const fxEchoFbEl = get('#fx-echo-fb');
   const fxClipEl = get('#fx-soft-clip');
   const fxBassOut = get('#fx-bass-value');
+  const fxBassFreqOut = get('#fx-bass-freq-value');
+  const fxMidOut = get('#fx-mid-value');
+  const fxTrebleOut = get('#fx-treble-value');
   const fxFilterOut = get('#fx-filter-value');
+  const fxFilterQOut = get('#fx-filter-q-value');
+  const fxWidthOut = get('#fx-width-value');
+  const fxWarmthOut = get('#fx-warmth-value');
   const fxSpaceOut = get('#fx-space-value');
+  const fxSpaceToneOut = get('#fx-space-tone-value');
+  const fxSpacePreOut = get('#fx-space-predelay-value');
+  const fxEchoOut = get('#fx-echo-value');
+  const fxEchoMsOut = get('#fx-echo-ms-value');
+  const fxEchoFbOut = get('#fx-echo-fb-value');
   const djToggleEl = get('#dj-mode-toggle');
   const djTargetEl = get('#dj-target');
   const djTargetWrap = get('.dj-target-wrap');
@@ -101,11 +142,22 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     syncFx();
   }
 
+  function signedDb(value) {
+    return `${value > 0 ? '+' : ''}${value} dB`;
+  }
+
   function syncFx() {
     const fx = readFxSettings();
-    fxBassEl.value = String(fx.bassDb);
-    fxBassOut.value = `${fx.bassDb} dB`;
-    syncTempoRange(fxBassEl);
+    const bind = (el, out, val, label) => {
+      if (!el) return;
+      el.value = String(val);
+      if (out) out.value = label;
+      syncTempoRange(el);
+    };
+    bind(fxBassEl, fxBassOut, fx.bassDb, `${fx.bassDb} dB`);
+    bind(fxBassFreqEl, fxBassFreqOut, fx.bassFreq, `${fx.bassFreq} Hz`);
+    bind(fxMidEl, fxMidOut, fx.midDb, signedDb(fx.midDb));
+    bind(fxTrebleEl, fxTrebleOut, fx.trebleDb, signedDb(fx.trebleDb));
     fxFilterEl.value = String(Math.round(fx.filter * 100));
     fxFilterOut.value = formatFilterLabel(fx.filter);
     const filterFill =
@@ -114,24 +166,65 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
         : `${((Number(fxFilterEl.value) + 100) / 200) * 100}%`;
     if (fxFilterEl.style.getPropertyValue('--range-fill') !== filterFill)
       fxFilterEl.style.setProperty('--range-fill', filterFill);
-    fxSpaceEl.value = String(Math.round(fx.space * 100));
-    fxSpaceOut.value = `${Math.round(fx.space * 100)}%`;
-    syncTempoRange(fxSpaceEl);
+    bind(fxFilterQEl, fxFilterQOut, fx.filterQ, fx.filterQ.toFixed(1));
+    const widthPct = Math.round(fx.width * 100);
+    bind(
+      fxWidthEl,
+      fxWidthOut,
+      widthPct,
+      widthPct === 0 ? 'Mono' : `${widthPct}%`,
+    );
+    bind(fxWarmthEl, fxWarmthOut, Math.round(fx.warmth * 100), `${Math.round(fx.warmth * 100)}%`);
+    bind(fxSpaceEl, fxSpaceOut, Math.round(fx.space * 100), `${Math.round(fx.space * 100)}%`);
     fxRoomEl.value = fx.room;
+    bind(fxSpaceToneEl, fxSpaceToneOut, Math.round(fx.spaceTone * 100), `${Math.round(fx.spaceTone * 100)}%`);
+    bind(fxSpacePreEl, fxSpacePreOut, fx.spacePreDelay, `${fx.spacePreDelay} ms`);
+    bind(fxEchoEl, fxEchoOut, Math.round(fx.echo * 100), `${Math.round(fx.echo * 100)}%`);
+    bind(fxEchoMsEl, fxEchoMsOut, fx.echoMs, `${fx.echoMs} ms`);
+    bind(fxEchoFbEl, fxEchoFbOut, Math.round(fx.echoFeedback * 100), `${Math.round(fx.echoFeedback * 100)}%`);
     fxClipEl.checked = fx.softClip;
   }
 
   function currentFxFromInputs() {
     return normalizeFxSettings({
       bassDb: Number(fxBassEl.value),
+      bassFreq: Number(fxBassFreqEl?.value ?? DEFAULT_FX.bassFreq),
+      midDb: Number(fxMidEl?.value ?? DEFAULT_FX.midDb),
+      trebleDb: Number(fxTrebleEl?.value ?? DEFAULT_FX.trebleDb),
       filter: Number(fxFilterEl.value) / 100,
+      filterQ: Number(fxFilterQEl?.value ?? DEFAULT_FX.filterQ),
+      width: Number(fxWidthEl?.value ?? 100) / 100,
+      warmth: Number(fxWarmthEl?.value ?? 0) / 100,
       space: Number(fxSpaceEl.value) / 100,
       room: fxRoomEl.value,
+      spaceTone: Number(fxSpaceToneEl?.value ?? 65) / 100,
+      spacePreDelay: Number(fxSpacePreEl?.value ?? DEFAULT_FX.spacePreDelay),
+      echo: Number(fxEchoEl?.value ?? 0) / 100,
+      echoMs: Number(fxEchoMsEl?.value ?? DEFAULT_FX.echoMs),
+      echoFeedback: Number(fxEchoFbEl?.value ?? 35) / 100,
       softClip: fxClipEl.checked,
     });
   }
 
-  for (const el of [fxBassEl, fxFilterEl, fxSpaceEl, fxRoomEl, fxClipEl]) {
+  for (const el of [
+    fxBassEl,
+    fxBassFreqEl,
+    fxMidEl,
+    fxTrebleEl,
+    fxFilterEl,
+    fxFilterQEl,
+    fxWidthEl,
+    fxWarmthEl,
+    fxSpaceEl,
+    fxRoomEl,
+    fxSpaceToneEl,
+    fxSpacePreEl,
+    fxEchoEl,
+    fxEchoMsEl,
+    fxEchoFbEl,
+    fxClipEl,
+  ]) {
+    if (!el) continue;
     el.addEventListener('input', () => applyFx(currentFxFromInputs(), true));
     el.addEventListener('change', () => applyFx(currentFxFromInputs(), true));
   }
@@ -185,6 +278,54 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     });
   }
 
+  const onGlassIntensity = () => {
+    const n = Math.round(Number(glassIntensityEl.value));
+    services.appearance?.setGlassIntensity?.(n);
+    syncAppearanceExtras();
+  };
+  glassIntensityEl?.addEventListener('input', onGlassIntensity);
+  glassIntensityEl?.addEventListener('change', onGlassIntensity);
+
+  solidPlayerEl?.addEventListener('change', () => {
+    services.appearance?.setSolidPlayer?.(solidPlayerEl.checked);
+    syncAppearanceExtras();
+  });
+
+  artworkGlassEl?.addEventListener('change', () => {
+    services.appearance?.setArtworkGlass?.(artworkGlassEl.checked);
+    syncAppearanceExtras();
+  });
+
+  artworkColorEl?.addEventListener('change', () => {
+    services.appearance?.setArtworkColor?.(artworkColorEl.checked);
+    actions.updateAll?.();
+    syncAppearanceExtras();
+  });
+
+  avatarColorEl?.addEventListener('change', () => {
+    services.appearance?.setAvatarColor?.(avatarColorEl.checked);
+    syncAppearanceExtras();
+  });
+
+  for (const btn of prismModeBtns) {
+    btn.addEventListener('click', () => {
+      services.appearance?.setPrismColors?.({ mode: btn.dataset.prismMode || 'rgb' });
+      syncAppearanceExtras();
+    });
+  }
+  const onPrismPick = () => {
+    services.appearance?.setPrismColors?.({
+      mode: 'custom',
+      a: prismColorA?.value,
+      b: prismColorB?.value,
+    });
+    syncAppearanceExtras();
+  };
+  prismColorA?.addEventListener('input', onPrismPick);
+  prismColorA?.addEventListener('change', onPrismPick);
+  prismColorB?.addEventListener('input', onPrismPick);
+  prismColorB?.addEventListener('change', onPrismPick);
+
   uiRevampEl?.addEventListener('change', () => {
     services.appearance?.setUiRevamp?.(uiRevampEl.checked);
     syncAppearanceExtras();
@@ -201,10 +342,6 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     services.appearance?.setHideUpsells?.(uiHideUpsellsEl.checked);
   });
 
-  uiFocusFeedEl?.addEventListener('change', () => {
-    services.appearance?.setFocusFeed?.(uiFocusFeedEl.checked);
-  });
-
   function syncAppearanceExtras() {
     const app = services.appearance;
     if (!app) return;
@@ -214,12 +351,44 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     const glass = app.glassStyle?.() ?? 'crystal';
     if (ui.host?.dataset) ui.host.dataset.tempoGlass = glass;
     for (const input of glassInputs) input.checked = input.value === glass;
+    const intensity = app.glassIntensity?.() ?? 100;
+    if (glassIntensityEl) {
+      glassIntensityEl.value = String(intensity);
+      if (glassIntensityOut) glassIntensityOut.value = `${intensity}%`;
+      syncTempoRange(glassIntensityEl);
+    }
+    ui.host?.style?.setProperty?.('--tempo-glass-i', (intensity / 100).toFixed(2));
+    const prism = app.prismColors?.() ?? DEFAULT_PRISM_COLORS;
+    const shadowSvg = root.querySelector('.soundcloud-tempo-optics');
+    if (shadowSvg) {
+      const cs = getComputedStyle(document.documentElement);
+      updateOpticalGlassPrismColors(shadowSvg, prism, {
+        themeA: cs.getPropertyValue('--tempo-page-accent').trim() || '#ff5500',
+        themeB: cs.getPropertyValue('--tempo-theme-accent2').trim() || '#38bdf8',
+        intensityPercent: intensity,
+      });
+      updateOpticalGlassIntensity(shadowSvg, intensity);
+    }
+    if (solidPlayerEl) solidPlayerEl.checked = Boolean(app.solidPlayer?.());
+    if (artworkGlassEl) artworkGlassEl.checked = Boolean(app.artworkGlass?.());
+    if (artworkColorEl) artworkColorEl.checked = Boolean(app.artworkColor?.());
+    if (avatarColorEl) avatarColorEl.checked = Boolean(app.avatarColor?.());
+    const bg = app.bgFx?.();
+    const showPrismTint = glass === 'prism' || Boolean(bg?.prism?.enabled);
+    if (prismTintRow) prismTintRow.hidden = !showPrismTint;
+    for (const btn of prismModeBtns) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.prismMode === prism.mode));
+    }
+    if (prismSwatches) prismSwatches.hidden = prism.mode !== 'custom';
+    if (prismColorA && prismColorA.value !== prism.a) prismColorA.value = prism.a;
+    if (prismColorB && prismColorB.value !== prism.b) prismColorB.value = prism.b;
+    shadersUi.sync();
     const revamped = Boolean(app.uiRevamp?.());
     if (uiRevampEl) uiRevampEl.checked = revamped;
     if (revampOptsEl) revampOptsEl.hidden = !revamped;
     if (uiAmbientEl) uiAmbientEl.checked = Boolean(app.ambientGlow?.());
     if (uiHideUpsellsEl) uiHideUpsellsEl.checked = Boolean(app.hideUpsells?.());
-    if (uiFocusFeedEl) uiFocusFeedEl.checked = Boolean(app.focusFeed?.());
+    themesTab?.sync();
   }
   syncAppearanceExtras();
 

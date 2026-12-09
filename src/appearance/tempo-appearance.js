@@ -1,20 +1,47 @@
 import { createStarMotion } from './star-motion.js';
+import { createOilSpill } from './oil-spill.js';
+import {
+  BG_FX_KEYS,
+  cloneBgFx,
+  createDefaultBgFx,
+  hasAnyBgFx,
+  patchBgFxState,
+  readBgFx,
+  serializeBgFx,
+  syncBgFxEvent,
+} from './bg-effects.js';
 import { buildRevampCss } from './soundcloud-revamp.js';
-import { createOpticalGlassSvg, supportsSvgBackdrop } from './optical-glass.js';
+import {
+  DEFAULT_PRISM_COLORS,
+  createOpticalGlassSvg,
+  normalizePrismColors,
+  readPrismColors,
+  supportsSvgBackdrop,
+  updateOpticalGlassIntensity,
+  updateOpticalGlassPrismColors,
+} from './optical-glass.js';
 import { createSmoothScroll } from './smooth-scroll.js';
 import { createRailShortcuts } from './rail-shortcuts.js';
+import { syncThemeGrade } from './artwork-grade.js';
 import {
   ACCENT_MODES,
   APPEARANCE_KEYS,
   GLASS_STYLES,
+  LIGHT_THEMES,
   THEME_MODES,
-  buildExtraThemeCss,
-  lightThemeSelector,
+  applyExtraThemeVars,
+  buildAppearanceStylesheet,
+  normalizeCustomTheme,
+  readCustomTheme,
   sampleCoverPalette,
-  themeScopeSelector,
 } from './soundcloud-themes.js';
 
-export function createTempoAppearance({ onChange, onError } = {}) {
+export function createTempoAppearance({
+  onChange,
+  onError,
+  readAudio,
+  releaseAudio,
+} = {}) {
   if (
     (onChange !== undefined && typeof onChange !== 'function') ||
     (onError !== undefined && typeof onError !== 'function')
@@ -36,6 +63,15 @@ export function createTempoAppearance({ onChange, onError } = {}) {
   let selected = 'native';
   let accent = 'auto';
   let glassStyle = 'crystal';
+  let glassIntensity = 100;
+  let prismColors = { ...DEFAULT_PRISM_COLORS };
+  let artworkGlass = false;
+  let artworkColor = false;
+  let avatarColor = false;
+  let customTheme = normalizeCustomTheme(null);
+  let solidPlayer = false;
+  let bgFx = createDefaultBgFx();
+  let oilSpill = false;
   let uiRevamp = false;
   let hideUpsells = false;
   let focusFeed = false;
@@ -45,6 +81,11 @@ export function createTempoAppearance({ onChange, onError } = {}) {
   let css;
   let revampCss;
   let disposed = false;
+  const parseIntensity = (raw) => {
+    if (raw === null || raw === undefined || raw === '') return 100;
+    const n = Number(raw);
+    return Number.isFinite(n) && n >= 0 && n <= 200 ? Math.round(n) : 100;
+  };
   try {
     storage = window.localStorage;
     const saved = storage.getItem(key);
@@ -57,6 +98,15 @@ export function createTempoAppearance({ onChange, onError } = {}) {
     if (ACCENT_MODES.has(savedAccent)) accent = savedAccent;
     const savedGlass = storage.getItem(APPEARANCE_KEYS.glassStyle);
     if (GLASS_STYLES.has(savedGlass)) glassStyle = savedGlass;
+    glassIntensity = parseIntensity(storage.getItem(APPEARANCE_KEYS.glassIntensity));
+    prismColors = readPrismColors(storage);
+    artworkGlass = storage.getItem(APPEARANCE_KEYS.artworkGlass) === 'true';
+    artworkColor = storage.getItem(APPEARANCE_KEYS.artworkColor) === 'true';
+    avatarColor = storage.getItem(APPEARANCE_KEYS.avatarColor) === 'true';
+    customTheme = readCustomTheme(storage);
+    solidPlayer = storage.getItem(APPEARANCE_KEYS.solidPlayer) === 'true';
+    bgFx = readBgFx(storage);
+    oilSpill = Boolean(bgFx.oil.enabled);
     uiRevamp = storage.getItem(APPEARANCE_KEYS.uiRevamp) === 'true';
     hideUpsells = storage.getItem(APPEARANCE_KEYS.hideUpsells) === 'true';
     focusFeed = storage.getItem(APPEARANCE_KEYS.focusFeed) === 'true';
@@ -64,177 +114,7 @@ export function createTempoAppearance({ onChange, onError } = {}) {
     if (savedAmbient === 'false') ambientGlow = false;
   } catch {}
 
-  function stylesheet() {
-    const marks = [
-      [38, 72, 'diamond', 0.7, 0],
-      [184, 126, 'ray', 1.15, 12],
-      [346, 44, 'pair', 0.8, 30],
-      [594, 118, 'diamond', 0.65, 0],
-      [826, 64, 'ray', 0.8, 0],
-      [912, 228, 'diamond', 0.8, 0],
-      [68, 318, 'ray', 0.7, 18],
-      [262, 246, 'diamond', 0.8, 0],
-      [458, 198, 'pair', 0.6, -24],
-      [718, 286, 'ray', 1.3, 0],
-      [846, 398, 'diamond', 0.65, 0],
-      [144, 480, 'pair', 0.7, 15],
-      [364, 386, 'ray', 0.75, 40],
-      [540, 454, 'diamond', 0.7, 0],
-      [64, 640, 'ray', 1.1, 0],
-      [282, 598, 'diamond', 0.65, 0],
-      [462, 714, 'ray', 0.65, 24],
-      [668, 580, 'pair', 0.8, -18],
-      [872, 678, 'ray', 1.2, 10],
-      [170, 776, 'diamond', 0.8, 0],
-      [610, 794, 'diamond', 0.6, 0],
-      [776, 758, 'ray', 0.6, 45],
-    ];
-    const renderMark = ([x, y, shape, scale, rotation]) =>
-      `<use href="#${shape}" transform="translate(${x} ${y})${rotation ? ` rotate(${rotation})` : ''} scale(${scale})"/>`;
-    const coolMarks = marks.filter((_, i) => i % 3).map(renderMark).join('');
-    const warmMarks = marks.filter((_, i) => !(i % 3)).map(renderMark).join('');
-    const stars = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="840" viewBox="0 0 960 840"><defs><path id="ray" d="M0-4 .7-1 3.5 0 .7.8 0 4.5-.7.8-3.5 0-.7-1Z"/><path id="diamond" d="M0-1.8 1.1 0 0 1.8-1.1 0Z"/><g id="pair"><circle r=".85"/><path d="M4-3.5 4.65-2.5 4-1.5 3.35-2.5Z"/></g></defs><g fill="#c1ccdf" opacity=".32">${coolMarks}</g><g fill="#ece2d1" opacity=".27">${warmMarks}</g></svg>`;
-    const encodeSvg = (src) =>
-      src
-        .replaceAll('#', '%23')
-        .replaceAll('"', '%22')
-        .replaceAll('<', '%3C')
-        .replaceAll('>', '%3E');
-    const buttonTokens = [
-      ['primary', 'var(--_i)', 'var(--_g)', 'var(--_r)', 'var(--_i)'],
-      ['secondary', 'var(--_r)', 'var(--_i)', 'var(--_s)', 'var(--_a)'],
-      ['tertiary', 'transparent', 'var(--_i)', 'transparent', 'var(--_a)'],
-    ]
-      .flatMap(([name, bg, fg, selBg, selFg]) =>
-        [
-          ['background-color', bg],
-          ['font-color', fg],
-          ['hover-font-color', fg],
-          ['disabled-background-color', bg],
-          ['disabled-font-color', fg],
-          ['selected-background-color', selBg],
-          ['selected-font-color', selFg],
-          ['selected-hover-font-color', selFg],
-          ['selected-active-background-color', selBg],
-          ['selected-active-font-color', selFg],
-          ['loading-background-color', bg],
-          ['loading-font-color', fg],
-          ['loading-icon-color', fg],
-          ['active-background-color', bg],
-          ['active-font-color', fg],
-        ].map(([state, value]) => `--button-${name}-${state}:${value};`),
-      )
-      .join('');
-    const linkTokens = [
-      ['standard', 'var(--_a)', 'var(--_a)'],
-      ['primary', 'var(--_i)', 'var(--_a)'],
-      ['secondary', 'var(--_m)', 'var(--_i)'],
-    ]
-      .flatMap(([name, fg, hover]) =>
-        [
-          ['color', fg],
-          ['hover-color', hover],
-          ['active-color', hover],
-          ['disabled-color', 'var(--_m)'],
-          ['focus-box-shadow', '0 0 0 2px var(--_a)'],
-        ].map(([state, value]) => `--link-${name}-${state}:${value};`),
-      )
-      .join('');
-    const muiTokens = [
-      ['background-default', 'var(--_g)'],
-      ['background-paper', 'var(--_s)'],
-      ['background-tonal', 'var(--_s)'],
-      ['background-dark', 'var(--_s)'],
-      ['background-low', 'var(--_r)'],
-      ['background-mid', 'var(--_r)'],
-      ['background-high', 'var(--_r)'],
-      ['background-contrast', 'var(--_i)'],
-      ['common-background', 'var(--_g)'],
-      ['common-onBackground', 'var(--_i)'],
-      ['text-primary', 'var(--_i)'],
-      ['text-secondary', 'var(--_m)'],
-      ['text-disabled', 'var(--_m)'],
-      ['text-icon', 'var(--_m)'],
-      ['primary-main', 'var(--_i)'],
-      ['primary-dark', 'var(--_m)'],
-      ['primary-light', 'var(--_m)'],
-      ['primary-contrastText', 'var(--_g)'],
-      ['primary-hover', 'var(--_h)'],
-      ['secondary-main', 'var(--_m)'],
-      ['secondary-contrastText', 'var(--_i)'],
-      ['secondary-outlinedBorder', 'var(--_b)'],
-      ['secondary-hover', 'var(--_h)'],
-      ['contrast-contrastText', 'var(--_i)'],
-      ['contrast-outlinedBorder', 'var(--_b)'],
-      ['contrast-main', 'var(--_b)'],
-      ['contrast-hover', 'var(--_i)'],
-      ['contrast-enabledFill', 'var(--_h)'],
-      ['contrast-hoverFill', 'var(--_b)'],
-      ['brand-main', 'var(--_a)'],
-      ['link-main', 'var(--_a)'],
-      ['link-light', 'var(--_a)'],
-      ['link-dark', 'var(--_a)'],
-      ['divider', 'var(--_b)'],
-      ['components-divider-main', 'var(--_b)'],
-      ['border-main', 'var(--_b)'],
-      ['border-strong', 'var(--_b)'],
-      ['border-subtle', 'var(--_h)'],
-      ['action-active', 'var(--_i)'],
-      ['action-secondary', 'var(--_m)'],
-      ['action-hover', 'var(--_h)'],
-      ['action-selected', 'var(--_b)'],
-      ['components-input-outlined-enabledBorder', 'var(--_b)'],
-      ['components-input-outlined-hoverBorder', 'var(--_i)'],
-    ]
-      .map(([name, value]) => `--mui-palette-${name}:${value};`)
-      .join('');
-    const scope = themeScopeSelector(attribute);
-    return `
-      @media (forced-colors: none) {
-        ${scope} {
-          --tempo-page-ink: #f4f4f4;
-          --tempo-page-ink-rgb: 244,244,244;
-          --tempo-page-muted: #b2b2b2;
-          --tempo-page-muted-rgb: 178,178,178;
-          --tempo-page-line: #767676;
-          --tempo-page-accent: #ff5500;
-          --tempo-page-accent-rgb: 255,85,0;
-          color-scheme: dark;
-          &, & body {
-            --_g:var(--tempo-page-ground);--_s:var(--tempo-page-surface);--_r:var(--tempo-page-raised);--_i:var(--tempo-page-ink);--_m:var(--tempo-page-muted);--_a:var(--tempo-page-accent);--_b:rgba(var(--tempo-page-ink-rgb),.18);--_h:rgba(var(--tempo-page-ink-rgb),.08);
-            --surface-color:var(--_g);--surface-rgb:var(--tempo-page-ground-rgb);--primary-color:var(--_i);--primary-rgb:var(--tempo-page-ink-rgb);--secondary-color:var(--_m);--secondary-rgb:var(--tempo-page-muted-rgb);--highlight-color:var(--_r);--highlight-rgb:var(--tempo-page-raised-rgb);--special-color:var(--_a);--special-rgb:var(--tempo-page-accent-rgb);--background-surface-color:var(--_g);--background-highlight-color:var(--_r);--font-primary-color:var(--_i);--font-secondary-color:var(--_m);--font-special-color:var(--_a);--font-link-color:var(--_a);--link-color:var(--_a);--link-rgb:var(--tempo-page-accent-rgb);
-            ${buttonTokens}${linkTokens}${muiTokens}
-            --button-focused-box-shadow:0 0 0 2px var(--_a) inset;--input-default-background-color:var(--_r);--input-default-border-color:var(--tempo-page-line);--input-default-font-color:var(--_i);--input-placeholder-background-color:var(--_r);--input-placeholder-border-color:var(--tempo-page-line);--input-placeholder-font-color:var(--_m);--input-focused-background-color:var(--_r);--input-focused-border-color:var(--_a);--input-focused-font-color:var(--_i);--input-invalid-background-color:var(--_r);--input-invalid-font-color:var(--_i);--input-disabled-background-color:var(--_r);--input-disabled-font-color:var(--_m);
-            background-color: var(--tempo-page-ground) !important;
-            color: var(--tempo-page-ink);
-            scrollbar-color: var(--tempo-page-line) var(--tempo-page-ground);
-          }
-          & body { isolation: isolate; }
-          .soundcloud-tempo-starfield { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
-          .soundcloud-tempo-stars { position: absolute; inset: -32px; background-image: url("data:image/svg+xml,${encodeSvg(stars)}"); background-size: 960px 840px; background-repeat: repeat; background-position: 32px 32px; transform: translate3d(0,0,0); }
-          .l-container { background-color: transparent; }
-          :is(.header,.header__inner,.playControls,.playControls__inner,.playControls__bg) { background-color: var(--tempo-page-surface) !important; border-color: var(--tempo-page-line); color: var(--tempo-page-ink); }
-          .playControls { --button-secondary-background-color: var(--tempo-page-surface); --button-secondary-disabled-background-color: var(--tempo-page-surface); --button-secondary-active-background-color: var(--tempo-page-surface); --button-secondary-loading-background-color: var(--tempo-page-surface); }
-          :is(.playbackSoundBadge__titleLink,.playbackTimeline__timePassed,.playbackTimeline__duration,.volume__button) { color: var(--tempo-page-ink); }
-          .playbackSoundBadge__lightLink { color: var(--tempo-page-muted); opacity: 1 !important; }
-          .playbackTimeline__progressBar { background-color: var(--tempo-page-accent) !important; }
-          .playbackTimeline__progressBackground { background-color: var(--tempo-page-line); }
-          section[aria-label="Track header"] { background: var(--tempo-page-surface) !important; color: var(--tempo-page-ink) !important; }
-          & body::selection { color: var(--tempo-page-ground); background-color: var(--tempo-page-accent); }
-        }
-        html[${attribute}="charcoal"]{--tempo-page-ground: #111;--tempo-page-ground-rgb:17,17,17;--tempo-page-surface:#202020;--tempo-page-raised:#303030;--tempo-page-raised-rgb:48,48,48;}
-        html[${attribute}="oled"]{--tempo-page-ground: #000;--tempo-page-ground-rgb:0,0,0;--tempo-page-surface:#0b0b0b;--tempo-page-raised:#171717;--tempo-page-raised-rgb:23,23,23;}
-        html[${attribute}="light"]{--tempo-page-ground: #f4f4f4;--tempo-page-ground-rgb:244,244,244;--tempo-page-surface:#fff;--tempo-page-raised:#e8e8e8;--tempo-page-raised-rgb:232,232,232;--tempo-page-ink:#171717;--tempo-page-ink-rgb:23,23,23;--tempo-page-muted:#555;--tempo-page-muted-rgb:85,85,85;--tempo-page-accent: #b23c00;--tempo-page-accent-rgb:178,60,0;color-scheme: light;}
-        ${buildExtraThemeCss(scope, attribute)}
-        ${lightThemeSelector(attribute)} .soundcloud-tempo-stars {
-          background-image: url("data:image/svg+xml,${encodeSvg(stars.replaceAll('#c1ccdf', '#555').replaceAll('#ece2d1', '#666'))}");
-        }
-      }
-      @media (forced-colors: active) {
-        ${scope} .soundcloud-tempo-starfield { display: none; }
-      }
-    `.replace(/\n\s+/g, '\n');
-  }
+  const stylesheet = () => buildAppearanceStylesheet(attribute);
 
   const ADAPTIVE_PROPS = [
     '--tempo-adaptive-accent',
@@ -277,7 +157,7 @@ export function createTempoAppearance({ onChange, onError } = {}) {
     }
   }
 
-  function applyExtraAttributes(target) {
+  function applyExtraAttributes(target, mode = selected) {
     if (!target) return;
     if (accent !== 'auto') target.setAttribute('data-tempo-accent', accent);
     else target.removeAttribute('data-tempo-accent');
@@ -286,14 +166,35 @@ export function createTempoAppearance({ onChange, onError } = {}) {
     } else {
       target.removeAttribute('data-tempo-glass');
     }
+    if (glassIntensity !== 100 || uiRevamp) {
+      target.style?.setProperty?.('--tempo-glass-i', (glassIntensity / 100).toFixed(2));
+    } else {
+      target.style?.removeProperty?.('--tempo-glass-i');
+    }
+    if (solidPlayer) target.setAttribute('data-tempo-solid-player', 'true');
+    else target.removeAttribute('data-tempo-solid-player');
+    if (artworkGlass) target.setAttribute('data-tempo-artwork-glass', 'true');
+    else target.removeAttribute('data-tempo-artwork-glass');
+    if (artworkColor) target.setAttribute('data-tempo-artwork-color', 'true');
+    else target.removeAttribute('data-tempo-artwork-color');
+    if (avatarColor) target.setAttribute('data-tempo-avatar-color', 'true');
+    else target.removeAttribute('data-tempo-avatar-color');
+    if (bgFx.oil.enabled) target.setAttribute('data-tempo-oil-spill', 'true');
+    else target.removeAttribute('data-tempo-oil-spill');
+    if (hasAnyBgFx(bgFx)) target.setAttribute('data-tempo-bg-fx', 'true');
+    else target.removeAttribute('data-tempo-bg-fx');
+    const isLightActive =
+      LIGHT_THEMES.has(mode) || (mode === 'custom' && Boolean(customTheme.isLight));
+    if (isLightActive) target.setAttribute('data-tempo-light-theme', 'true');
+    else target.removeAttribute('data-tempo-light-theme');
     if (uiRevamp) {
       target.setAttribute('data-tempo-ui', 'modern');
       if (supportsSvgBackdrop()) target.setAttribute('data-tempo-optics', 'svg');
       else target.removeAttribute('data-tempo-optics');
       if (hideUpsells) target.setAttribute('data-tempo-hide-upsells', 'true');
       else target.removeAttribute('data-tempo-hide-upsells');
-      if (focusFeed) target.setAttribute('data-tempo-focus-feed', 'true');
-      else target.removeAttribute('data-tempo-focus-feed');
+      // Experimental SoundCloud UI hides the right sidebar by default (no Focus feed setting).
+      target.setAttribute('data-tempo-focus-feed', 'true');
       if (ambientGlow) target.setAttribute('data-tempo-ambient', 'true');
       else target.removeAttribute('data-tempo-ambient');
     } else {
@@ -317,6 +218,13 @@ export function createTempoAppearance({ onChange, onError } = {}) {
         for (const attr of [
           'data-tempo-accent',
           'data-tempo-glass',
+          'data-tempo-solid-player',
+          'data-tempo-artwork-glass',
+          'data-tempo-artwork-color',
+          'data-tempo-avatar-color',
+          'data-tempo-oil-spill',
+          'data-tempo-bg-fx',
+          'data-tempo-light-theme',
           'data-tempo-ui',
           'data-tempo-optics',
           'data-tempo-hide-upsells',
@@ -329,7 +237,10 @@ export function createTempoAppearance({ onChange, onError } = {}) {
           root.removeAttribute(attr);
         if (typeof root.style?.removeProperty === 'function') {
           for (const prop of ADAPTIVE_PROPS) root.style.removeProperty(prop);
+          root.style.removeProperty('--tempo-glass-i');
+          root.style.removeProperty('--tempo-bgfx-i');
         }
+        applyExtraThemeVars(root, 'native');
       }
     } finally {
       entry.drift?.(0);
@@ -342,6 +253,9 @@ export function createTempoAppearance({ onChange, onError } = {}) {
       entry.revampStyle = undefined;
       entry.optics?.remove();
       entry.optics = undefined;
+      syncThemeGrade(entry.document, false);
+      entry.oil?.dispose();
+      entry.oil = undefined;
       entry.smoothScroll?.();
       entry.smoothScroll = undefined;
       entry.railShortcuts?.();
@@ -379,8 +293,9 @@ export function createTempoAppearance({ onChange, onError } = {}) {
   }
 
   function renderDocument(entry, next) {
+    const anyBg = hasAnyBgFx(bgFx);
     const needsBase = next !== 'native' || accent !== 'auto';
-    if (!needsBase && !uiRevamp) {
+    if (!needsBase && !uiRevamp && !oilSpill && !solidPlayer && !anyBg && !artworkGlass && !artworkColor && !avatarColor) {
       restore(entry);
       return;
     }
@@ -433,19 +348,51 @@ export function createTempoAppearance({ onChange, onError } = {}) {
     }
     if (entry !== primary) target.setAttribute('data-tempo-embedded', 'true');
     if (entry.widget) target.setAttribute('data-tempo-widget', 'true');
+    const themePair = (rootEl) => {
+      const cs = doc.defaultView?.getComputedStyle?.(rootEl);
+      return {
+        themeA: cs?.getPropertyValue('--tempo-page-accent')?.trim() || '#ff5500',
+        themeB: cs?.getPropertyValue('--tempo-theme-accent2')?.trim() || '#38bdf8',
+      };
+    };
+    applyExtraThemeVars(target, next, customTheme);
+    applyExtraAttributes(target, next);
+    syncThemeGrade(doc, !entry.widget && (artworkColor || avatarColor));
     if (uiRevamp && !entry.optics && !entry.widget) {
-      const svg = createOpticalGlassSvg(doc, 'tempo');
+      const svg = createOpticalGlassSvg(doc, 'tempo', glassIntensity, prismColors, themePair(target));
       if (svg) {
         (doc.body || target).append(svg);
         entry.optics = svg;
       }
+    } else if (uiRevamp && entry.optics && !entry.widget) {
+      updateOpticalGlassPrismColors(entry.optics, prismColors, {
+        ...themePair(target),
+        intensityPercent: glassIntensity,
+      });
+      updateOpticalGlassIntensity(entry.optics, glassIntensity);
     } else if ((!uiRevamp || entry.widget) && entry.optics) {
       entry.optics.remove();
       entry.optics = undefined;
     }
-    if (uiRevamp && !entry.widget && !entry.smoothScroll && doc.defaultView) {
+    const canAnimateBg = !forcedColors?.matches;
+    if (anyBg && !entry.widget && doc.body) {
+      const cfg = { ...cloneBgFx(bgFx), prismColors: { ...prismColors } };
+      if (!entry.oil) {
+        entry.oil = createOilSpill(doc, { animate: canAnimateBg, readAudio, config: cfg });
+      } else {
+        entry.oil.setConfig(cfg);
+        entry.oil.setAnimate(canAnimateBg);
+        entry.oil.refreshTheme();
+      }
+    } else if ((!anyBg || entry.widget) && entry.oil) {
+      entry.oil.dispose();
+      entry.oil = undefined;
+      releaseAudio?.();
+    }
+    const wantSmooth = (uiRevamp || oilSpill || anyBg || next !== 'native') && !entry.widget;
+    if (wantSmooth && !entry.smoothScroll && doc.defaultView) {
       entry.smoothScroll = createSmoothScroll(doc.defaultView);
-    } else if ((!uiRevamp || entry.widget) && entry.smoothScroll) {
+    } else if (!wantSmooth && entry.smoothScroll) {
       entry.smoothScroll();
       entry.smoothScroll = undefined;
     }
@@ -455,9 +402,9 @@ export function createTempoAppearance({ onChange, onError } = {}) {
       entry.railShortcuts();
       entry.railShortcuts = undefined;
     }
-    applyExtraAttributes(target);
+    if (entry.motion) entry.motion();
 
-    if (next === 'native' || entry.widget) {
+    if ((next === 'native' && !oilSpill && !anyBg) || entry.widget) {
       entry.drift?.(0);
       entry.drift = undefined;
       entry.field?.remove();
@@ -476,6 +423,16 @@ export function createTempoAppearance({ onChange, onError } = {}) {
         };
         doc.addEventListener('DOMContentLoaded', entry.ready);
       }
+      return;
+    }
+    if (next === 'native') {
+      entry.drift?.(0);
+      entry.drift = undefined;
+      entry.field?.remove();
+      entry.field = undefined;
+      if (entry.motion)
+        doc.removeEventListener('visibilitychange', entry.motion);
+      entry.motion = undefined;
       return;
     }
     if (!entry.field) {
@@ -608,7 +565,11 @@ export function createTempoAppearance({ onChange, onError } = {}) {
     if (!seed) {
       if (!adaptivePalette && trackKey) {
         adaptivePalette = sampleCoverPalette('', trackKey);
-        for (const entry of documents.values()) applyPaletteVars(entry.root);
+        for (const entry of documents.values()) {
+          applyPaletteVars(entry.root);
+          entry.oil?.refreshTheme();
+          if (artworkColor || avatarColor) syncThemeGrade(entry.document, !entry.widget);
+        }
       }
       return;
     }
@@ -617,7 +578,11 @@ export function createTempoAppearance({ onChange, onError } = {}) {
     const applyResolved = (palette) => {
       if (disposed) return;
       adaptivePalette = palette;
-      for (const entry of documents.values()) applyPaletteVars(entry.root);
+      for (const entry of documents.values()) {
+        applyPaletteVars(entry.root);
+        entry.oil?.refreshTheme();
+        if (artworkColor || avatarColor) syncThemeGrade(entry.document, !entry.widget);
+      }
       if (selected === 'adaptive') onChange?.(selected);
     };
     const immediate = sampleCoverPalette(url, trackKey, (sampled, keyUsed) => {
@@ -661,33 +626,63 @@ export function createTempoAppearance({ onChange, onError } = {}) {
         extraChanged = true;
       }
     }
-    if (event.key === APPEARANCE_KEYS.uiRevamp || event.key === null) {
-      const next = event.key !== null && event.newValue === 'true';
-      if (uiRevamp !== next) {
-        uiRevamp = next;
+    if (event.key === APPEARANCE_KEYS.glassIntensity || event.key === null) {
+      const clean = event.key === null ? 100 : parseIntensity(event.newValue);
+      if (glassIntensity !== clean) {
+        glassIntensity = clean;
         extraChanged = true;
       }
     }
-    if (event.key === APPEARANCE_KEYS.hideUpsells || event.key === null) {
-      const next = event.key !== null && event.newValue === 'true';
-      if (hideUpsells !== next) {
-        hideUpsells = next;
+    const syncBool = (k, cur, assign, defTrue = false) => {
+      if (event.key !== k && event.key !== null) return;
+      const next = defTrue
+        ? event.key === null || event.newValue !== 'false'
+        : event.key !== null && event.newValue === 'true';
+      if (cur !== next) {
+        assign(next);
+        extraChanged = true;
+      }
+    };
+    syncBool(APPEARANCE_KEYS.solidPlayer, solidPlayer, (v) => (solidPlayer = v));
+    syncBool(APPEARANCE_KEYS.artworkGlass, artworkGlass, (v) => (artworkGlass = v));
+    syncBool(APPEARANCE_KEYS.artworkColor, artworkColor, (v) => (artworkColor = v));
+    syncBool(APPEARANCE_KEYS.avatarColor, avatarColor, (v) => (avatarColor = v));
+    if (event.key === APPEARANCE_KEYS.prismColors || event.key === null) {
+      const clean =
+        event.key === null ? { ...DEFAULT_PRISM_COLORS } : readPrismColors(storage);
+      if (prismColors.mode !== clean.mode || prismColors.a !== clean.a || prismColors.b !== clean.b) {
+        prismColors = clean;
         extraChanged = true;
       }
     }
-    if (event.key === APPEARANCE_KEYS.focusFeed || event.key === null) {
-      const next = event.key !== null && event.newValue === 'true';
-      if (focusFeed !== next) {
-        focusFeed = next;
+    if (event.key === APPEARANCE_KEYS.customTheme || event.key === null) {
+      const clean =
+        event.key === null ? normalizeCustomTheme(null) : readCustomTheme(storage);
+      if (
+        customTheme.ground !== clean.ground ||
+        customTheme.surface !== clean.surface ||
+        customTheme.accent !== clean.accent ||
+        customTheme.accent2 !== clean.accent2
+      ) {
+        customTheme = clean;
         extraChanged = true;
       }
     }
-    if (event.key === APPEARANCE_KEYS.ambientGlow || event.key === null) {
-      const next = event.key === null || event.newValue !== 'false';
-      if (ambientGlow !== next) {
-        ambientGlow = next;
+    if (event.key === APPEARANCE_KEYS.oilSpill || event.key === null) {
+      const next = event.key !== null && event.newValue === 'true';
+      if (oilSpill !== next || bgFx.oil.enabled !== next) {
+        oilSpill = next;
+        bgFx.oil.enabled = next;
         extraChanged = true;
       }
+    }
+    syncBool(APPEARANCE_KEYS.uiRevamp, uiRevamp, (v) => (uiRevamp = v));
+    syncBool(APPEARANCE_KEYS.hideUpsells, hideUpsells, (v) => (hideUpsells = v));
+    syncBool(APPEARANCE_KEYS.focusFeed, focusFeed, (v) => (focusFeed = v));
+    syncBool(APPEARANCE_KEYS.ambientGlow, ambientGlow, (v) => (ambientGlow = v), true);
+    if (syncBgFxEvent(bgFx, event)) {
+      oilSpill = Boolean(bgFx.oil.enabled);
+      extraChanged = true;
     }
     if (extraChanged) applyAndNotify();
     if (event.key !== key && event.key !== null) return;
@@ -706,7 +701,11 @@ export function createTempoAppearance({ onChange, onError } = {}) {
   }
 
   function refreshMotion() {
-    for (const entry of documents.values()) entry.motion?.();
+    const canOil = !forcedColors?.matches;
+    for (const entry of documents.values()) {
+      entry.motion?.();
+      entry.oil?.setAnimate(canOil);
+    }
     onChange?.(selected);
   }
 
@@ -768,6 +767,131 @@ export function createTempoAppearance({ onChange, onError } = {}) {
       persistKey(APPEARANCE_KEYS.glassStyle, next);
       return true;
     },
+    glassIntensity: () => glassIntensity,
+    setGlassIntensity(next) {
+      const n = Math.round(Number(next));
+      if (!Number.isFinite(n) || n < 0 || n > 200)
+        throw new TypeError('Glass intensity must be between 0 and 200');
+      if (disposed || glassIntensity === n) return false;
+      glassIntensity = n;
+      for (const entry of documents.values()) {
+        entry.root?.style?.setProperty?.('--tempo-glass-i', (n / 100).toFixed(2));
+        if (entry.optics) updateOpticalGlassIntensity(entry.optics, n);
+      }
+      onChange?.(selected);
+      persistKey(APPEARANCE_KEYS.glassIntensity, n);
+      return true;
+    },
+    solidPlayer: () => solidPlayer,
+    setSolidPlayer(next) {
+      const value = Boolean(next);
+      if (disposed || solidPlayer === value) return false;
+      solidPlayer = value;
+      applyAndNotify();
+      persistKey(APPEARANCE_KEYS.solidPlayer, value);
+      return true;
+    },
+    artworkGlass: () => artworkGlass,
+    setArtworkGlass(next) {
+      const value = Boolean(next);
+      if (disposed || artworkGlass === value) return false;
+      artworkGlass = value;
+      applyAndNotify();
+      persistKey(APPEARANCE_KEYS.artworkGlass, value);
+      return true;
+    },
+    artworkColor: () => artworkColor,
+    setArtworkColor(next) {
+      const value = Boolean(next);
+      if (disposed || artworkColor === value) return false;
+      artworkColor = value;
+      applyAndNotify();
+      persistKey(APPEARANCE_KEYS.artworkColor, value);
+      return true;
+    },
+    avatarColor: () => avatarColor,
+    setAvatarColor(next) {
+      const value = Boolean(next);
+      if (disposed || avatarColor === value) return false;
+      avatarColor = value;
+      applyAndNotify();
+      persistKey(APPEARANCE_KEYS.avatarColor, value);
+      return true;
+    },
+    prismColors: () => ({ ...prismColors }),
+    setPrismColors(patch) {
+      if (disposed || !patch || typeof patch !== 'object') return false;
+      const next = normalizePrismColors({ ...prismColors, ...patch });
+      if (
+        next.mode === prismColors.mode &&
+        next.a === prismColors.a &&
+        next.b === prismColors.b
+      )
+        return false;
+      prismColors = next;
+      applyAndNotify();
+      persistKey(APPEARANCE_KEYS.prismColors, JSON.stringify(prismColors));
+      return true;
+    },
+    customTheme: () => ({ ...customTheme }),
+    setCustomTheme(patch) {
+      if (disposed || !patch || typeof patch !== 'object') return false;
+      const next = normalizeCustomTheme({ ...customTheme, ...patch });
+      if (
+        next.ground === customTheme.ground &&
+        next.surface === customTheme.surface &&
+        next.accent === customTheme.accent &&
+        next.accent2 === customTheme.accent2
+      )
+        return false;
+      customTheme = next;
+      if (selected === 'custom') applyAndNotify();
+      else onChange?.(selected);
+      persistKey(APPEARANCE_KEYS.customTheme, JSON.stringify({
+        ground: customTheme.ground,
+        surface: customTheme.surface,
+        accent: customTheme.accent,
+        accent2: customTheme.accent2,
+      }));
+      return true;
+    },
+    oilSpill: () => Boolean(bgFx.oil.enabled),
+    setOilSpill(next) {
+      const value = Boolean(next);
+      if (disposed || bgFx.oil.enabled === value) return false;
+      bgFx.oil.enabled = value;
+      oilSpill = value;
+      applyAndNotify();
+      persistKey(APPEARANCE_KEYS.oilSpill, value);
+      persistKey(BG_FX_KEYS.shaders, serializeBgFx(bgFx));
+      return true;
+    },
+    bgFx: () => cloneBgFx(bgFx),
+    setBgFx(patch) {
+      if (disposed || !patch || typeof patch !== 'object') return false;
+      const wasActive = hasAnyBgFx(bgFx);
+      const wasOil = Boolean(bgFx.oil.enabled);
+      const changed = patchBgFxState(bgFx, patch);
+      if (!changed) return false;
+      oilSpill = Boolean(bgFx.oil.enabled);
+      const nowActive = hasAnyBgFx(bgFx);
+      // Fast live-uniform update when engine is already active and mount state didn't change
+      if (wasActive && nowActive && wasOil === oilSpill) {
+        const cfg = { ...cloneBgFx(bgFx), prismColors: { ...prismColors } };
+        for (const entry of documents.values()) {
+          entry.oil?.setConfig(cfg);
+          entry.oil?.refreshTheme();
+        }
+        onChange?.(selected);
+      } else {
+        applyAndNotify();
+      }
+      if ('syncTheme' in patch) persistKey(BG_FX_KEYS.syncTheme, bgFx.syncTheme);
+      if ('fpsLimit' in patch) persistKey(BG_FX_KEYS.fpsLimit, bgFx.fpsLimit);
+      if (wasOil !== oilSpill) persistKey(APPEARANCE_KEYS.oilSpill, oilSpill);
+      persistKey(BG_FX_KEYS.shaders, serializeBgFx(bgFx));
+      return true;
+    },
     uiRevamp: () => uiRevamp,
     setUiRevamp(next) {
       const value = Boolean(next);
@@ -813,6 +937,17 @@ export function createTempoAppearance({ onChange, onError } = {}) {
         accent = ACCENT_MODES.has(savedAccent) ? savedAccent : 'auto';
         const savedGlass = storage.getItem(APPEARANCE_KEYS.glassStyle);
         glassStyle = GLASS_STYLES.has(savedGlass) ? savedGlass : 'crystal';
+        glassIntensity = parseIntensity(
+          storage.getItem(APPEARANCE_KEYS.glassIntensity),
+        );
+        solidPlayer = storage.getItem(APPEARANCE_KEYS.solidPlayer) === 'true';
+        artworkGlass = storage.getItem(APPEARANCE_KEYS.artworkGlass) === 'true';
+        artworkColor = storage.getItem(APPEARANCE_KEYS.artworkColor) === 'true';
+        avatarColor = storage.getItem(APPEARANCE_KEYS.avatarColor) === 'true';
+        prismColors = readPrismColors(storage);
+        customTheme = readCustomTheme(storage);
+        bgFx = readBgFx(storage);
+        oilSpill = Boolean(bgFx.oil.enabled);
         uiRevamp = storage.getItem(APPEARANCE_KEYS.uiRevamp) === 'true';
         hideUpsells = storage.getItem(APPEARANCE_KEYS.hideUpsells) === 'true';
         focusFeed = storage.getItem(APPEARANCE_KEYS.focusFeed) === 'true';
@@ -833,6 +968,15 @@ export function createTempoAppearance({ onChange, onError } = {}) {
       selected = 'native';
       accent = 'auto';
       glassStyle = 'crystal';
+      glassIntensity = 100;
+      prismColors = { ...DEFAULT_PRISM_COLORS };
+      artworkGlass = false;
+      artworkColor = false;
+      avatarColor = false;
+      customTheme = normalizeCustomTheme(null);
+      solidPlayer = false;
+      oilSpill = false;
+      bgFx = createDefaultBgFx();
       uiRevamp = false;
       const failures = [];
       for (const entry of [...documents.values()]) {

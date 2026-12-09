@@ -252,16 +252,33 @@ function Mixer() {
       if (event.data.type === 'soundcloud-track-control:mixer-theme') {
         if (['light', 'oled', 'charcoal'].includes(event.data.theme))
           document.documentElement.dataset.theme = event.data.theme;
+        if (typeof event.data.modern === 'boolean')
+          document.documentElement.dataset.modern = event.data.modern
+            ? 'true'
+            : 'false';
+        if (typeof event.data.solid === 'boolean')
+          document.documentElement.dataset.solid = event.data.solid
+            ? 'true'
+            : 'false';
+        if (typeof event.data.glassStyle === 'string')
+          document.documentElement.dataset.glass = event.data.glassStyle;
+        if (typeof event.data.glassIntensity === 'number')
+          document.documentElement.style.setProperty(
+            '--tempo-glass-i',
+            (Math.max(0, Math.min(200, event.data.glassIntensity)) / 100).toFixed(2),
+          );
         const tokens = event.data.tokens;
         if (tokens && typeof tokens === 'object') {
           const map: Record<string, string> = {
             ground: '--ground',
             surface: '--surface',
+            raised: '--raised',
             ink: '--ink',
             muted: '--muted',
             line: '--line',
             control: '--control',
             accent: '--accent',
+            accent2: '--accent2',
             onAccent: '--on-accent',
             track: '--track',
           };

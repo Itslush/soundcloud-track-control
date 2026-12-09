@@ -88,6 +88,10 @@ test('fractional pitch, automation and pitch preferences survive a backup round 
   input.preferences.keepPitch = false;
   input.preferences.appearance = 'abyss';
   input.preferences.accent = 'cyan';
+  input.preferences.glassStyle = 'prism';
+  input.preferences.glassIntensity = 140;
+  input.preferences.solidPlayer = true;
+  input.preferences.oilSpill = true;
   input.preferences.uiRevamp = true;
   input.preferences.hideUpsells = true;
   input.preferences.focusFeed = true;
@@ -119,6 +123,10 @@ test('fractional pitch, automation and pitch preferences survive a backup round 
   assert.equal(second.map.get('soundcloud.tempo.keepPitch'), 'false');
   assert.equal(second.map.get('soundcloud.tempo.appearance'), 'abyss');
   assert.equal(second.map.get('soundcloud.tempo.accent'), 'cyan');
+  assert.equal(second.map.get('soundcloud.tempo.glassStyle'), 'prism');
+  assert.equal(second.map.get('soundcloud.tempo.glassIntensity'), '140');
+  assert.equal(second.map.get('soundcloud.tempo.solidPlayer'), 'true');
+  assert.equal(second.map.get('soundcloud.tempo.oilSpill'), 'true');
   assert.equal(
     second.map.get('soundcloud.tempo.starredArtists'),
     '["sewerslvt","oxy"]',

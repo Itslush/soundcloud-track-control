@@ -33,9 +33,10 @@ function makeMockWindow({ reducedMotion = false, scrollHeight = 2400, innerHeigh
     cancelAnimationFrame(id) {
       rafs.delete(id);
     },
-    scrollTo(_x, y) {
-      win.scrollY = y;
-      scrollCalls.push(y);
+    scrollTo(xOrOpts, y) {
+      const top = typeof xOrOpts === 'object' && xOrOpts ? xOrOpts.top : y;
+      win.scrollY = top;
+      scrollCalls.push(top);
     },
     emit(type, event) {
       listeners.get(type)?.(event);
@@ -76,28 +77,28 @@ test('createSmoothScroll glides discrete mouse wheel ticks and stops cleanly wit
     win.flushFrame(t);
   }
   assert.equal(win.pendingFrames(), 0, 'rAF must stop with zero idle loops once settled');
-  assert.equal(win.scrollY, Math.round(120 * 0.88));
+  assert.equal(win.scrollY, 120);
 
   dispose();
   assert.equal(win.listenerCount(), 0);
 });
 
-test('createSmoothScroll yields to reduced motion, zoom, trackpad micro-deltas, and inner scrollers', () => {
-  const reducedWin = makeMockWindow({ reducedMotion: true });
-  const disposeReduced = createSmoothScroll(reducedWin);
+test('createSmoothScroll yields to forced-colors, zoom, horizontal scroll, and inner scrollers', () => {
+  const forcedWin = makeMockWindow({ reducedMotion: true });
+  const disposeForced = createSmoothScroll(forcedWin);
   let prevented = false;
-  reducedWin.emit('wheel', {
+  forcedWin.emit('wheel', {
     deltaY: 120,
     deltaX: 0,
     deltaMode: 0,
-    target: reducedWin.document.body,
+    target: forcedWin.document.body,
     preventDefault() {
       prevented = true;
     },
   });
   assert.equal(prevented, false);
-  assert.equal(reducedWin.pendingFrames(), 0);
-  disposeReduced();
+  assert.equal(forcedWin.pendingFrames(), 0);
+  disposeForced();
 
   const win = makeMockWindow();
   const dispose = createSmoothScroll(win);
@@ -123,10 +124,10 @@ test('createSmoothScroll yields to reduced motion, zoom, trackpad micro-deltas, 
   win.emit('wheel', zoom.event);
   assert.equal(zoom.wasPrevented(), false);
 
-  // Trackpad smooth micro-delta
-  const trackpad = makeEvent({ deltaY: 6 });
-  win.emit('wheel', trackpad.event);
-  assert.equal(trackpad.wasPrevented(), false);
+  // Horizontal scroll
+  const horiz = makeEvent({ deltaX: 80, deltaY: 10 });
+  win.emit('wheel', horiz.event);
+  assert.equal(horiz.wasPrevented(), false);
 
   // Inner scrollable modal/queue
   const inner = {

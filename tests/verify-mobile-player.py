@@ -243,6 +243,7 @@ try:
             expect(page.locator('.waveform-panel,.tempo-waveform')).to_have_count(0)
             for theme in ['light','charcoal','oled']:
                 page.locator('[data-action=settings]').tap()
+                page.locator('[data-settings-tab="themes"]').tap()
                 page.locator(f'input[name=appearance][value={theme}]').check()
                 page.locator('.close-settings').tap()
                 assert text_contrast(page.locator('.touch-caption strong')) >= 4.5
@@ -264,7 +265,7 @@ try:
             expect(page.locator('.waveform-panel,.tempo-waveform')).to_have_count(0)
             for theme in ['light','charcoal','oled']:
                 page.locator('.settings-button').click()
-                page.locator('[data-settings-tab="appearance"]').click()
+                page.locator('[data-settings-tab="themes"]').click()
                 page.locator(f'input[name=appearance][value={theme}]').check()
                 page.locator('.close-settings').click()
                 page.wait_for_timeout(100)

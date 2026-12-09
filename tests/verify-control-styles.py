@@ -124,8 +124,9 @@ with sync_playwright() as p:
     expect(quick_key).to_have_value('12')
     expect(slider).to_have_attribute('aria-orientation', 'vertical')
     page.locator('.settings-button').click()
-    page.locator('[data-settings-tab="appearance"]').click()
+    page.locator('[data-settings-tab="themes"]').click()
     page.locator('input[name=appearance][value=oled]').check()
+    page.locator('[data-settings-tab="appearance"]').click()
     page.keyboard.press('Escape')
     drift = {'before': page.locator('.soundcloud-tempo-stars').evaluate('el => el.style.transform')}
     page.wait_for_timeout(1500)
