@@ -22,7 +22,7 @@ export const tempoRangeStyle = `
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    height: 30px;
+    height: 32px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -32,14 +32,14 @@ export const tempoRangeStyle = `
         var(--tempo-accent, #ff5500) 0%,
         var(--tempo-accent, #ff5500) var(--range-fill, 0%),
         transparent var(--range-fill, 0%)
-      ) center / calc(100% - 14px) 4px no-repeat,
+      ) center / calc(100% - 12px) 2.5px no-repeat,
       linear-gradient(var(--range-rail-bg), var(--range-rail-bg))
-      center / calc(100% - 14px) 4px no-repeat;
+      center / calc(100% - 12px) 2.5px no-repeat;
     cursor: pointer;
     touch-action: none;
   }
   input[type='range']::-webkit-slider-runnable-track {
-    height: 4px;
+    height: 2px;
     border-radius: 999px;
     background: transparent;
   }
@@ -47,8 +47,8 @@ export const tempoRangeStyle = `
     appearance: none;
     -webkit-appearance: none;
     box-sizing: border-box;
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     margin-top: -5px;
     border: 2px solid var(--tempo-accent, #ff5500);
     border-radius: 999px;
@@ -82,19 +82,19 @@ export const tempoRangeStyle = `
       0 0 0 5px color-mix(in srgb, var(--tempo-accent, #ff5500) 32%, transparent);
   }
   input[type='range']::-moz-range-track {
-    height: 4px;
+    height: 2px;
     border-radius: 999px;
     background: transparent;
   }
   input[type='range']::-moz-range-progress {
-    height: 4px;
+    height: 2px;
     border-radius: 999px;
     background: transparent;
   }
   input[type='range']::-moz-range-thumb {
     box-sizing: border-box;
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     border: 2px solid var(--tempo-accent, #ff5500);
     border-radius: 999px;
     background: radial-gradient(
