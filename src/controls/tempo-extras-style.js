@@ -431,7 +431,14 @@ export const tempoExtrasStyle = `
   gap: 6px;
   font-size: 11px;
   font-weight: 600;
-  opacity: 0.9;
+}
+.bg-shaders-bar:has([aria-expanded='true']) {
+  position: relative;
+  z-index: 3;
+}
+.settings .bg-shaders-bar .tempo-choice-list {
+  background: var(--tempo-surface, #202020) !important;
+  backdrop-filter: none !important;
 }
 .fps-inline-label .tempo-choice {
   width: 86px;

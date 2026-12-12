@@ -2,6 +2,7 @@
 // inside the left Studio Rail when logged into SoundCloud with Experimental UI active.
 // Zero idle timers: updates active state only on navigation/click and unmounts cleanly.
 
+import { installSiteLinks } from './site-links.js';
 import { installWaveforms } from './waveforms.js';
 import { installTrackViews } from './track-views.js';
 import { createNewTracks } from './new-tracks.js';
@@ -154,6 +155,7 @@ export function createRailShortcuts(doc) {
   }
 
   mount();
+  const removeSiteLinks = installSiteLinks(doc);
   promoteNewTracks();
   if (!nav && typeof MutationObserver === 'function' && doc.body) {
     observer = new MutationObserver(() => mount());
@@ -169,6 +171,7 @@ export function createRailShortcuts(doc) {
     observer?.disconnect();
     observer = null;
     restoreNewTracks();
+    removeSiteLinks();
     removeViews();
     removeWaveforms();
     win.removeEventListener('popstate', onNavigate);

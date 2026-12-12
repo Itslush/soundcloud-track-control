@@ -55,6 +55,12 @@ try:
           instance.setConfig({...config,vortex:{...layer,speed:0.25}});
           const seekDelta=run(180180).u_vortex[2]-elapsed;
           if (!(elapsed>180 && seekDelta>0 && seekDelta<0.1)) throw new Error('Warp phase jumped '+seekDelta);
+          for (const limit of [30,60,120,144,240,300,0]) {
+            instance.setConfig({...config,fpsLimit:limit});
+            const start = draws.length;
+            for (let frame=0;frame<360;frame++) run(190000+limit*10000+frame*1000/360);
+            if (draws.length-start !== (limit||360)) throw new Error('fps '+limit+' drew '+(draws.length-start));
+          }
           const sameCanvas = canvas === document.querySelector('.soundcloud-tempo-oil canvas');
           canvas.dispatchEvent(new Event('webglcontextlost', {cancelable:true}));
           const stopped = callbacks.size === 0;
@@ -65,7 +71,7 @@ try:
         }''')
         assert result['sameCanvas'] and result['stopped'] and result['restored'] and result['remaining'] == 0
         assert result['beforeSize'] == [640, 400] and result['smallSize'] == [320, 200], result
-        assert 0 < result['afterSeek']['u_bass'] < .2, result['afterSeek']
+        assert .4 < result['afterSeek']['u_bass'] < .46, result['afterSeek']
         assert 0 < result['afterTheme']['u_accent'][2] < .1, result['afterTheme']['u_accent']
         assert result['afterConfig']['u_bass'] == 0 and result['afterConfig']['u_beat'] == 0
         assert result['afterResponse']['u_bass'] > result['afterSeek']['u_bass']

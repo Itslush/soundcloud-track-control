@@ -1,3 +1,5 @@
+import { createFrameLimit } from './frame-limit.js';
+
 // A separate transparent strip keeps the visualizer at display resolution even on a low-resolution background.
 export function createPlayerSpectrum(parent, readAudio, config) {
   const doc = parent.ownerDocument;
@@ -99,10 +101,11 @@ export function createPlayerSpectrum(parent, readAudio, config) {
     }
   }
 
+  const canDraw = createFrameLimit();
   function tick(now) {
     frame = 0;
     if (doc.hidden || !canvas.isConnected) return;
-    if (last && now - last < 1000 / Math.min(60, config.fpsLimit || 60) - 1) {
+    if (!canDraw(now, config.fpsLimit)) {
       wake();
       return;
     }

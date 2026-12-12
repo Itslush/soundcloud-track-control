@@ -67,6 +67,19 @@ try:
           document.querySelector('#two').append(waveform);
           return waveform.dispatchEvent(new WheelEvent('wheel', {deltaY:100,cancelable:true,bubbles:true}));
         }''')
+        # SoundCloud can stop wheel propagation within a gallery, or jump the page during a route change.
+        page.evaluate("""() => {
+          const el=document.createElement('div');
+          el.id='gallery'; el.style.cssText='position:fixed;right:0;top:0;width:80px;height:80px';
+          el.addEventListener('wheel', ev=>ev.stopPropagation());
+          document.body.append(el);
+        }""")
+        page.locator('#gallery').hover()
+        page.mouse.wheel(0,200)
+        page.wait_for_function('scrollY > 0 && scrollY < 200',timeout=2000)
+        page.evaluate('window.scrollTo(0,650)')
+        page.wait_for_timeout(300)
+        assert page.evaluate('scrollY') == 650
         page.emulate_media(reduced_motion='reduce')
         assert page.evaluate("document.querySelector('#two').dispatchEvent(new WheelEvent('wheel',{deltaY:100,cancelable:true,bubbles:true}))")
         page.evaluate('disposeSmooth(); disposeFrameSmooth()')

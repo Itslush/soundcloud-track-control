@@ -37,19 +37,35 @@ try:
             .65*Math.sin(2*Math.PI*(i<192000?92:7200)*i/48000));
           const audio = window.tone = new Audio();
           audio.src = URL.createObjectURL(new Blob([encodeWave([pcm,pcm],48000)],{type:'audio/wav'}));
-          ctx.createMediaElementSource(audio).connect(ctx.destination);
+          window.source = ctx.createMediaElementSource(audio);
+          source.connect(ctx.destination);
           await ctx.resume(); await audio.play();
         }""")
         page.wait_for_function('peak()>=0 && peak()<0.25')
         bass = page.evaluate('peak()')
         assert page.evaluate('tone.playbackRate') == 1
-        page.evaluate('tone.currentTime = 6')
+        page.evaluate('source.disconnect(); source.connect(source.context.destination); tone.currentTime = 6')
         page.wait_for_function("peak()>.68")
         treble = page.evaluate('peak()')
         assert page.evaluate("spectrum === document.querySelector('.tempo-player-spectrum')")
         page.locator('.settings-button').click()
         page.locator('[data-settings-tab="appearance"]').click()
-        choose_option(page.locator('#player-visualizer'), 'ribbon')
+        assert page.locator('.pin-settings').count() == 0
+        page.locator('#player-visualizer + .tempo-choice-trigger').click()
+        menu = page.locator('#player-visualizer ~ .tempo-choice-list')
+        page.wait_for_timeout(250)
+        assert menu.evaluate("""el => {
+            const rect=el.getBoundingClientRect(), root=el.getRootNode();
+            return !getComputedStyle(el).backgroundColor.startsWith('rgba') &&
+              [...el.children].every(opt => {
+                const r=opt.getBoundingClientRect();
+                return opt.contains(root.elementFromPoint(rect.x+rect.width/2,r.y+r.height/2));
+              });
+        }""")
+        page.screenshot(path=str(ROOT / 'test-results/visualizer-menu.png'))
+        menu.get_by_role('option',name='Ribbon').click()
+        choose_option(page.locator('#bg-fps-limit'), '30')
+        assert page.evaluate("localStorage.getItem('soundcloud.tempo.bgFpsLimit')") == '30'
         page.locator('#shader-aurora').check()
         page.locator('#shader-global-renderScale').fill('0.6')
         page.locator('#shader-global-audioResponse').fill('0')
@@ -69,6 +85,13 @@ try:
         assert page.evaluate("background != null && background === document.querySelector('.soundcloud-tempo-oil canvas')")
         page.evaluate("tone.pause()")
         page.wait_for_function('peak()===-1')
+        if page.evaluate("!!tone.captureStream"):
+            page.evaluate("window.plain = new Audio(tone.src); plain.play()")
+            page.wait_for_function('peak()>=0 && peak()<0.25')
+            page.evaluate("plain.currentTime=6")
+            page.wait_for_function('peak()>.68')
+            page.evaluate('plain.pause()')
+            page.wait_for_function('peak()===-1')
         page.emulate_media(reduced_motion='reduce')
         page.wait_for_selector('.tempo-player-spectrum', state='detached')
         page.emulate_media(reduced_motion='no-preference')

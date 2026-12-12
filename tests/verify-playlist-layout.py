@@ -1,6 +1,6 @@
 import importlib
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from userscript_fixture import ROOT, browser_options, userscript_source
 
 URL = 'https://soundcloud.com/monstercat/sets/monstercat-uncaged-vol-1'
@@ -9,7 +9,7 @@ def verify(page):
     page.wait_for_selector('.trackList__item .trackItem')
     page.wait_for_selector('html[data-tempo-ui=modern]')
     for theme in ['charcoal', 'paper']:
-        page.evaluate("theme => { localStorage.setItem('soundcloud.tempo.appearance', theme); window.dispatchEvent(new StorageEvent('storage', {key:'soundcloud.tempo.appearance', newValue:theme})); }", theme)
+        page.evaluate("theme => { localStorage.setItem('soundcloud.tempo.appearance', theme); window.dispatchEvent(new StorageEvent('storage', {storageArea:localStorage, key:'soundcloud.tempo.appearance', newValue:theme})); }", theme)
         for width in [1440, 1000, 760]:
             page.set_viewport_size({'width':width, 'height':900})
             page.wait_for_timeout(400)
@@ -76,6 +76,31 @@ def verify(page):
                       return widths;
                     }''', state)
                     assert dimensions[1] >= dimensions[0] - 2, (state, dimensions)
+            if width >= 1000:
+                expect(row.locator('.trackItem__number > .trackItem__separator')).to_be_visible()
+            toolbar = page.locator('.tempo-playlist-tools')
+            expect(toolbar).to_be_visible()
+            for mode in ['grid','compact','default']:
+                toolbar.locator(f'[data-view="{mode}"]').click()
+                expect(row).to_be_visible()
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+                image = row.locator('.trackItem__image').bounding_box()
+                title = row.locator('.trackItem__trackTitle').bounding_box()
+                if mode == 'grid':
+                    cover = row.locator('.tempo-grid-cover')
+                    expect(cover).to_be_attached()
+                    cover.evaluate('img => img.decode()')
+                    assert cover.evaluate('img => img.naturalWidth >= 250')
+                    assert title['y'] >= image['y'] + image['height'] - 1, (mode, title, image)
+                    page.screenshot(path=str(ROOT / f'test-results/playlist-grid-{theme}-{width}.png'))
+                else:
+                    expect(row.locator('.tempo-grid-cover')).to_have_count(0)
+                    assert title['x'] >= image['x'] + image['width'] - 1, (mode, title, image)
+            search = toolbar.locator('input')
+            search.fill('no-matching-track-762534')
+            expect(row).to_be_hidden()
+            search.fill('')
+            expect(row).to_be_visible()
             print(theme, width, 'passed', flush=True)
 
 if __name__ == '__main__':

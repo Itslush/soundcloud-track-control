@@ -155,6 +155,11 @@ export function buildRevampIconsCss(ui) {
       /* Unified 1.85px-stroke icon masks across transport, rail, library, account & engagement */
       ${iconRule(ui, 'button.playControls__play:not(.playing)', ICONS.play, 24, 'transform: translateX(1.5px);')}
       ${iconRule(ui, 'button.playControls__play.playing', ICONS.pause, 22)}
+      ${ui} [data-tempo-story] button.playControls__play > svg { display:none !important; }
+      ${ui} [data-tempo-story] button.playControls__play:has(> svg)::after {
+        content:''; display:block; margin:auto; width:20px; height:20px; background:currentColor; mask:${ICONS.play} center / contain no-repeat;
+      }
+      ${ui} [data-tempo-story] button.playControls__play.playing:has(> svg)::after { mask-image:${ICONS.pause}; }
       ${iconRule(ui, 'button.playControls__prev', ICONS.prev, 15)}
       ${iconRule(ui, 'button.playControls__next', ICONS.next, 15)}
       ${iconRule(ui, 'button.shuffleControl', ICONS.shuffle, 15)}

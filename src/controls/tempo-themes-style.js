@@ -280,9 +280,6 @@ export const tempoThemesStyle = `
   background: var(--tp-accent2);
   margin-left: -2px;
 }
-.settings[data-pinned] .theme-gallery {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 @media (max-width: 520px) {
   .theme-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));

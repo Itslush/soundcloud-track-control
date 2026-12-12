@@ -25,7 +25,7 @@ export function createSpectrumTap(context, initialTarget) {
       analyser.fftSize = 4096;
       analyser.minDecibels = -90;
       analyser.maxDecibels = -20;
-      analyser.smoothingTimeConstant = 0.65;
+      analyser.smoothingTimeConstant = 0.28;
       timeData = new Float32Array(analyser.fftSize);
       bins = new Uint8Array(analyser.frequencyBinCount);
       out.bins = bins;
@@ -106,7 +106,7 @@ export function createSpectrumTap(context, initialTarget) {
       if (!analyser?.getByteFrequencyData) return clear();
       const now =
         typeof performance !== 'undefined' ? performance.now() : Date.now();
-      if (now - lastRead < 16) return out;
+      if (now - lastRead < 3) return out;
       lastRead = now;
       analyser.getByteFrequencyData(bins);
       out.bass = band(35, 250);

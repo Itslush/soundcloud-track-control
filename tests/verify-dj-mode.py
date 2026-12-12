@@ -189,14 +189,11 @@ try:
         page.locator('#kb-reset').click()
         expect(dj_kb).to_have_text('Alt+Shift+D')
 
-        # Verify Pin keeps settings open when clicking outside, and unpinning restores outside-click close.
-        pin_btn = page.locator('.pin-settings')
-        pin_btn.click()
-        expect(pin_btn).to_have_attribute('aria-pressed', 'true')
+        expect(page.locator('.pin-settings')).to_have_count(0)
+        expect(page.locator('#tempo-settings')).to_have_attribute('aria-modal', 'true')
         page.locator('#other-input').click()
-        expect(page.locator('#tempo-settings')).to_be_visible()
-        pin_btn.click()
-        expect(pin_btn).to_have_attribute('aria-pressed', 'false')
+        expect(page.locator('#tempo-settings')).to_be_hidden()
+        page.locator('.settings-button').click()
 
         # Verify unlimited Volume Cap persistence & Master FX / Presets / Tools / DSP HUD.
         page.locator('[data-settings-tab="audio"]').click()

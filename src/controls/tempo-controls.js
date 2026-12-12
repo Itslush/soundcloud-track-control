@@ -238,7 +238,7 @@ export function createTempoControls({
           return;
         }
         try {
-          if (settings.keepPitch !== false)
+          if (settings.keepPitch !== false && !actions.previewing())
             localStorage.setItem(KEY_SHIFT_STORAGE, String(next));
         } catch {
           input.value = String(
@@ -500,7 +500,7 @@ export function createTempoControls({
     }
     ui.pitchToggle.addEventListener('change', () => {
       try {
-        localStorage.setItem(PITCH_STORAGE, String(ui.pitchToggle.checked));
+        if (!actions.previewing()) localStorage.setItem(PITCH_STORAGE, String(ui.pitchToggle.checked));
         actions.pitchChanged(ui.pitchToggle.checked);
         services.crossfade?.settingsChanged();
         actions.updateAll();
@@ -560,7 +560,6 @@ export function createTempoControls({
       }
     });
     document.addEventListener('pointerdown', (event) => {
-      if (settingsTabs?.isPinned()) return;
       if (
         !event.composedPath().includes(ui.settings) &&
         !event.composedPath().includes(ui.memory) &&
@@ -689,7 +688,6 @@ export function createTempoControls({
         return;
       }
       if (event.key === 'Escape' && !ui.settings.hidden) {
-        if (settingsTabs?.isPinned()) return;
         event.preventDefault();
         event.stopPropagation();
         closeSettings(true);
@@ -736,14 +734,6 @@ export function createTempoControls({
       root,
       settings: ui.settings,
       onTabChange: (tabId) => ui.extras?.onTabChange?.(tabId),
-      onPinChange: (pinned) => {
-        positionSettings();
-        if (ui?.settingsStatus && !ui.settings.hidden) {
-          ui.settingsStatus.textContent = pinned
-            ? 'Pinned to top-right — stays open while clicking SoundCloud.'
-            : 'Unpinned — centered modal.';
-        }
-      },
     });
     render();
     return ui;
@@ -795,7 +785,6 @@ export function createTempoControls({
       return;
     }
     settingsTabs?.setChooserMode(false);
-    settingsTabs?.setPinned(false);
     if (ui.settings.hasAttribute('data-choosing-style')) {
       try {
         localStorage.setItem(
@@ -828,7 +817,6 @@ export function createTempoControls({
     if (!ui || ui.settings.hidden) return;
     positionSettingsPanel(ui.settings, {
       dockHeight: website ? mixerDockHeight() : 0,
-      pinned: Boolean(settingsTabs?.isPinned()),
     });
   }
 

@@ -1,6 +1,55 @@
 const STORAGE_KEY = 'soundcloud.tempo.trackView';
-const ROWS = ':scope > .soundList__item, :scope > ul > .soundList__item';
+const ROWS =
+  ':scope > ul > .systemPlaylistTrackList__item, :scope > .trackList__item, :scope > ul > .trackList__item, :scope > .soundList__item, :scope > ul > .soundList__item';
 const VIEWS = ['default', 'grid', 'compact'];
+
+// Playlist rows use tiny background images. Leave them in place as a fallback
+// while the browser lazy-loads the corresponding cover in grid view.
+function mountGridCovers(list, win) {
+  const selector = '.trackItem__image .image__full';
+  function refresh(art) {
+    const source = art.style.backgroundImage.match(
+      /^url\("(https:\/\/i\d+\.sndcdn\.com\/[\w-]+)-(?:t50x50|large)\.(jpe?g|png|webp)"\)$/,
+    );
+    const cover = art.querySelector('.tempo-grid-cover');
+    const url = source && source[1] + '-t500x500.' + source[2];
+    if (cover?.src === url) return;
+    cover?.remove();
+    if (!url) return;
+    const image = art.ownerDocument.createElement('img');
+    image.className = 'tempo-grid-cover';
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.onerror = () => image.remove();
+    image.src = url;
+    art.append(image);
+  }
+  const observer = new win.MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === 'attributes' && record.target.matches(selector))
+        refresh(record.target);
+      for (const node of record.addedNodes) {
+        if (node.nodeType !== 1 || node.classList.contains('tempo-grid-cover'))
+          continue;
+        if (node.matches(selector)) refresh(node);
+        else node.querySelectorAll(selector).forEach(refresh);
+      }
+    }
+  });
+  list.querySelectorAll(selector).forEach(refresh);
+  observer.observe(list, {
+    childList: true,
+    subtree: true,
+    attributeFilter: ['style'],
+  });
+  return () => {
+    observer.disconnect();
+    list
+      .querySelectorAll('.tempo-grid-cover')
+      .forEach((image) => image.remove());
+  };
+}
 
 export function installTrackViews(doc) {
   const win = doc.defaultView;
@@ -19,9 +68,13 @@ export function installTrackViews(doc) {
   let frame = 0;
   let query = '';
   let likes = false;
+  let releaseCovers;
+  const playlist = () => list?.matches('.trackList, .systemPlaylistTrackList');
 
   function clearList() {
     if (!list) return;
+    releaseCovers?.();
+    releaseCovers = undefined;
     list.removeAttribute('data-tempo-track-view');
     list
       .querySelector('.listDisplayToggle')
@@ -38,6 +91,12 @@ export function installTrackViews(doc) {
   function update() {
     if (!list || !toolbar) return;
     list.dataset.tempoTrackView = view;
+    if (view === 'grid' && playlist()) {
+      releaseCovers ??= mountGridCovers(list, win);
+    } else if (releaseCovers) {
+      releaseCovers();
+      releaseCovers = undefined;
+    }
     toolbar.querySelectorAll('button[data-view]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.view === view));
     });
@@ -48,10 +107,10 @@ export function installTrackViews(doc) {
     let matches = 0;
     for (const item of items) {
       const title = item.querySelector(
-        '.soundTitle__title, .soundBadge__titleLink, .playableTile__mainHeading',
+        '.trackItem__trackTitle, .soundTitle__title, .soundBadge__titleLink, .playableTile__mainHeading',
       );
       const artist = item.querySelector(
-        '.soundTitle__username, .soundBadge__username, .playableTile__usernameHeading',
+        '.trackItem__username, .soundTitle__username, .soundBadge__username, .playableTile__usernameHeading',
       );
       const searchable =
         title &&
@@ -102,7 +161,14 @@ export function installTrackViews(doc) {
       (list.querySelector('.collectionSection__filters') || list).append(
         toolbar,
       );
-    } else list.before(toolbar);
+    } else {
+      if (playlist()) {
+        toolbar.classList.add('tempo-playlist-tools');
+        toolbar.querySelector('[data-view="default"]').textContent = 'List';
+        toolbar.querySelector('input').placeholder = 'Find a track or artist';
+      }
+      list.before(toolbar);
+    }
     toolbar.addEventListener('click', (event) => {
       const button = event.target.closest('button[data-view]');
       if (!button || !VIEWS.includes(button.dataset.view)) return;
@@ -126,17 +192,26 @@ export function installTrackViews(doc) {
     frame = 0;
     observer.disconnect();
     const isLikes = /^\/you\/likes\/?$/.test(win.location.pathname);
-    const target = isLikes
-      ? doc.querySelector('.collectionSection:has(.listDisplayToggle)')
-      : doc.querySelector('.profileHeader')
-        ? [...doc.querySelectorAll('.soundList')].find(
-            (candidate) =>
-              !candidate.parentElement?.closest('.soundList') &&
-              candidate.querySelector(
-                ':scope > .soundList__item .sound, :scope > ul > .soundList__item .sound',
-              ),
-          )
-        : null;
+    const set =
+      doc.querySelector(
+        '.systemPlaylistHero, .fullListenHero .fullHero__tracksSummary',
+      ) &&
+      doc.querySelector(
+        '.l-listen-wrapper .trackList, .systemPlaylistTrackList, .trackList:has(.trackItem)',
+      );
+    const target =
+      set ||
+      (isLikes
+        ? doc.querySelector('.collectionSection:has(.listDisplayToggle)')
+        : doc.querySelector('.profileHeader')
+          ? [...doc.querySelectorAll('.soundList')].find(
+              (candidate) =>
+                !candidate.parentElement?.closest('.soundList') &&
+                candidate.querySelector(
+                  ':scope > .soundList__item .sound, :scope > ul > .soundList__item .sound',
+                ),
+            )
+          : null);
     if (list !== target || (list && !toolbar?.isConnected)) {
       clearList();
       if (target) mount(target, isLikes);
@@ -150,18 +225,23 @@ export function installTrackViews(doc) {
       records.some((record) => {
         if (list)
           return (
-            !likes && record.target.matches?.('ul.soundList, .soundList > ul')
+            !likes &&
+            record.target.matches?.(
+              'ul.soundList, .soundList > ul, .trackList__list, .systemPlaylistTrackList__list, .systemPlaylistTrackList',
+            )
           );
         return (
-          record.target.matches?.('ul.soundList, .soundList > ul') ||
+          record.target.matches?.(
+            'ul.soundList, .soundList > ul, .trackList__list, .systemPlaylistTrackList__list, .systemPlaylistTrackList',
+          ) ||
           [...record.addedNodes].some(
             (node) =>
               node.nodeType === 1 &&
               (node.matches(
-                '.profileHeader, .soundList, .collectionSection, .listDisplayToggle',
+                '.profileHeader, .soundList, .collectionSection, .listDisplayToggle, .trackList, .systemPlaylistHero, .systemPlaylistTrackList, .fullHero__tracksSummary',
               ) ||
                 node.querySelector(
-                  '.profileHeader, .soundList, .collectionSection, .listDisplayToggle',
+                  '.profileHeader, .soundList, .collectionSection, .listDisplayToggle, .trackList, .systemPlaylistHero, .systemPlaylistTrackList, .fullHero__tracksSummary',
                 )),
           )
         );

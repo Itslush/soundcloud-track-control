@@ -1,3 +1,4 @@
+import { createFrameLimit } from './frame-limit.js';
 import { SHADER_IDS } from './bg-effects.js';
 
 // Composites the enabled background effects in one WebGL pass.
@@ -631,16 +632,17 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
     const rawTreble = value(sample?.treble);
     const rawEnergy = value(sample?.energy);
 
-    const kAtt = 1 - Math.exp(-dt * 7);
-    const kDec = 1 - Math.exp(-dt * 3);
+    const kAtt = 1 - Math.exp(-dt * 35);
+    const kDec = 1 - Math.exp(-dt * 8);
     sBass += (rawBass - sBass) * (rawBass > sBass ? kAtt : kDec);
     sMid += (rawMid - sMid) * (rawMid > sMid ? kAtt * 0.85 : kDec);
     sTreble += (rawTreble - sTreble) * (rawTreble > sTreble ? kAtt : kDec * 1.2);
     sEnergy += (rawEnergy - sEnergy) * (rawEnergy > sEnergy ? kAtt : kDec);
 
-    avgBass += (rawBass - avgBass) * Math.min(1, dt * 1.8);
-    const punch = Math.min(1, Math.max(0, sBass - avgBass * 1.18 - 0.08) * 2.4);
-    beat += (punch - beat) * (1 - Math.exp(-dt * (punch > beat ? 7 : 4.8)));
+    // Detect a new attack against the recent floor even on heavily limited tracks.
+    const rise = Math.max(0, rawBass - avgBass);
+    avgBass += (rawBass - avgBass) * (1 - Math.exp(-dt * 6));
+    beat = Math.max(beat * Math.exp(-dt * 9), Math.min(1, rise * 4));
 
     const response = setting(state.audioResponse, 0, 2);
     const speed = 0.56 + response * (sBass * 1.6 + sEnergy * 0.72 + beat * 0.9);
@@ -694,15 +696,11 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
     }
   }
 
-  // Configurable FPS cap (30/60/120/144/240/300/Max) with ZERO scroll pausing!
+  const canDraw = createFrameLimit();
   function tick(now) {
     rafId = 0;
     if (disposed || doc.hidden || !canAnimate) return;
-    const limit = Number(state.fpsLimit);
-    const minMs = limit > 0 ? 1000 / limit - 1.5 : 0;
-    if (!lastTs || minMs <= 0 || now - lastTs >= minMs) {
-      drawFrame(now);
-    }
+    if (canDraw(now, state.fpsLimit)) drawFrame(now);
     rafId = win.requestAnimationFrame(tick);
   }
 

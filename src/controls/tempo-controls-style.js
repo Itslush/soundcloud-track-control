@@ -390,18 +390,27 @@ export const controlsStyle = `
             0 1px 3px rgb(0 0 0 / 24%),
             inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent);
         }
-        .settings .pin-settings[aria-pressed='true'] {
-          background: var(--tempo-accent);
-          border-color: var(--tempo-accent);
-          color: var(--tempo-on-accent, #141414);
-          font-weight: 700;
-          box-shadow: 0 2px 10px color-mix(in srgb, var(--tempo-accent) 36%, transparent);
+        .settings-panels {
+          --scroll-thumb: color-mix(in srgb, var(--tempo-fg) 30%, transparent);
+          scrollbar-gutter: stable;
         }
-        .settings[data-pinned] {
-          box-shadow:
-            inset 0 1px 0 var(--tempo-glass-lip-top, rgb(255 255 255 / 16%)),
-            0 18px 46px rgb(0 0 0 / 56%),
-            0 0 0 1px color-mix(in srgb, var(--tempo-accent) 38%, transparent);
+        .settings-panels:hover { --scroll-thumb: color-mix(in srgb, var(--tempo-fg) 48%, transparent); }
+        @supports selector(::-webkit-scrollbar) {
+          .settings-panels::-webkit-scrollbar { width: 10px; }
+          .settings-panels::-webkit-scrollbar-button { display: none; }
+          .settings-panels::-webkit-scrollbar-track { background: transparent; }
+          .settings-panels::-webkit-scrollbar-thumb {
+            border: 3px solid transparent;
+            border-radius: 999px;
+            background: var(--scroll-thumb) padding-box;
+          }
+          .settings-panels::-webkit-scrollbar-thumb:hover {
+            border-width: 2px;
+            background-color: var(--tempo-accent);
+          }
+        }
+        @supports not selector(::-webkit-scrollbar) {
+          .settings-panels { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
         }
         .settings-panels {
           display: flex;
@@ -451,7 +460,6 @@ export const controlsStyle = `
           text-transform: uppercase;
           opacity: 0.78;
         }
-        .settings[data-pinned] .appearance-grid,
         .settings[data-choosing-style] .appearance-grid {
           grid-template-columns: 1fr;
         }
@@ -461,7 +469,6 @@ export const controlsStyle = `
           }
         }
         .settings[data-choosing-style] .settings-tabs,
-        .settings[data-choosing-style] .pin-settings,
         .settings[data-choosing-style] .open-editor,
         .settings[data-choosing-style] .settings-panel:not(.appearance-settings),
         .settings[data-choosing-style] .effects-col,

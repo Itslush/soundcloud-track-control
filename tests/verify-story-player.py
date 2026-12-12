@@ -1,6 +1,8 @@
 """Run the built userscript against a local artist-shortcuts portal and detached audio."""
 import base64
 import io
+import math
+import struct
 import wave
 
 from playwright.sync_api import expect, sync_playwright
@@ -9,7 +11,8 @@ from userscript_fixture import ROOT, browser_options, userscript_source
 clip = io.BytesIO()
 with wave.open(clip, 'wb') as sound:
     sound.setparams((1, 2, 8000, 0, 'NONE', ''))
-    sound.writeframes(bytes(8000 * 2 * 20))
+    tone = [int(15000 * math.sin(2 * math.pi * 92 * n / 8000)) for n in range(8000)]
+    sound.writeframes(struct.pack('<8000h', *tone) * 20)
 
 people = ['Violet', 'Deniz', 'Kara', 'Mira', 'Apollo', 'Rhythm Club', 'Underground'] + [f'Artist {i}' for i in range(8, 24)]
 slides = ''.join(f"""<div class="tileGallery__sliderPanelSlide" data-tile-index="{i}">
@@ -58,7 +61,8 @@ function closeViewer() {
   sample.pause();
   document.body.classList.remove('g-overflow-hidden');
   document.querySelector('.fullScreenOverlay').remove();
-  if (wasPlaying) mainTrack.play();
+  if (window.resetOnClose) mainTrack.currentTime = 0;
+  else if (wasPlaying) mainTrack.play();
 }
 function openViewer(index=0) {
   window.wasPlaying = !mainTrack.paused;
@@ -81,7 +85,6 @@ function changePost(n) {
   document.querySelector('.story__track__title').textContent = n ? 'Long track title '.repeat(8) : 'Midnight';
   document.querySelector('.storyItemInfo__timeIndicator').textContent = (n ? 'Posted' : 'Reposted') + ' a track · 2 days ago';
   window.sample = new Audio(window.wav);
-  sample.muted = true;
   sample.play();
 }
 </script>
@@ -96,7 +99,7 @@ with sync_playwright() as runtime:
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.route('https://soundcloud.com/**', lambda route: route.fulfill(body=html, content_type='text/html'))
-    page.add_init_script("localStorage.setItem('soundcloud.tempo.uiRevamp','true');localStorage.setItem('soundcloud.tempo.appearance','charcoal');" + userscript_source())
+    page.add_init_script("localStorage.setItem('soundcloud.tempo.uiRevamp','true');localStorage.setItem('soundcloud.tempo.appearance','charcoal');localStorage.setItem('soundcloud.tempo.bgShaders',JSON.stringify({visualizer:'bars'}));" + userscript_source())
     page.goto('https://soundcloud.com/discover')
     page.evaluate('([portal,wav]) => Object.assign(window,{portal,wav}) && true', [portal, 'data:audio/wav;base64,' + base64.b64encode(clip.getvalue()).decode()])
     page.evaluate('window.mainTrack = new Audio(wav);mainTrack.muted = true; mainTrack.play()')
@@ -131,25 +134,55 @@ with sync_playwright() as runtime:
     strip.hover()
     page.mouse.wheel(0, 290)
     page.wait_for_function("document.querySelector('.tileGallery__slider').scrollLeft > 0", timeout=2500)
+    page.evaluate("mainTrack.currentTime = 6; window.resetOnClose=true; window.ctx=new AudioContext(); ctx.createMediaElementSource(mainTrack).connect(ctx.destination); ctx.resume()")
+    assert page.locator('.sidebarModule').bounding_box()['height'] < 100
+    assert page.locator('[data-tempo-star-divider]').evaluate("e => parseFloat(getComputedStyle(e,'::after').height) > 60")
     page.locator('.artistShortcutTile__button').first.click()
     pause = page.get_by_role('button', name='Pause preview')
     expect(pause).to_be_visible()
     assert page.evaluate('mainTrack.paused')
     expect(page.locator('[data-tempo-previewing] .artistShortcutTile__username')).to_have_text('Kara')
+    page.wait_for_function("""() => {
+      const canvas = document.querySelector('.tempo-player-spectrum');
+      if (!canvas?.width || !canvas.height) return false;
+      const rgba = canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+      return rgba.some((v,i)=>i%4===3 && v>30);
+    }""", timeout=4000)
     page.locator('#shelf').click()
     expect(page.locator('#shelf')).to_have_text('Home works')
     expect(page.locator('body')).to_have_css('overflow-y','auto')
     pause.click()
     assert page.evaluate('sample.paused')
+    page.locator('#rate-number').fill('1.25')
+    page.locator('#rate-number').press('Enter')
+    page.wait_for_function('sample.playbackRate===1.25',timeout=3000)
+    page.locator('#quick-key-shift').fill('-2')
+    page.locator('#quick-key-shift').press('Enter')
+    expect(page.locator('#quick-key-shift')).to_have_value('-2')
     seek = page.get_by_role('slider', name='Preview position')
-    seek.fill('9')
+    seek.click(position={'x':seek.bounding_box()['width']*.45,'y':8})
     page.wait_for_function('Math.abs(sample.currentTime - 9) < .2')
+    seek.press('ArrowLeft')
+    page.wait_for_function('Math.abs(sample.currentTime - 8) < .2')
+    seek.press('ArrowRight')
     page.get_by_role('button', name='Play preview').click()
     page.wait_for_function('!sample.paused && sample.currentTime > 9')
-    page.locator('.story__navigation__right').click()
+    assert page.locator('.artistShortcutsModal button:visible').count() == 1
+    page.locator('.playControls__next').click()
+    expect(page.locator('.story__track__title')).to_contain_text('Long track')
     expect(pause).to_be_visible()
     assert page.evaluate('sample.currentTime < 5')
+    page.locator('.playControls__prev').click()
+    expect(page.locator('.story__track__title')).to_have_text('Midnight')
+    expect(pause).to_be_visible()
+    assert pause.evaluate("""button => {
+      const icon = getComputedStyle(button, '::after');
+      return icon.display !== 'inline' && icon.maskImage !== 'none' && parseFloat(icon.width) >= 18;
+    }""")
+    page.mouse.move(10,10)
     page.screenshot(path=str(ROOT / 'test-results/story-attached-1124.png'))
+    page.locator('.playControls__next').click()
+    expect(page.locator('.story__track__title')).to_contain_text('Long track')
     for width, height in [(1124,626), (1325,884), (800,500), (580,620)]:
         page.set_viewport_size({'width':width, 'height':height})
         page.wait_for_function('''() => {
@@ -157,7 +190,7 @@ with sync_playwright() as runtime:
             const player = document.querySelector('.artistShortcutsModal').getBoundingClientRect();
             return Math.abs(bar.top - player.bottom) <= 1;
         }''', timeout=2000)
-        for selector in ['.artistShortcutsModalContent__closeButton', '.story__navigation__right', '.tempo-preview button', '.tempo-preview input', '.story__track__title']:
+        for selector in ['.artistShortcutsModalContent__closeButton', '.playControls__next', '.playControls__play', '.playbackTimeline__progressWrapper', '.story__track__title']:
             box = page.locator(selector).bounding_box()
             assert box and 0 <= box['x'] and box['x'] + box['width'] <= width and 0 <= box['y'] and box['y'] + box['height'] <= height, (width, selector, box)
         assert page.locator('.artistShortcutsLayout__stories').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
@@ -170,8 +203,13 @@ with sync_playwright() as runtime:
     expect(page.locator('.fullScreenOverlay')).to_have_count(1)
     expect(pause).to_be_visible()
     page.locator('.artistShortcutsModalContent__closeButton').click()
-    expect(page.locator('.tempo-preview')).to_have_count(0)
-    page.wait_for_function('!mainTrack.paused')
+    expect(page.locator('.artistShortcutsModal')).to_have_count(0)
+    page.wait_for_function('!mainTrack.paused && mainTrack.currentTime>=6')
+    assert page.evaluate('sample.paused && mainTrack.currentTime<9')
+    expect(page.locator('.playbackTimeline__progressWrapper')).to_have_attribute('role','progressbar')
+    assert page.evaluate("mainTrack.playbackRate === 1 && !localStorage.getItem('soundcloud.tempo.keyShift')")
+    expect(page.locator('#quick-key-shift')).to_have_value('0')
+    page.evaluate("window.resetOnClose=false")
     page.evaluate("document.querySelectorAll('.artistShortcutTile__badge').forEach(el => el.remove())")
     expect(page.locator('.sidebarModule')).to_have_attribute('data-tempo-caught-up','true')
     page.evaluate("document.querySelector('.artistShortcutTile__avatar').innerHTML = '<span class=artistShortcutTile__badge></span>'")
@@ -181,17 +219,36 @@ with sync_playwright() as runtime:
     page.evaluate("() => { document.querySelector('.playControls__play').onclick = () => mainTrack.paused ? mainTrack.play() : mainTrack.pause() }")
     assert page.evaluate('mainTrack.paused && !sample.paused')
     page.locator('.playControls__play').click()
-    expect(page.locator('.tempo-preview')).to_have_count(0)
+    assert page.evaluate('sample.paused && mainTrack.paused')
+    page.locator('.playControls__play').click()
+    assert page.evaluate('!sample.paused && mainTrack.paused')
+    page.locator('.artistShortcutsModalContent__closeButton').click()
+    expect(page.locator('.artistShortcutsModal')).to_have_count(0)
     assert page.evaluate('sample.paused && !mainTrack.paused')
-    page.evaluate('mainTrack.pause()')
+    page.locator('.playControls__play').click()
+    assert page.evaluate('mainTrack.paused')
+    rate = page.locator('#rate-number')
+    key = page.locator('#quick-key-shift')
+    rate.fill('1.05')
+    rate.press('Enter')
+    key.fill('-2')
+    key.press('Enter')
+    page.evaluate('mainTrack.currentTime = 11')
     page.locator('.artistShortcutTile__button').first.click()
     expect(pause).to_be_visible()
+    rate.fill('0.9')
+    rate.press('Enter')
+    key.fill('3')
+    key.press('Enter')
+    expect(key).to_have_value('3')
     page.locator('.artistShortcutsModalContent__closeButton').click()
-    assert page.evaluate('mainTrack.paused')
+    expect(rate).to_have_value('1.05')
+    expect(key).to_have_value('-2')
+    assert page.evaluate('mainTrack.paused && Math.abs(mainTrack.currentTime - 11) < .1')
     page.locator('.artistShortcutTile__button').first.click()
     pause.click()
     page.evaluate('mainTrack.play()')
-    expect(page.locator('.tempo-preview')).to_have_count(0)
+    expect(page.locator('.artistShortcutsModal')).to_have_count(0)
     assert page.evaluate('!mainTrack.paused')
     page.evaluate('''() => {
       document.body.insertAdjacentHTML('afterbegin', '<div class="header__inner"><div class="header__left"><ul class="header__navMenu"><li><a href="/you/library" data-menu-name="library" class="selected">Library</a></li></ul></div><div class="header__middle"></div><div class="header__userNav"></div></div>');

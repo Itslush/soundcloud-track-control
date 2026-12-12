@@ -127,8 +127,6 @@ export function controlsTemplate({
         <header
           ><strong id="settings-title">Tempo settings</strong
           ><div class="settings-actions"
-            ><button class="pin-settings" type="button" aria-pressed="false"
-              >Pin</button
             ><button class="open-editor" type="button">Tempo editor</button
             ><button
               class="close-settings"

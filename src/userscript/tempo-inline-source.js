@@ -1,5 +1,5 @@
 import { createCommunityPresets } from '../timeline/community-presets.js';
-import { onPreviewPlaying } from '../appearance/story-player.js';
+import { onPreviewPlaying, connectPreviewAudio } from '../appearance/story-player.js';
 import { createMixerShortcut } from '../soundcloud/mixer-shortcut.js';
 import { buildSliderTicks, clampRate, createInlineExtras, formatRate, migrateTrackStorage, parseTrackKey, readCrossfadeNextSettings, readKeepPitch, readKeepTempo, resolveNextTrackState } from './inline-extras.js';
 import { readPeakProtection } from '../audio/pitch-quality.mjs';
@@ -48,7 +48,8 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   const TRACK_LINK = '.playControls__soundBadge .playbackSoundBadge__titleLink';
   const { references, discover, isAudio, applyNative, installGuards, supportsPitch } = createMediaGuards({
     onPlaying(event) {
-      onPreviewPlaying(event);
+      latestAudio = new WeakRef(event.target);
+      onPreviewPlaying(event, selectPreview);
       appearance?.wakeSpectrum();
     },
     apply,
@@ -59,7 +60,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   });
   let ui, mobilePlayer, wasmAudio = null, controlSetupShown = false, mountQueued = false, failure = '', storageFailure = '';
   const mobileAvailability = createMobileAvailability({ document, website: WEBSITE });
-  let rate = 1, savedRate = null, trackKey = '', lastTrackKey = '';
+  let rate = 1, savedRate = null, trackKey = '', lastTrackKey = '', latestAudio, previewKey, prior;
   let applySaved = readSavedSetting(), keepTempo = readKeepTempo(), keepPitch = readKeepPitch();
   let keyShift = keepPitch ? readKeyShift() : 0, preserveKey = readPitchSetting(), useWasm = readWasmSetting();
   const defaultKeyShift = () => (keepPitch ? readKeyShift() : 0);
@@ -137,8 +138,24 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   function tempoLogo() {
     return footerVisuals.tempoLogo();
   }
-
+  function selectPreview(url, audio, main) {
+    if (url) {
+      prior ??= { trackKey, rate, keyShift, preserveKey, restore: timeline.savePreviewReturn() };
+      previewKey = parseTrackKey(url);
+      connectPreviewAudio(audio, wasmAudio.contextFor?.(main), wasmAudio.hasGraph(audio));
+    } else {
+      previewKey = null;
+      syncTrack();
+      if (prior?.trackKey === trackKey) {
+        ({ rate, keyShift, preserveKey } = prior);
+        prior.restore();
+      }
+      prior = null;
+    }
+    updateAll();
+  }
   function currentTrackKey() {
+    if (previewKey) return previewKey;
     const anchor = document.querySelector(TRACK_LINK);
     const href = anchor?.getAttribute('href');
     return parseTrackKey(clipboardSharing?.originalLink(anchor) ?? href);
@@ -426,6 +443,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
         setRate,
         syncPeakProtection,
         currentTrackKey,
+        previewing: () => Boolean(previewKey),
         updateAll,
         handleShortcut,
         rememberTrack,
@@ -667,7 +685,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
         ui.settingsStatus.textContent =
           'Theme applied for this tab. Could not save it.';
     },
-    readAudio: () => wasmAudio?.readSpectrum?.() ?? null,
+    readAudio: () => wasmAudio?.readSpectrum?.(latestAudio) ?? null,
     releaseAudio: () => wasmAudio?.releaseSpectrum?.(),
   });
   const mixerShortcut = createMixerShortcut({
@@ -725,7 +743,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
     discover,
     onGraphReady: (audio) => {
       bufferedAudio?.graphReady(audio);
-      if (!audio.paused) crossfade?.select(audio);
+      if (!audio.paused) { crossfade?.select(audio); appearance?.wakeSpectrum(); }
     },
   });
   bufferedAudio = createBufferedPlayback({

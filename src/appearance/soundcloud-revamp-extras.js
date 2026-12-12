@@ -1,3 +1,4 @@
+import { buildMessagesCss } from './messages-style.js';
 import { buildStoryCss } from './story-player-style.js';
 
 // Extra revamp polish modules:
@@ -8,7 +9,6 @@ import { buildStoryCss } from './story-player-style.js';
 // 5) Floating in-place glass lightbox redesign for New Tracks ("Latest from people you follow") preview
 
 export function buildRevampExtrasCss(ui, lightUi, host) {
-  const messages = `${host} :is(.l-container:not(:has(.l-messages)), .l-messages):has(.l-messages-left):has(.l-messages-main)`;
   return `
       /* 19. GLASSY THEMED ARTWORK (opt-in toggle: data-tempo-artwork-glass="true") */
       ${host}[data-tempo-artwork-glass="true"] :is(
@@ -188,156 +188,7 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
         display: none !important;
       }
 
-      /* 22. FIXED & REDESIGNED /messages TWO-PANE GLASS MESSENGER */
-      ${messages} {
-        display: grid !important;
-        grid-template-columns: minmax(260px, 316px) minmax(0, 1fr) !important;
-        column-gap: 18px !important;
-        align-items: start !important;
-        width: 100% !important;
-        max-width: 1180px !important;
-        margin-inline: auto !important;
-        box-sizing: border-box !important;
-      }
-      ${messages} > :is(.l-messages-left, :has(.l-messages-left)) { grid-column: 1 !important; grid-row: 1 / 3 !important; min-width: 0 !important; }
-      ${messages} > :is(.l-messages-main, :has(.l-messages-main)) { grid-column: 2 !important; grid-row: 2 !important; min-width: 0 !important; }
-      ${messages} > .l-messages-top { grid-column: 2 !important; grid-row: 1 !important; }
-      ${host} .l-messages-left,
-      ${host} .l-messages-main {
-        position: relative !important;
-        top: auto !important;
-        left: auto !important;
-        right: auto !important;
-        bottom: auto !important;
-        float: none !important;
-        margin: 0 !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
-      }
-      ${host} .l-container:has(> .l-messages-left) > .l-messages-left,
-      ${host} .l-messages-left {
-        position: sticky !important;
-        top: 20px !important;
-        height: max(180px, calc(100dvh - 220px)) !important;
-        max-height: none !important;
-        padding: 14px !important;
-        border-radius: var(--tempo-r-lg) !important;
-        background: var(--tempo-card-bg) !important;
-        border: 1px solid var(--tempo-revamp-hairline) !important;
-        overflow: hidden !important;
-      }
-      ${host} .l-messages-main {
-        overflow: visible !important;
-      }
-      @media (max-width: 949px) {
-        ${messages} {
-          grid-template-columns: minmax(0, 1fr) !important;
-          gap: 14px !important;
-        }
-        ${messages} > :is(.l-messages-left, :has(.l-messages-left)) { grid-column: 1 !important; grid-row: 1 !important; }
-        ${messages} > :is(.l-messages-main, :has(.l-messages-main)) { grid-column: 1 !important; grid-row: 3 !important; }
-        ${messages} > .l-messages-top { grid-column: 1 !important; grid-row: 2 !important; }
-        ${host} .l-container:has(> .l-messages-left) > .l-messages-left,
-        ${host} .l-messages-left {
-          position: relative !important;
-          top: auto !important;
-          height: 180px !important;
-          max-height: none !important;
-        }
-      }
-      ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(.l-messages-left, .conversation) {
-        background: linear-gradient(180deg, color-mix(in srgb, var(--tempo-revamp-surface) 62%, transparent), color-mix(in srgb, var(--tempo-revamp-surface) 48%, transparent)) !important;
-        backdrop-filter: var(--tempo-revamp-filter-panel, blur(16px)) !important;
-        border-color: var(--tempo-revamp-hairline-strong) !important;
-        box-shadow: inset 0 1px 0 var(--tempo-revamp-rim), 0 10px 28px rgb(0 0 0 / 28%) !important;
-      }
-      ${host} .inbox__listWrapper {
-        scrollbar-width: none !important;
-      }
-      ${host} .inbox__listWrapper::-webkit-scrollbar {
-        display: none !important;
-      }
-      ${host} .conversation {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        padding: 0 20px 20px !important;
-        min-height: calc(100dvh - 134px) !important;
-        box-sizing: border-box !important;
-      }
-      ${host} .conversation__stickyHeader {
-        position: sticky !important;
-        top: 0 !important;
-        width: auto !important;
-        margin-inline: -20px !important;
-        padding: 14px 20px !important;
-        border-radius: var(--tempo-r-lg) var(--tempo-r-lg) 0 0 !important;
-        background: var(--tempo-revamp-glass-bar, var(--tempo-card-bg)) !important;
-        backdrop-filter: var(--tempo-revamp-filter-bar, blur(16px)) !important;
-      }
-      ${host} .conversation__actions {
-        position: static !important;
-        width: auto !important;
-        height: auto !important;
-        padding-top: 0 !important;
-        background: transparent !important;
-      }
-      ${host} .conversation__messages {
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-      }
-      ${host} .conversationMessage {
-        max-width: 100% !important;
-        min-width: 0 !important;
-        overflow: hidden !important;
-        box-sizing: border-box !important;
-      }
-      ${host} .conversationMessage :is(.sound, .playlist, .sound__content, .sound__waveform, .waveform) {
-        max-width: 100% !important;
-        min-width: 0 !important;
-        overflow: hidden !important;
-      }
-      /* Kill ugly double-boxed composer (.composeMessage nested inside .conversation__form) */
-      ${host} .conversation__form .composeMessage {
-        margin: 0 !important;
-        padding: 0 !important;
-        border: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-      }
-      ${host} .conversation__form {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
-        margin: 16px 0 0 !important;
-        padding: 14px 16px !important;
-        border-radius: var(--tempo-r-md) !important;
-        background: color-mix(in srgb, var(--tempo-revamp-ink) 4%, var(--tempo-revamp-surface)) !important;
-        border: 1px solid var(--tempo-revamp-hairline-strong) !important;
-      }
-      ${host} .conversation__form .composeMessage__toolbar {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        justify-content: space-between !important;
-        gap: 8px !important;
-      }
-      ${host} .conversation__form :is(textarea, button) {
-        scroll-margin-bottom: 170px;
-      }
-      ${host} .conversation__form textarea {
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-        min-height: 64px !important;
-        margin: 8px 0 10px !important;
-        resize: vertical !important;
-      }
+      ${buildMessagesCss(host)}
 
       ${buildStoryCss(host)}
 

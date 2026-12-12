@@ -1,3 +1,4 @@
+import { buildAccountCss } from './account-style.js';
 import { buildTrackDetailCss } from './track-detail-style.js';
 import { buildPlaylistCss } from './playlist-style.js';
 import { buildTrackViewsCss } from './track-views-style.js';
@@ -703,6 +704,7 @@ export function buildRevampCss() {
       ${buildRevampExtrasCss(ui, lightUi, host)}
       ${buildRevampIconsCss(ui)}
       ${buildTrackDetailCss(ui, host)}
+      ${buildAccountCss(host)}
       ${buildPlaylistCss(host)}
       ${buildTrackViewsCss(host)}
     }

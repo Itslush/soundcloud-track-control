@@ -10,6 +10,7 @@ import {
   createBassSwapFilters,
   ensureMasterFx,
   EMPTY_SPECTRUM,
+  createMediaSpectrum,
   readAudioSpectrum,
   readDspSnapshot,
 } from './wasm-master-bus.js';
@@ -63,6 +64,7 @@ export function createWasmAudio({
           : 'Natural pitch follows speed.',
     };
   let currentFx = readFx();
+  const fallback = createMediaSpectrum();
   const routes = new WeakMap();
   const connect = AudioNode.prototype.connect;
   const disconnect = AudioNode.prototype.disconnect;
@@ -876,9 +878,12 @@ export function createWasmAudio({
   AudioNode.prototype.disconnect = function (...args) {
     const routed = routes.get(this);
     if (!routed) return disconnect.apply(this, args);
-    if (!args.length) routed.sinks.length = 0;
-    else routed.sinks = routed.sinks.filter((sink) => sink.target !== args[0]);
-    return disconnect.apply(routed.fxOut || routed.output, args);
+    disconnect.apply(routed.fxOut || routed.output, args);
+    if (!args.length || typeof args[0] === 'number') {
+      routed.sinks.length = 0;
+      // SoundCloud reuses sources. A full disconnect also removed our analyser.
+      if (!routed.fxOut) routed.spectrumTap?.invalidate();
+    } else routed.sinks = routed.sinks.filter((sink) => sink.target !== args[0]);
   };
 
   return {
@@ -919,9 +924,9 @@ export function createWasmAudio({
         states.get(reference.deref())?.masterFx?.releaseMeter?.();
       }
     },
-    readSpectrum: () =>
-      readAudioSpectrum({ references, states, currentFx, connect, disconnect }),
+    readSpectrum: (latest) => readAudioSpectrum({ references, states, fallback, latest }),
     releaseSpectrum() {
+      fallback.release();
       for (const reference of references) {
         const state = states.get(reference.deref());
         if (state?.masterFx) state.masterFx.releaseSpectrum();

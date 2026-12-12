@@ -63,6 +63,7 @@ export function buildRevampDockCss(lightUi, host) {
         margin: 0 !important;
         border-radius: 20px !important;
         border: 1px solid var(--tempo-revamp-hairline-strong) !important;
+        overflow: hidden !important;
         background: var(--tempo-revamp-glass-bar) !important;
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;

@@ -196,6 +196,8 @@ def load_track(page, url):
         assert len(frames) == 1, [frame.url for frame in page.frames]
         hero = frames[0].locator('section[aria-label="Track header"] button[aria-label="Play"],section[aria-label="Track header"] button[aria-label="Pause"]')
         hero_attribute = 'aria-label'
+    if hero.get_attribute(hero_attribute) == 'Buffering':
+        expect(hero).to_have_attribute(hero_attribute, re.compile('^(Play|Pause)$'), timeout=15000)
     action = hero.get_attribute(hero_attribute)
     initial_playback = page.evaluate('''() => [...capturedMedia].some(media =>
       !media.paused && media.currentTime > 0 && media.readyState >= 2 && Number.isFinite(media.duration) && media.duration > 0

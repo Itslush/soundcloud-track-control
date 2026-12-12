@@ -1,5 +1,5 @@
 import { positionFollowDock, previewArtist } from './follow-dock.js';
-import { mountStoryPlayer, scrollPeople } from './story-player.js';
+import { mountStoryPlayer, scrollPeople, capturePreviewReturn } from './story-player.js';
 
 // "New tracks" story bar enhancer:
 // 1) Auto-hydrates every artist in SoundCloud's lazy tileGallery (including after SoundCloud
@@ -433,8 +433,9 @@ export function createNewTracks(doc, win) {
     disposeViewer?.();
     storyObserver?.disconnect();
     win.clearTimeout(storyTimer);
+    const previous = capturePreviewReturn(doc);
     const mount = () => {
-      disposeViewer = mountStoryPlayer(doc, mod);
+      disposeViewer = mountStoryPlayer(doc, mod, previous);
       if (!disposeViewer) return;
       storyObserver?.disconnect();
       win.clearTimeout(storyTimer);

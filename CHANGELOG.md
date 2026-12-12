@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.3.1
+
+- Browse a smaller Latest row on Home. Preview posts with the usual player controls, then close the attached title bubble to return to your track, position, tempo and pitch.
+- Split Messages into an inbox and conversation. Grouped profile links, moved site links and language into the sidebar, and aligned artist and music tiles.
+- Redesigned playlist covers and rows. Search loaded tracks and switch between List, Grid and Compact on public playlists and personal mixes.
+- Fixed audio reaction after switching sources, applied the selected frame limit to the player visualizer, and fixed scrolling in nested views. Removed settings pinning and fixed overlapping menus.
+
 ## 1.4.3
 
 - Added Bars and Ribbon to the player. Set gain, height and decay in Appearance. The visualizer uses the existing audio path and stays off until you choose a mode.

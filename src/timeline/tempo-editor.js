@@ -955,6 +955,7 @@ export function createTempoEditor(api) {
     value: playback.value,
     playbackSchedule: playback.playbackSchedule,
     changeTrack,
+    savePreviewReturn: playback.savePreviewReturn,
     open,
     validate,
     draftProfile: () => (draft ? draftData() : null),

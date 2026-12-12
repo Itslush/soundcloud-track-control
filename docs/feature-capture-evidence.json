@@ -1,7 +1,7 @@
 {
-  "capturedAt": "2026-12-12T05:49:51.867627+00:00",
+  "capturedAt": "2026-12-12T06:47:35.287324+00:00",
   "capture": "Unedited screenshots of the exact built userscript on the public Drown track and the built website, using the plugin\u2019s Light, Charcoal and OLED appearances. A test-only CORS relay loads real public metadata for the local shared player. No audio is audible. Website sharing captures are before publication, not fabricated render results.",
-  "artifactSha256": "1d2809102dc5cbf375fd7423048d921401c8e2d98287367d849431af614a54d1",
+  "artifactSha256": "0f7c1e5302c267467bb0d1b8bb710079e7bc0ba0d5fa6939d2b89bf095b517fa",
   "deviceScaleFactor": 2,
   "screenshots": [
     {
@@ -18,7 +18,7 @@
         "width": 416.0,
         "height": 44
       },
-      "sha256": "8e0d3e4487c41f953fb88a1d74e88a0a9ca28937db051fa67702d88dc232d5d2"
+      "sha256": "bdace8637148734a8699ad14adbb64a517f3a29d0a5cc6d68854e56eaf89a52d"
     },
     {
       "file": "feature-player-charcoal-mobile.png",
@@ -34,7 +34,7 @@
         "width": 416.0,
         "height": 44
       },
-      "sha256": "8e0d3e4487c41f953fb88a1d74e88a0a9ca28937db051fa67702d88dc232d5d2"
+      "sha256": "bdace8637148734a8699ad14adbb64a517f3a29d0a5cc6d68854e56eaf89a52d"
     },
     {
       "file": "feature-dial-charcoal.png",
@@ -50,7 +50,7 @@
         "width": 312,
         "height": 44
       },
-      "sha256": "e24b1cd8f4c67fa21797d2f47b5bfe21d47fc519df55f46865054dbbb42e4b53"
+      "sha256": "525c235417d3a3d704069a4d5b6e5daf15c23a809a4b1c209f6e4fb4f962265e"
     },
     {
       "file": "feature-dial-charcoal-mobile.png",
@@ -66,7 +66,7 @@
         "width": 312,
         "height": 44
       },
-      "sha256": "e24b1cd8f4c67fa21797d2f47b5bfe21d47fc519df55f46865054dbbb42e4b53"
+      "sha256": "525c235417d3a3d704069a4d5b6e5daf15c23a809a4b1c209f6e4fb4f962265e"
     },
     {
       "file": "feature-vertical-charcoal.png",
@@ -82,7 +82,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "95adcc648698da73c8a0afa976d1c7c62b5a4fa917f947d45e35314d5e052dd8"
+      "sha256": "8ecd870b33aecb206ce3dbd57758a80e239cdc161362bb5216b8b475b831fc7e"
     },
     {
       "file": "feature-vertical-charcoal-mobile.png",
@@ -98,7 +98,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "6510f93c0d2fe378337855a5b872e88c3ece10c1b81476a9367ff4d9cd4ca1e3"
+      "sha256": "364aab4946f18b3915ca38c3e61e297350fa24e10dffbcfa3457a24a77344e41"
     },
     {
       "file": "feature-player-light.png",
@@ -114,7 +114,7 @@
         "width": 416.0,
         "height": 44
       },
-      "sha256": "680c72f9a3fb218762566cbbbfa30e1237a4eed3870fb9de81b1cd4b5fd0b19a"
+      "sha256": "373d0e8a73c47812e2af7acaa4225934b1800cfe2d600dd44e8e2c1bf5cd9850"
     },
     {
       "file": "feature-player-light-mobile.png",
@@ -130,7 +130,7 @@
         "width": 416.0,
         "height": 44
       },
-      "sha256": "680c72f9a3fb218762566cbbbfa30e1237a4eed3870fb9de81b1cd4b5fd0b19a"
+      "sha256": "373d0e8a73c47812e2af7acaa4225934b1800cfe2d600dd44e8e2c1bf5cd9850"
     },
     {
       "file": "feature-dial-light.png",
@@ -146,7 +146,7 @@
         "width": 312,
         "height": 44
       },
-      "sha256": "eab7a6a046799e7093f8da21b37d4765a3ff55124ba5eb5f4221622b93cfb509"
+      "sha256": "d5c4c02fe5136129540079a69eb8d486e86f3cd154097143cebf51bfdefe499f"
     },
     {
       "file": "feature-dial-light-mobile.png",
@@ -162,7 +162,7 @@
         "width": 312,
         "height": 44
       },
-      "sha256": "eab7a6a046799e7093f8da21b37d4765a3ff55124ba5eb5f4221622b93cfb509"
+      "sha256": "d5c4c02fe5136129540079a69eb8d486e86f3cd154097143cebf51bfdefe499f"
     },
     {
       "file": "feature-vertical-light.png",
@@ -178,7 +178,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "38685df4d3c7d36de0f5f3e9c86ef714e0eb492e9411d577cc58657e17bd434c"
+      "sha256": "cfac96b081cb34d4672edbfc98fc109770e58f4dd6c32d22b11fe7e01d08f03f"
     },
     {
       "file": "feature-vertical-light-mobile.png",
@@ -194,7 +194,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "1cd00afd48347c62d90a5437a4d87db697a9ef5c8932e2e8d2718fa47cd629d5"
+      "sha256": "cfac96b081cb34d4672edbfc98fc109770e58f4dd6c32d22b11fe7e01d08f03f"
     },
     {
       "file": "feature-player-oled.png",
@@ -210,7 +210,7 @@
         "width": 416.0,
         "height": 44
       },
-      "sha256": "2c3621bcb1d6e9617e88daef4c4a7594115eadd0ea5cec3495b7b5d627ebddf7"
+      "sha256": "26245048a729785612d183bf4e721ed395fb3927dfa6682fb428f85d02ca1d16"
     },
     {
       "file": "feature-player-oled-mobile.png",
@@ -226,7 +226,7 @@
         "width": 416.0,
         "height": 44
       },
-      "sha256": "2c3621bcb1d6e9617e88daef4c4a7594115eadd0ea5cec3495b7b5d627ebddf7"
+      "sha256": "688f0ffbb44e50b03e48d22b8131d0cc2dd86a6277a043f4ca4780a289c6fef6"
     },
     {
       "file": "feature-dial-oled.png",
@@ -242,7 +242,7 @@
         "width": 312,
         "height": 44
       },
-      "sha256": "b19b719c3ed8c0709e48f75f20f48e91f8612485d05205eee5dbd7562d952d7b"
+      "sha256": "54627e2e34ab25701e646c0a192a5ee8359533e940fcf8302c5da6b7c8b06826"
     },
     {
       "file": "feature-dial-oled-mobile.png",
@@ -258,7 +258,7 @@
         "width": 312,
         "height": 44
       },
-      "sha256": "b19b719c3ed8c0709e48f75f20f48e91f8612485d05205eee5dbd7562d952d7b"
+      "sha256": "54627e2e34ab25701e646c0a192a5ee8359533e940fcf8302c5da6b7c8b06826"
     },
     {
       "file": "feature-vertical-oled.png",
@@ -274,7 +274,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "99b710514e03196e024ec0e71a981d01f2ac333546e208e9cb0d731537c90020"
+      "sha256": "ed061fcb310d96e71e5d14e44fadf1e6779b38590964aea58179717156dbd8f3"
     },
     {
       "file": "feature-vertical-oled-mobile.png",
@@ -290,7 +290,7 @@
         "width": 96,
         "height": 238
       },
-      "sha256": "189f8256317cbcd324f5437d8d12f68fd81d3731b48e55225f3120072d4fdea5"
+      "sha256": "2f74f758cc528e59aad40cdc736d1b66a1a653c82dddef65a8e193a482ab019f"
     },
     {
       "file": "feature-tempo-charcoal.png",
@@ -306,7 +306,7 @@
         "width": 702,
         "height": 348
       },
-      "sha256": "1451f9f6519e5b4d94c0b136cf258e8c1ec82723a3c4f299a103cef6346baa94"
+      "sha256": "f7c79fe7a3d2a6160458133ff0c78268a080673ec8c2089d75aebe31fb139379"
     },
     {
       "file": "feature-tempo-charcoal-mobile.png",
@@ -322,7 +322,7 @@
         "width": 348,
         "height": 436
       },
-      "sha256": "0988f56e7d3ccbd72b2c002a0436c31942fec6ec30150bc4bf8c0e01f9322800"
+      "sha256": "1ae26a0ed8f11cb9e372f1a21deed56e568d9066283e25fc31e773ce555be8f3"
     },
     {
       "file": "feature-pitch-charcoal.png",
@@ -338,7 +338,7 @@
         "width": 702,
         "height": 396
       },
-      "sha256": "e8fa7f722f56bd19fe69ae35f6ad741e0c182296ec04d437a9783d69e80bdcd3"
+      "sha256": "7e0511565908289addfaea0424949a2a388a52f9fe76323905626c945837b3be"
     },
     {
       "file": "feature-pitch-charcoal-mobile.png",
@@ -354,167 +354,167 @@
         "width": 348,
         "height": 484
       },
-      "sha256": "c9e94130314fb70a6c5bb3f8b8015a0b5f283d897adec76e28207796235f6bb3"
+      "sha256": "79a7331600f60f7ad66cd6dcca34ce5062511db377cb657dd5096f8b30829058"
     },
     {
       "file": "feature-saved-charcoal.png",
-      "width": 1164,
+      "width": 1134,
       "height": 416,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 208.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "saved controls, charcoal variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 617.5,
-        "width": 582,
+        "width": 567,
         "height": 208.0
       },
-      "sha256": "9a70f2417105650433c1dc9075bc5607949d91e4b6ee769db3ee22451cd65856"
+      "sha256": "b3301d2b667e07349dece8d8d96a8868fb378a156c10cb45d1add5fb7dd20990"
     },
     {
       "file": "feature-saved-charcoal-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 512,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 256.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "saved controls, charcoal variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 601.5,
-        "width": 348,
+        "y": 593.5,
+        "width": 333,
         "height": 256.0
       },
-      "sha256": "fcf2ba64cf4acd613ff09eab1b15d9e34d4a80312be6909e66471c0c442e9b6f"
+      "sha256": "409fca4348118ae4b3d7ce3074faf9c6ad2226799d53eb4302050ca83d199b1a"
     },
     {
       "file": "feature-appearance-charcoal.png",
-      "width": 1164,
+      "width": 1134,
       "height": 1224,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 612.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "appearance controls, charcoal variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 436.875,
-        "width": 582,
+        "width": 567,
         "height": 612.25
       },
-      "sha256": "61b4946ee8f343c3d41062f15eea1f1d7ad940c4d0038def42fd455ea840b1df"
+      "sha256": "b1fcb5a42772fa86b4a1616001c3892cc034cdc31f2c5515a8bed69aabc52a29"
     },
     {
       "file": "feature-appearance-charcoal-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 2120,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 1060.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "appearance controls, charcoal variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 220.875,
-        "width": 348,
+        "y": 212.875,
+        "width": 333,
         "height": 1060.25
       },
-      "sha256": "d3ed768e8288b556ad54d93702d11f45f40d5af677376dbe7f9a786ee8f109e9"
+      "sha256": "dde0d2e0799d68031883fb399ea51b4192571aa48d7e048a68acd99413a1923b"
     },
     {
       "file": "feature-crossfade-charcoal.png",
-      "width": 1164,
+      "width": 1134,
       "height": 368,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 184.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "crossfade controls, charcoal variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 899.5,
-        "width": 582,
+        "width": 567,
         "height": 184.0
       },
-      "sha256": "c55d963d07625536ad094261d32e81ed6823fd0df1c4dfc080986bbf203fcd40"
+      "sha256": "e59d52711c43728b5941cc245bfaf35cf4e0bda09e6855474453542ec3819740"
     },
     {
       "file": "feature-crossfade-charcoal-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 368,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 184.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "crossfade controls, charcoal variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 916.5,
-        "width": 348,
+        "y": 908.5,
+        "width": 333,
         "height": 184.0
       },
-      "sha256": "601dc6576422f298df5359b9a54ff940935d16f831435aa8e5c9c1174acf39f6"
+      "sha256": "9f2fb044f8217cc4e09723d4afe60ad9451d889213e1f6abc2aa04e174efd780"
     },
     {
       "file": "feature-output-charcoal.png",
-      "width": 1164,
+      "width": 1134,
       "height": 404,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 202.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "output controls, charcoal variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 660.5,
-        "width": 582,
+        "width": 567,
         "height": 202.0
       },
-      "sha256": "30bc61f16efc8715a6daefc2f72f62e4b0a9a1c7cd9df1479c3be4bfce3c8f38"
+      "sha256": "44f3300a8e5f9f18d60678097cd29d0a4d4e63ce7b6aea1dbeb6d394a5a7eda5"
     },
     {
       "file": "feature-output-charcoal-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 440,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 220.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "output controls, charcoal variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 659.5,
-        "width": 348,
+        "y": 651.5,
+        "width": 333,
         "height": 220.0
       },
-      "sha256": "a6da46cfa54e333c9ba1af5a3ca95b157b995eff5f4aa0047979ab79c6ea88dc"
+      "sha256": "d8acd23ea70cc0b18518553c44bdbab117ebe84f5509425cbb83ca80c4560466"
     },
     {
       "file": "feature-fx-charcoal.png",
-      "width": 1164,
+      "width": 1134,
       "height": 1572,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 786.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "fx controls, charcoal variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 350,
-        "width": 582,
+        "width": 567,
         "height": 786
       },
-      "sha256": "ff2482199a2f0011439bd2faaa02af3697c32544e94f5658934524987fc730dd"
+      "sha256": "fa79ad940482e2de3b33bc552b803af9261684b5c0ddef45e5f809fcf83e233e"
     },
     {
       "file": "feature-fx-charcoal-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 1648,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 824.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "fx controls, charcoal variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 339,
-        "width": 348,
+        "y": 331,
+        "width": 333,
         "height": 824
       },
-      "sha256": "c23fb71242542eae9ef65418abd2a4d754d1bc3be43e0782935319d3827d0c5c"
+      "sha256": "867b826a5a725d9413f988e176ad1f7207315575e8b81120de609a8c24c67e08"
     },
     {
       "file": "feature-dj-charcoal.png",
@@ -530,7 +530,7 @@
         "width": 82.59375,
         "height": 100
       },
-      "sha256": "72fbfc34c068d03438dc57637e424fc45e37535f0e3a4a9c1150bf4ee3bab486"
+      "sha256": "b283dbf201bf0e7c6ec71d3bf2c3b5440315e7815dd0d98cb90eba6fe3deadc6"
     },
     {
       "file": "feature-dj-charcoal-mobile.png",
@@ -546,39 +546,39 @@
         "width": 82.59375,
         "height": 100
       },
-      "sha256": "99355bb319dbdcc6e34f80816864b12b53807526baffa9058bcb503879152134"
+      "sha256": "530d860e976251f99e054b34a584f7125af807fa5a90b71f4bd2252cd0b6065f"
     },
     {
       "file": "feature-shortcuts-charcoal.png",
-      "width": 1164,
+      "width": 1134,
       "height": 1366,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 683.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "shortcuts controls, charcoal variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 349.25,
-        "width": 582,
+        "width": 567,
         "height": 683.5
       },
-      "sha256": "580024e68486dcd91fdd7627b20cfb92e898cce9903a957b92f2bbdf22b6678b"
+      "sha256": "28aafbf738aa9f8af8ef5f47cf4fb3390452f12be35c43756d924e2dbb58bbce"
     },
     {
       "file": "feature-shortcuts-charcoal-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 1366,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 683.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "shortcuts controls, charcoal variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 357.25,
-        "width": 348,
+        "y": 349.25,
+        "width": 333,
         "height": 683.5
       },
-      "sha256": "8c145ffe43c9cc3a1e53d477b5d8d16a65fdb6f18dd022313c64923f8380f439"
+      "sha256": "43f6be88d4b97fc9dce7c5546f4f0f447bdc3f29300be38822df7058d81e3f32"
     },
     {
       "file": "feature-tempo-light.png",
@@ -594,7 +594,7 @@
         "width": 702,
         "height": 348
       },
-      "sha256": "4ad35b53a4509e547f9b8c7e92290378e78272959b416929ba3fb4097f8a547f"
+      "sha256": "78c8b6e99e84e909556b4b8d1cb14f8766b41b8711ed4c4a8d320efea8507134"
     },
     {
       "file": "feature-tempo-light-mobile.png",
@@ -610,7 +610,7 @@
         "width": 348,
         "height": 436
       },
-      "sha256": "fd0a6e03c875024ff1b7ac3202d4131d1f72b9ff44da35049e10b81858701628"
+      "sha256": "be22ac217848f11648ef62d46259f15faa7632abff027d613c7f85e6b95e0342"
     },
     {
       "file": "feature-pitch-light.png",
@@ -626,7 +626,7 @@
         "width": 702,
         "height": 396
       },
-      "sha256": "35a71c3b7b65cf3421e570528d789bb12d934cd17482f38255726200dbd282b4"
+      "sha256": "de454f139f05c7121ac4e52a4ffd2b7067ac6c82ee0d269360496ed279e0bd8b"
     },
     {
       "file": "feature-pitch-light-mobile.png",
@@ -642,167 +642,167 @@
         "width": 348,
         "height": 484
       },
-      "sha256": "cb327c3c2bfe7be2c90ab0e2dd40227dab66706b36ffcf5016865d0a379ca4d8"
+      "sha256": "0ecc6f008ce11ca3ade7945f7599539b434f09863c70b4f3b543001fb851eb46"
     },
     {
       "file": "feature-saved-light.png",
-      "width": 1164,
+      "width": 1134,
       "height": 416,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 208.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "saved controls, light variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 565.5,
-        "width": 582,
+        "width": 567,
         "height": 208.0
       },
-      "sha256": "3a41f7a1d3f14f598c05e89409bed20cf3a05f450aa5e79f25f3fc26a8503e10"
+      "sha256": "18b912961e135a01e47a6da8c411c19f53f3dede4a624b6e7016ca4ffd100839"
     },
     {
       "file": "feature-saved-light-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 512,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 256.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "saved controls, light variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 549.5,
-        "width": 348,
+        "y": 541.5,
+        "width": 333,
         "height": 256.0
       },
-      "sha256": "d4d3b45434ae15cc00f47d3ce733682966256ea23dfd4feacf49e0d1490fee86"
+      "sha256": "eb3bfbada66fa07b05b0b25b7d7e8723793eb2bb2208ba2fa7331778067b27a0"
     },
     {
       "file": "feature-appearance-light.png",
-      "width": 1164,
+      "width": 1134,
       "height": 1224,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 612.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "appearance controls, light variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 367.875,
-        "width": 582,
+        "width": 567,
         "height": 612.25
       },
-      "sha256": "f1f8c4de82d851e5a128470edfbf208699b2f260ea6086189a687b5e65856c03"
+      "sha256": "24ae523ee592f4af5c0a8f363f88b6f6bc7bcd858fdca6c53e731a0fd97d99af"
     },
     {
       "file": "feature-appearance-light-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 2120,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 1060.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "appearance controls, light variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 168.875,
-        "width": 348,
+        "y": 160.875,
+        "width": 333,
         "height": 1060.25
       },
-      "sha256": "d4f6bdef8cdc0342d67c5876da0f3e70105a7ab341d2cfbd09524d3a5ffb69ed"
+      "sha256": "8a61ce20cabc66730a92f0fe4be655770ae666b91133ab3d55b824ad4b3c6ebf"
     },
     {
       "file": "feature-crossfade-light.png",
-      "width": 1164,
+      "width": 1134,
       "height": 368,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 184.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "crossfade controls, light variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 830.5,
-        "width": 582,
+        "width": 567,
         "height": 184.0
       },
-      "sha256": "2faa9bedd78a919b97ed18c71e9595a8f4c15371e019a528f26df6ff67aeb38b"
+      "sha256": "86a018c2a88ac46adc08305d5d9035cc7a40d96f5d12df49e5e266788c49edc7"
     },
     {
       "file": "feature-crossfade-light-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 368,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 184.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "crossfade controls, light variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 864.5,
-        "width": 348,
+        "y": 856.5,
+        "width": 333,
         "height": 184.0
       },
-      "sha256": "ace4149757a1a71778ffca21963dbb73e8e5a1dab148be36d210ac38478b983c"
+      "sha256": "9a66eeb4903a4b393545d890b5ff6bed03c5f048bd4be721fc49019ab6866f98"
     },
     {
       "file": "feature-output-light.png",
-      "width": 1164,
+      "width": 1134,
       "height": 404,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 202.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "output controls, light variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 591.5,
-        "width": 582,
+        "width": 567,
         "height": 202.0
       },
-      "sha256": "534b3fabc199cddf3c5bebe62288893174ffd4267104515daf7e6f786f6eb13a"
+      "sha256": "dfccf67532515b12f5efaabbc02052f115d27dbb385b9fe2f01826b3eb4e3565"
     },
     {
       "file": "feature-output-light-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 440,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 220.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "output controls, light variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 607.5,
-        "width": 348,
+        "y": 599.5,
+        "width": 333,
         "height": 220.0
       },
-      "sha256": "74f45ba0a7609e7ca264a2aaee2fb03f947f1b13437a76dde51a33670f2e1201"
+      "sha256": "0e44e4cf9474d0b1651a21d2781a40561a82a55e6ad313549cf147558071d58a"
     },
     {
       "file": "feature-fx-light.png",
-      "width": 1164,
+      "width": 1134,
       "height": 1604,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 802.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "fx controls, light variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 273,
-        "width": 582,
+        "width": 567,
         "height": 802
       },
-      "sha256": "3c2c71c8b09d3482d1db5773b20c8a3f83aa061d0fb16dea20c069fa1a7f83e8"
+      "sha256": "dcf2f2170135fcf6a5c933c0bf8610fc0e1e9fb77f3c0be19b84c68214224db5"
     },
     {
       "file": "feature-fx-light-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 1680,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 840.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "fx controls, light variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 279,
-        "width": 348,
+        "y": 271,
+        "width": 333,
         "height": 840
       },
-      "sha256": "b34486805e4419ead516514afb21a45e8393a7fc0f0d7acfc6e6ac652a351a41"
+      "sha256": "42b41048d7fa384a6390369cc2df0d27ae3581704dfdca0cf4b335a04ceefbf2"
     },
     {
       "file": "feature-dj-light.png",
@@ -818,7 +818,7 @@
         "width": 82.59375,
         "height": 100
       },
-      "sha256": "36f7f99c8d212377552c12a8b2fa54e1dfddbf381f8606ef21f476602955cf48"
+      "sha256": "24b6cf8f9f8eea02e2b861146f03e9cca8bdca002b385504ff14429498970f9b"
     },
     {
       "file": "feature-dj-light-mobile.png",
@@ -834,39 +834,39 @@
         "width": 82.59375,
         "height": 100
       },
-      "sha256": "38dc76f9ebe631f68803357cb61d968eefe9845b1b11dc05523d7e124d2c8acc"
+      "sha256": "83d22b37fb7da94e8faa200b8f32a936f0dc23b59d773ed45c2e66a6138d5b59"
     },
     {
       "file": "feature-shortcuts-light.png",
-      "width": 1164,
+      "width": 1134,
       "height": 1366,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 683.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "shortcuts controls, light variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 349.25,
-        "width": 582,
+        "width": 567,
         "height": 683.5
       },
-      "sha256": "de50bd85bffc7e6b18c5319cefb401c02856cedfdcc587b0a77a77f2a3a3cdee"
+      "sha256": "a2be9ae3a5c774b78fb78fdce69830e1b415212565a85ceddbbab37a3361c606"
     },
     {
       "file": "feature-shortcuts-light-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 1366,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 683.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "shortcuts controls, light variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 357.25,
-        "width": 348,
+        "y": 349.25,
+        "width": 333,
         "height": 683.5
       },
-      "sha256": "17db91f6eb9a923f2822dceff4318bc197e6e06fef2930ba8b74783d67b6faa6"
+      "sha256": "9f6ddf3b6d9441757b69a5c06ef52d44d66b05772d12b03f7d71ad194a35327a"
     },
     {
       "file": "feature-tempo-oled.png",
@@ -882,7 +882,7 @@
         "width": 702,
         "height": 348
       },
-      "sha256": "d60c0bf8e6e1468d1c1c0f6743a903c4c2122e755e2b723c78c00617fe624532"
+      "sha256": "51fe395d3d24e04ade23ad06e8d7a4217155b333e6f1f74c37a00417db5da486"
     },
     {
       "file": "feature-tempo-oled-mobile.png",
@@ -898,7 +898,7 @@
         "width": 348,
         "height": 436
       },
-      "sha256": "b6da1cbd3845feaa9536cf22b1b54360a1b6113b4a530d432128815b7642315c"
+      "sha256": "416b62a8d9fe17a85ae82d4da3b5012560d886b775b4b0451dbcb3367034299c"
     },
     {
       "file": "feature-pitch-oled.png",
@@ -914,7 +914,7 @@
         "width": 702,
         "height": 396
       },
-      "sha256": "7a9c2b4ed274e9ff6c1be00b641c1694b28eff63a5af8674faa26c95673fa4c5"
+      "sha256": "86dab952c5985bd25ea1f406ca4b72ae18c294f71ae973311be444e776de9ebc"
     },
     {
       "file": "feature-pitch-oled-mobile.png",
@@ -930,167 +930,167 @@
         "width": 348,
         "height": 484
       },
-      "sha256": "bfc435e96d5816efb432d906f7d11d334369336bec79120b78292a9461ed1bb2"
+      "sha256": "7a51ce6512b078566f813b8daf668271f2838ffc1fbf81f03c90830514357d7d"
     },
     {
       "file": "feature-saved-oled.png",
-      "width": 1164,
+      "width": 1134,
       "height": 416,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 208.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "saved controls, oled variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 565.5,
-        "width": 582,
+        "width": 567,
         "height": 208.0
       },
-      "sha256": "dc04ff361f2a86ad1a0e6d578918c0689e09ff98e3697884ead9617ba15fbeb2"
+      "sha256": "d808a1d85b308269fee9ba07e3b918455821aa5b7d7f6f0453f7299ffa2ebfef"
     },
     {
       "file": "feature-saved-oled-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 512,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 256.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "saved controls, oled variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 549.5,
-        "width": 348,
+        "y": 541.5,
+        "width": 333,
         "height": 256.0
       },
-      "sha256": "fba2888d8d2aef6dc9ec0bfe2022e6dd51c2baa475bc54f7682c961a17cf8a81"
+      "sha256": "9c3b489b9b019b076601de12887394b40ce500e5fa419e0dce0465e40ee0db50"
     },
     {
       "file": "feature-appearance-oled.png",
-      "width": 1164,
+      "width": 1134,
       "height": 1224,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 612.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "appearance controls, oled variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 367.875,
-        "width": 582,
+        "width": 567,
         "height": 612.25
       },
-      "sha256": "1e6da8a0d78f012eec606197d89882da0bcdda7e5344018242e9a0e483034e27"
+      "sha256": "f5f9dbc44ca9e2891628686c582a6a6dabe3815b2e3c86b6c8fa14c028931a10"
     },
     {
       "file": "feature-appearance-oled-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 2120,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 1060.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "appearance controls, oled variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 168.875,
-        "width": 348,
+        "y": 160.875,
+        "width": 333,
         "height": 1060.25
       },
-      "sha256": "1a54da0952716decf54d63bdc3a40867e51897dc7251383785757ff5a371a645"
+      "sha256": "32089d671f0d72ff209f88dabaebeae7f9fa7d86d3c30a447e38463a80941cb9"
     },
     {
       "file": "feature-crossfade-oled.png",
-      "width": 1164,
+      "width": 1134,
       "height": 368,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 184.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "crossfade controls, oled variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 830.5,
-        "width": 582,
+        "width": 567,
         "height": 184.0
       },
-      "sha256": "2964d84902a3fe4831c8a9a7dc308d52923a3b13f045a8f431c23794bc4f745a"
+      "sha256": "95a9f45781787d4f1106f071acbea1e09ce835a632773251e52f15f6b5656bad"
     },
     {
       "file": "feature-crossfade-oled-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 368,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 184.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "crossfade controls, oled variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 864.5,
-        "width": 348,
+        "y": 856.5,
+        "width": 333,
         "height": 184.0
       },
-      "sha256": "0e5e846b550c26c5f164548e2adca06e2d11808b853b696f1b9c1a713f9c9486"
+      "sha256": "9755a65526b85b5be04d212334f1f62b919b87e4501339cf8222faef7f6cdd27"
     },
     {
       "file": "feature-output-oled.png",
-      "width": 1164,
+      "width": 1134,
       "height": 404,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 202.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "output controls, oled variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 591.5,
-        "width": 582,
+        "width": 567,
         "height": 202.0
       },
-      "sha256": "bb895a9140a48f96c5eceed2ee3e191e9bd2af9bf4eacf1f7f7166cf318c766c"
+      "sha256": "701db9346bd005595123e3395f50d8c28f3d36ea69e9e8448dec516795b4d0ab"
     },
     {
       "file": "feature-output-oled-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 440,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 220.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "output controls, oled variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 607.5,
-        "width": 348,
+        "y": 599.5,
+        "width": 333,
         "height": 220.0
       },
-      "sha256": "f05faebd3b56cf2b77d64c900991e220dfa792694491f22f7238ad41ed85bec1"
+      "sha256": "1810892d6c178b0e9564850e603224350e1fd065d5f5ac317e399ad426370f5b"
     },
     {
       "file": "feature-fx-oled.png",
-      "width": 1164,
+      "width": 1134,
       "height": 1604,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 802.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "fx controls, oled variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 273,
-        "width": 582,
+        "width": 567,
         "height": 802
       },
-      "sha256": "4f8dcacbf9e79d3b8d1a4daaa4fd12db2fea41204065cec011b5500011e7410b"
+      "sha256": "8b127b750eb007a1065ad06de95a61d0435201fde83018904c46cc9caf8bd64e"
     },
     {
       "file": "feature-fx-oled-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 1680,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 840.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "fx controls, oled variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 279,
-        "width": 348,
+        "y": 271,
+        "width": 333,
         "height": 840
       },
-      "sha256": "9d1358b80561ea4a98ad09cb598a1159cb6d65cdfce6797988408db1fd56cf50"
+      "sha256": "9c284beb5ba79c06b286049bab4b91b28f6602eb43618c8902550938c1f0b897"
     },
     {
       "file": "feature-dj-oled.png",
@@ -1106,7 +1106,7 @@
         "width": 82.59375,
         "height": 100
       },
-      "sha256": "35831732457b645bc609223909f35933911fa447c108ede41a13c2fd3263b992"
+      "sha256": "1614faed4e40442a64eee50aaf147b5a1fa6c780a89ddaf12420b8b2f710c18d"
     },
     {
       "file": "feature-dj-oled-mobile.png",
@@ -1122,39 +1122,39 @@
         "width": 82.59375,
         "height": 100
       },
-      "sha256": "b62f2df2daa1900d962a9a0796f2ba9730cced5e6fd086249298e3d2a642262e"
+      "sha256": "95948d823f668c7de012f6e55c86410142c5cdbd67b9d06cab052b096d281ef2"
     },
     {
       "file": "feature-shortcuts-oled.png",
-      "width": 1164,
+      "width": 1134,
       "height": 1366,
-      "cssWidth": 582.0,
+      "cssWidth": 567.0,
       "cssHeight": 683.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "shortcuts controls, oled variant at 1440px; playback paused or not started.",
       "clip": {
         "x": 427,
         "y": 349.25,
-        "width": 582,
+        "width": 567,
         "height": 683.5
       },
-      "sha256": "e57e426f005b5180901ecbb65ddd1aaa94c5d86ed4f274c152f007d4048351fa"
+      "sha256": "26cd818420679505351aa5c49ba1cb39194707c166a38774bdf95a601c786bc9"
     },
     {
       "file": "feature-shortcuts-oled-mobile.png",
-      "width": 696,
+      "width": 666,
       "height": 1366,
-      "cssWidth": 348.0,
+      "cssWidth": 333.0,
       "cssHeight": 683.0,
       "url": "https://soundcloud.com/sewerslvt/bring-me-the-horizon-drown-sewerslvt-remix",
       "state": "shortcuts controls, oled variant at 390px; playback paused or not started.",
       "clip": {
         "x": 19,
-        "y": 357.25,
-        "width": 348,
+        "y": 349.25,
+        "width": 333,
         "height": 683.5
       },
-      "sha256": "9457ee62e2259711d2cff789eb53f1eba2c7fc6fc48177e051fba3277fa149b4"
+      "sha256": "9a186a8104f44138ead6047b4fb7f2938402a0b01a4413da1f9c45f4bf067376"
     },
     {
       "file": "feature-mixer-charcoal.png",
@@ -1162,7 +1162,7 @@
       "height": 1948,
       "cssWidth": 1002.0,
       "cssHeight": 974.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/mixer/",
       "state": "mixer controls, charcoal variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 49,
@@ -1170,7 +1170,7 @@
         "width": 1002,
         "height": 974.453125
       },
-      "sha256": "5a4fc946369e216a216ea61cb5dd98094c1c850b3b01d4798e4e740fa43dcf3a"
+      "sha256": "86de34c3b309e7a110f8eba33326f11d6493778d2de1aa1e5666b1a25e821619"
     },
     {
       "file": "feature-mixer-charcoal-mobile.png",
@@ -1178,7 +1178,7 @@
       "height": 2368,
       "cssWidth": 366.0,
       "cssHeight": 1184.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/mixer/",
       "state": "mixer controls, charcoal variant at 390px; playback paused or not started.",
       "clip": {
         "x": 12,
@@ -1186,7 +1186,7 @@
         "width": 366,
         "height": 2210.25
       },
-      "sha256": "f96bf7ce9f4df0ad9c6781aabefaf778d8acd42428d841edae664880191fa6ab"
+      "sha256": "cb5534ace952a9f4826f4624d5f6c807b6cfc15aeff23b739dd3a9f9f069e288"
     },
     {
       "file": "feature-mixer-light.png",
@@ -1194,7 +1194,7 @@
       "height": 1948,
       "cssWidth": 1002.0,
       "cssHeight": 974.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/mixer/",
       "state": "mixer controls, light variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 49,
@@ -1202,7 +1202,7 @@
         "width": 1002,
         "height": 974.453125
       },
-      "sha256": "345ddc70d7cbd8041d92a42fdb5699765a88ade5a69ccd17059904a73e6b0add"
+      "sha256": "3a0c0605883cdcb71c29719affae80e5afb071bc094b7d0b3a599a6ebd971214"
     },
     {
       "file": "feature-mixer-light-mobile.png",
@@ -1210,7 +1210,7 @@
       "height": 2368,
       "cssWidth": 366.0,
       "cssHeight": 1184.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/mixer/",
       "state": "mixer controls, light variant at 390px; playback paused or not started.",
       "clip": {
         "x": 12,
@@ -1218,7 +1218,7 @@
         "width": 366,
         "height": 2210.25
       },
-      "sha256": "ddc6f33ce8a29581989cc8bff6dc1f3c0d7d6fe4de4d92be5faa656507b3f857"
+      "sha256": "231a2068d873d761453d03716888dcc94509dc864e98d38a370caee180a5f65a"
     },
     {
       "file": "feature-mixer-oled.png",
@@ -1226,7 +1226,7 @@
       "height": 1948,
       "cssWidth": 1002.0,
       "cssHeight": 974.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/mixer/",
       "state": "mixer controls, oled variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 49,
@@ -1234,7 +1234,7 @@
         "width": 1002,
         "height": 974.453125
       },
-      "sha256": "3826c7d75aadbd75175b4a48daf9666b681974a2a74f037761ff6007bb92e12c"
+      "sha256": "a1618a5c111b5f93c7eb8b0ca1f79e50701640be1fe1bb56c682897b231b67de"
     },
     {
       "file": "feature-mixer-oled-mobile.png",
@@ -1242,7 +1242,7 @@
       "height": 2368,
       "cssWidth": 366.0,
       "cssHeight": 1184.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/mixer/",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/mixer/",
       "state": "mixer controls, oled variant at 390px; playback paused or not started.",
       "clip": {
         "x": 12,
@@ -1250,7 +1250,7 @@
         "width": 366,
         "height": 2210.25
       },
-      "sha256": "bbfc0031171e282153da01785ac88d12aab3079c0c506f7a1aff209b92967709"
+      "sha256": "acee8b7eabbb124684b7aefd628b1ba9d24c29a5c2c86cb042a813bc71dfac9c"
     },
     {
       "file": "feature-shared-charcoal.png",
@@ -1258,7 +1258,7 @@
       "height": 1228,
       "cssWidth": 994.0,
       "cssHeight": 614.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, charcoal variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 53,
@@ -1266,7 +1266,7 @@
         "width": 994,
         "height": 614.375
       },
-      "sha256": "384df19bf54dd49b28189019443f5371da687d1cac0bf1aa41a2384d7805e571"
+      "sha256": "d0621dc42d5525a52a0fc5abfba35d9a4f2778872cd31dc3220d21b31b0f99b5"
     },
     {
       "file": "feature-shared-charcoal-mobile.png",
@@ -1274,7 +1274,7 @@
       "height": 1794,
       "cssWidth": 340.0,
       "cssHeight": 897.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, charcoal variant at 390px; playback paused or not started.",
       "clip": {
         "x": 25,
@@ -1282,7 +1282,7 @@
         "width": 340,
         "height": 897.15625
       },
-      "sha256": "d43984551b7e14be8a111536181865bc436bb79265c1342ba129ec038adaa614"
+      "sha256": "a9b4e4445c2b0c87a8842d0360b8b1dd0453eb853cfba54b85a0751e3f4cc9e9"
     },
     {
       "file": "feature-shared-light.png",
@@ -1290,7 +1290,7 @@
       "height": 1228,
       "cssWidth": 994.0,
       "cssHeight": 614.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, light variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 53,
@@ -1298,7 +1298,7 @@
         "width": 994,
         "height": 614.375
       },
-      "sha256": "4dc03c42a031e4d2e9a0a668b23eac47eaaf749edb6ccc39acb9041c442cef9d"
+      "sha256": "38c5be82007133d03827962b95df5db951022e4ea06350e2a72fe0fec599f92c"
     },
     {
       "file": "feature-shared-light-mobile.png",
@@ -1306,7 +1306,7 @@
       "height": 1794,
       "cssWidth": 340.0,
       "cssHeight": 897.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, light variant at 390px; playback paused or not started.",
       "clip": {
         "x": 25,
@@ -1314,7 +1314,7 @@
         "width": 340,
         "height": 897.15625
       },
-      "sha256": "cbc90f43f7be385e3f8a3955b3340b99766833bd0065ac0fdf86e45b450f9edc"
+      "sha256": "94b399037618efd80b95363b559c42174fe72372ddcc7b25175e5811f399f3fe"
     },
     {
       "file": "feature-shared-oled.png",
@@ -1322,7 +1322,7 @@
       "height": 1228,
       "cssWidth": 994.0,
       "cssHeight": 614.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, oled variant at 1100px; playback paused or not started.",
       "clip": {
         "x": 53,
@@ -1330,7 +1330,7 @@
         "width": 994,
         "height": 614.375
       },
-      "sha256": "b3a41a6640d8f64435b25eeaab32b5e684d2687bec13713acf2398138b7967c1"
+      "sha256": "b441f01f667d9bf753293121df736abb86e62bc8d378be8b75391339dc669d98"
     },
     {
       "file": "feature-shared-oled-mobile.png",
@@ -1338,7 +1338,7 @@
       "height": 1794,
       "cssWidth": 340.0,
       "cssHeight": 897.0,
-      "url": "http://127.0.0.1:57943/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
+      "url": "http://127.0.0.1:63057/soundcloud-track-control/share/#sct=SCT1.eyJ2IjoxLCJ0cmFjayI6Ii9zZXdlcnNsdnQvYnJpbmctbWUtdGhlLWhvcml6b24tZHJvd24tc2V3ZXJzbHZ0LXJlbWl4IiwiZHVyYXRpb24iOjQ5Ni41MDM1NTk5OTk5OTk4LCJwb2ludHMiOlt7InQiOjAsInIiOjEsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsInIiOjAuNzUsImQiOjEyNCwiYyI6InNtb290aCJ9LHsidCI6MzcyLCJyIjowLjksImQiOjE2NiwiYyI6InNtb290aCJ9XSwicGl0Y2giOiJuYXR1cmFsIiwia2V5U2hpZnQiOi0zLCJwaXRjaFBvaW50cyI6W3sidCI6MCwiayI6LTMsImQiOjAsImMiOiJpbnN0YW50In0seyJ0IjoxNjYsImsiOjAsImQiOjIwLCJjIjoic21vb3RoIn0seyJ0IjozNzIsImsiOjIsImQiOjIwLCJjIjoic21vb3RoIn1dfQ",
       "state": "shared controls, oled variant at 390px; playback paused or not started.",
       "clip": {
         "x": 25,
@@ -1346,7 +1346,7 @@
         "width": 340,
         "height": 897.15625
       },
-      "sha256": "f1218280849c2734e73aa3359f63e416ba0dc81d02cfe11c5a55fa5cc8b80f27"
+      "sha256": "6874cd390e16cc5b28e1a8c655f644e709a8827722c63101255908c6a22ab72f"
     },
     {
       "file": "feature-set-charcoal.png",
@@ -1354,10 +1354,10 @@
       "height": 1366,
       "cssWidth": 1036.0,
       "cssHeight": 683.0,
-      "url": "http://127.0.0.1:54010/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:59318/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. charcoal at 1100px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "3e2af219af3aadd55e585b8f44c905b4a2b658ca718bd9dc09d7710d8d11ead3"
+      "sha256": "395feb7975f1642bcc45f10ddf33a077872ab2be71346c2b60cb65d52784f0aa"
     },
     {
       "file": "feature-set-charcoal-mobile.png",
@@ -1365,10 +1365,10 @@
       "height": 2348,
       "cssWidth": 354.0,
       "cssHeight": 1174.0,
-      "url": "http://127.0.0.1:54010/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:59318/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. charcoal at 390px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "98bbbeb02ad8f853453844f60c7f647da346026fa9f720fe604d55ddc59f50a0"
+      "sha256": "3b96aa92d8a8bf7faa1966a9428205486d16e51d54db433a8266c9c3fea53189"
     },
     {
       "file": "feature-set-light.png",
@@ -1376,10 +1376,10 @@
       "height": 1366,
       "cssWidth": 1036.0,
       "cssHeight": 683.0,
-      "url": "http://127.0.0.1:54010/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:59318/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. light at 1100px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "7c2367b45edc6a4b90d2cdf5d5672d9c72de98517560509badcaa2d16b376790"
+      "sha256": "d8e4579a6e3191edba6473a3e478755ce0012597d7eb1e4e934c560d830abb35"
     },
     {
       "file": "feature-set-light-mobile.png",
@@ -1387,10 +1387,10 @@
       "height": 2348,
       "cssWidth": 354.0,
       "cssHeight": 1174.0,
-      "url": "http://127.0.0.1:54010/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:59318/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. light at 390px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "55de3d8d43f4f2ba256bba8d6e659ef766ae03d5c646bd2886d4d0592d5c4519"
+      "sha256": "8f00874a16948d4c0f712b1534007574db26ee5857a8b2cca49941c3930d1c14"
     },
     {
       "file": "feature-set-oled.png",
@@ -1398,10 +1398,10 @@
       "height": 1366,
       "cssWidth": 1036.0,
       "cssHeight": 683.0,
-      "url": "http://127.0.0.1:54010/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:59318/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. oled at 1100px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "187c13007974f30a9dc844082471428b6ee7c10f611f3c8b6eace8649cdab325"
+      "sha256": "10ee456d66407db44733f8d6d0229a0210d672d03bc481c85c1a2c158ca94fff"
     },
     {
       "file": "feature-set-oled-mobile.png",
@@ -1409,10 +1409,10 @@
       "height": 2348,
       "cssWidth": 354.0,
       "cssHeight": 1174.0,
-      "url": "http://127.0.0.1:54010/soundcloud-track-control/set/",
+      "url": "http://127.0.0.1:59318/soundcloud-track-control/set/",
       "state": "Two real public tracks added through the set editor, using a test-only CORS relay to the public resolver; first at 0.9x, second at -3 st; 5 second crossfade. oled at 390px. No render submitted or audio played.",
       "clip": null,
-      "sha256": "ae5f0e753564617d04f60a0f3d4ed49138f738686e134822bceecff4a597be0f"
+      "sha256": "843c441619581239657d9fb7dca1278c443cda1d1bb05e9b61f5253838ac038f"
     }
   ],
   "pageErrors": [],
@@ -1466,7 +1466,7 @@
   "audio": {
     "media": [
       {
-        "time": 0.409136,
+        "time": 1.901335,
         "readyState": 4,
         "duration": 496.5035599999998,
         "paused": true,
@@ -1485,7 +1485,7 @@
   "sharedAudio": {
     "media": [
       {
-        "time": 0.361866,
+        "time": 0.43572,
         "readyState": 4,
         "duration": 496.5035599999996,
         "paused": true,

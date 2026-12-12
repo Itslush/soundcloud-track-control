@@ -831,6 +831,11 @@ test('unity spectrum is a side tap and survives DSP meter closure without rerout
   assert.equal(analyser.connections.size, 0);
   f.audio.dispatchEvent(new Event('seeking'));
   assert.ok(output.connections.has(sink) && output.connections.has(analyser));
+  f.mediaSource.disconnect();
+  assert.ok(!output.connections.has(analyser));
+  f.mediaSource.connect(sink);
+  f.api.readSpectrum();
+  assert.ok(output.connections.has(sink) && output.connections.has(analyser));
   f.api.setFx({ bassDb: 3, filter: 0, space: 0, room: 'room', softClip: false });
   assert.equal(f.context.analysers.length, 1);
   f.api.dspSnapshot(f.audio);

@@ -326,6 +326,14 @@ export function createTempoEditorPlayback(api, view) {
     value,
     playbackSchedule,
     changeTrack,
+    savePreviewReturn() {
+      const saved = { key, active, profile, suspended, keyOverride, suggestionSnapshot };
+      return () => {
+        if (key !== saved.key) return;
+        ({ active, profile, suspended, keyOverride, suggestionSnapshot } = saved);
+        view.syncControls();
+      };
+    },
     activateSaved,
     applyOnce,
     stop,
