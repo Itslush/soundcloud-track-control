@@ -1,3 +1,4 @@
+import { onPreviewPlaying } from '../appearance/story-player.js';
 import { createMixerShortcut } from '../soundcloud/mixer-shortcut.js';
 import { buildSliderTicks, clampRate, createInlineExtras, formatRate, migrateTrackStorage, parseTrackKey, readCrossfadeNextSettings, readKeepPitch, readKeepTempo, resolveNextTrackState } from './inline-extras.js';
 import { readPeakProtection } from '../audio/pitch-quality.mjs';
@@ -44,6 +45,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   const SAVED_STORAGE = 'soundcloud.tempo.applySaved', STYLE_STORAGE = 'soundcloud.tempo.controlStyle', SHOW_KEY_STORAGE = 'soundcloud.tempo.showKey', KEY_SHIFT_STORAGE = 'soundcloud.tempo.keyShift';
   const TRACK_LINK = '.playControls__soundBadge .playbackSoundBadge__titleLink';
   const { references, discover, isAudio, applyNative, installGuards, supportsPitch } = createMediaGuards({
+    onPlaying: onPreviewPlaying,
     apply,
     handleShortcut: (event) => extras?.handleShortcut(event) ?? false,
     readUI: () => ui,

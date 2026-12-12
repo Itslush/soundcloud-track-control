@@ -1,5 +1,5 @@
 // Fluid Floating Optical Liquid Glass Player Dock + Dedicated Ultra-Compact Mini-Player
-// Tier 1 (>= 1420px): Mathematically dead-centered transport (0px offset across all Tempo styles), expanding track metadata, max-width 1380px
+// Tier 1 (>= 1420px): Mathematically dead-centered transport (0px offset across all Tempo styles), expanding track metadata, max-width 1624px
 // Tier 2 (780-1419px): Sleek 2-row studio console (Full expanding Now Playing + Transport top, Timeline + Tempo bottom)
 // Tier 3 (561-779px): Compact 3-row studio deck synced with slim left rail
 // Tier 4 (<= 560px width OR <= 430px height): Dedicated centered Mini-Player (hides header & page UI, keeps ambient FX)
@@ -13,7 +13,7 @@ export function buildRevampDockCss(lightUi, host) {
         right: 14px !important;
         bottom: 0 !important;
         width: auto !important;
-        max-width: 1380px !important;
+        max-width: 1624px !important;
         height: auto !important;
         margin-inline: auto !important;
         border-radius: 20px !important;
@@ -62,7 +62,7 @@ export function buildRevampDockCss(lightUi, host) {
         pointer-events: none;
         z-index: 0 !important;
       }
-      ${host}[data-tempo-solid-player="true"] .playControls__bg.playControls__bg {
+      ${host}:is([data-tempo-solid-player="true"], [data-tempo-glass-off]) .playControls__bg.playControls__bg {
         background: var(--tempo-revamp-surface) !important;
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;

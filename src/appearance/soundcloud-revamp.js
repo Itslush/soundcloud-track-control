@@ -49,7 +49,8 @@ export function buildRevampCss() {
         --tempo-play-fg: var(--tempo-revamp-ink);
 
         /* 4 selectable charles-liquid-glass optical presets (scaled live by --tempo-glass-i: 0..2) */
-        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 58%, transparent);
+        --tempo-bar-alpha: 58%;
+        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) var(--tempo-bar-alpha), transparent);
         --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 64%, transparent);
         --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 54%, transparent);
         --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 68%, transparent);
@@ -76,7 +77,7 @@ export function buildRevampCss() {
         --tempo-revamp-filter-panel: url(#tempo-crystal-panel) blur(calc(7px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-glass="prism"] {
-        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 48%, transparent);
+        --tempo-bar-alpha: 48%;
         --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 54%, transparent);
         --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 46%, transparent);
         --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 60%, transparent);
@@ -92,7 +93,7 @@ export function buildRevampCss() {
         --tempo-revamp-filter-panel: url(#tempo-prism-panel) blur(calc(4px * var(--tempo-glass-i, 1))) saturate(calc(100% + 85% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-glass="dome"] {
-        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 60%, transparent);
+        --tempo-bar-alpha: 60%;
         --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 66%, transparent);
         --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 58%, transparent);
         --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 72%, transparent);
@@ -107,7 +108,7 @@ export function buildRevampCss() {
         --tempo-revamp-filter-panel: url(#tempo-dome-panel) blur(calc(6.5px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-glass="frost"] {
-        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 56%, transparent);
+        --tempo-bar-alpha: 56%;
         --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 62%, transparent);
         --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 54%, transparent);
         --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 68%, transparent);
@@ -132,7 +133,7 @@ export function buildRevampCss() {
         --tempo-input-bg: color-mix(in srgb, var(--tempo-revamp-surface) 100%, #ffffff);
         --tempo-card-bg: var(--tempo-revamp-surface);
         --tempo-card-bg-hover: color-mix(in srgb, var(--tempo-revamp-ink) 3%, var(--tempo-revamp-surface));
-        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) 66%, transparent);
+        --tempo-revamp-glass-bar: color-mix(in srgb, var(--tempo-revamp-surface) calc(var(--tempo-bar-alpha) + 8%), transparent);
         --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 72%, transparent);
         --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 68%, transparent);
         --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 78%, transparent);
@@ -174,7 +175,7 @@ export function buildRevampCss() {
         --tempo-card-bg: #ffffff;
         --tempo-card-bg-hover: color-mix(in srgb, var(--tempo-revamp-ink) 3%, #ffffff);
         --tempo-play-fg: var(--tempo-revamp-ink);
-        --tempo-revamp-glass-bar: color-mix(in srgb, #ffffff 86%, transparent);
+        --tempo-revamp-glass-bar: color-mix(in srgb, #ffffff calc(var(--tempo-bar-alpha) + 20%), transparent);
         --tempo-revamp-glass-panel: color-mix(in srgb, #ffffff 93%, transparent);
         --tempo-revamp-rim: rgb(255 255 255 / 80%);
         --tempo-revamp-shadow-dock: inset 0 1px 0 var(--tempo-revamp-rim), 0 12px 32px rgb(15 23 42 / 14%), 0 2px 6px rgb(15 23 42 / 8%);
@@ -238,7 +239,7 @@ export function buildRevampCss() {
         ${host} body { padding-left: var(--tempo-rail-w, 224px) !important; }
         ${host} .l-container:not(.header__inner):not(.playControls__wrapper) {
           width: 100% !important;
-          max-width: 1436px !important;
+          max-width: 1680px !important;
           min-width: 0 !important;
           margin-inline: auto !important;
           padding-inline: clamp(14px, 2.2vw, 28px) !important;
@@ -314,6 +315,7 @@ export function buildRevampCss() {
           width: 100% !important;
           background: transparent !important;
         }
+        ${host} :is(.header__left, .header__middle, .header__right) { flex-shrink: 0 !important; }
         ${host} .header__logo { width: 100% !important; float: none !important; padding: 0 10px !important; margin: 0 !important; box-sizing: border-box !important; }
         ${host} .header__logoLink {
           height: 30px !important;
@@ -441,6 +443,9 @@ export function buildRevampCss() {
           order: -1;
           display: flex;
           flex-direction: column;
+          flex: 0 1 auto;
+          min-height: 0;
+          overflow-y: auto;
           gap: 4px;
           padding-top: 12px;
           border-top: 1px solid var(--tempo-revamp-hairline);
@@ -459,10 +464,12 @@ export function buildRevampCss() {
           padding: 0;
           display: flex;
           flex-direction: column;
+          flex-shrink: 0;
           gap: 1px;
         }
         ${host} .tempo-rail-library__link {
           display: flex;
+          box-sizing: border-box;
           align-items: center;
           gap: 10px;
           min-height: 32px;
@@ -658,11 +665,16 @@ export function buildRevampCss() {
         ${host} .header__inner.header__inner { padding: 12px 8px 10px !important; gap: 8px !important; }
         ${host} .header__logo { padding: 0 6px !important; }
         ${host} .header__right > :is(.header__upsellWrapper, .header__forArtistsButton) { display: none !important; }
-        ${host} :is(.l-container.l-content, .l-listen-wrapper, .l-main) { padding-bottom: 164px; }
       }
 
       /* Modern CSS Grid 2-column page layout (336px right rail fits Webi Insights cleanly) */
-      ${host} :is(.l-container.l-content, .l-listen-wrapper, .l-main) { padding-bottom: 120px; }
+      ${host} :is(.l-container.l-content, .l-listen-wrapper, .l-main) { padding-bottom: var(--tempo-dock-clearance, 120px); }
+      @media (max-width: 1419px) {
+        ${host} { --tempo-dock-clearance: 164px; scroll-padding-bottom: var(--tempo-dock-clearance); }
+      }
+      @media (max-width: 779px) {
+        ${host} { --tempo-dock-clearance: 196px; }
+      }
       ${host} .l-fluid-fixed {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) 336px !important;
@@ -680,7 +692,6 @@ export function buildRevampCss() {
       @media (max-width: 980px) {
         ${host} .l-fluid-fixed { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
         ${host} .l-fluid-fixed > .l-sidebar-right { position: static !important; top: auto !important; }
-        ${host} :is(.l-container.l-content, .l-listen-wrapper, .l-main) { padding-bottom: 158px; }
       }
 
       ${buildRevampDockCss(lightUi, host)}

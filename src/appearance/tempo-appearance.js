@@ -171,6 +171,7 @@ export function createTempoAppearance({
     } else {
       target.style?.removeProperty?.('--tempo-glass-i');
     }
+    target.toggleAttribute?.('data-tempo-glass-off', glassIntensity === 0);
     if (solidPlayer) target.setAttribute('data-tempo-solid-player', 'true');
     else target.removeAttribute('data-tempo-solid-player');
     if (artworkGlass) target.setAttribute('data-tempo-artwork-glass', 'true');
@@ -218,6 +219,7 @@ export function createTempoAppearance({
         for (const attr of [
           'data-tempo-accent',
           'data-tempo-glass',
+          'data-tempo-glass-off',
           'data-tempo-solid-player',
           'data-tempo-artwork-glass',
           'data-tempo-artwork-color',
@@ -776,6 +778,7 @@ export function createTempoAppearance({
       glassIntensity = n;
       for (const entry of documents.values()) {
         entry.root?.style?.setProperty?.('--tempo-glass-i', (n / 100).toFixed(2));
+        entry.root?.toggleAttribute?.('data-tempo-glass-off', n === 0);
         if (entry.optics) updateOpticalGlassIntensity(entry.optics, n);
       }
       onChange?.(selected);

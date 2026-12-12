@@ -4,6 +4,7 @@ export function createMediaGuards({
   readServices,
   readUI,
   handleShortcut,
+  onPlaying,
 }) {
   const proto = HTMLMediaElement.prototype;
   const pitchNames = [
@@ -30,6 +31,7 @@ export function createMediaGuards({
     }
     readServices().outputLevel.attach(audio);
     known.add(audio);
+    audio.addEventListener('playing', onPlaying);
     references.add(new WeakRef(audio));
     for (const event of [
       'play',

@@ -1,3 +1,5 @@
+import { buildStoryCss } from './story-player-style.js';
+
 // Extra revamp polish modules:
 // 1) Glassy themed artwork (opt-in toggle)
 // 2) Uniform Home shelf container sizing & vertically centered headings
@@ -186,8 +188,10 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
       }
 
       /* 22. FIXED & REDESIGNED /messages TWO-PANE GLASS MESSENGER */
-      ${host} .l-container:has(.l-messages-left),
-      ${host} .l-messages:has(.l-messages-left) {
+      ${host} .l-container:has(.l-messages-left):not(:has(> .l-messages-left)) {
+        display: block !important;
+      }
+      ${host} :is(.l-container, .l-messages):has(> .l-messages-left) {
         display: grid !important;
         grid-template-columns: minmax(260px, 316px) minmax(0, 1fr) !important;
         gap: 18px !important;
@@ -197,7 +201,7 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
         margin-inline: auto !important;
         box-sizing: border-box !important;
       }
-      ${host} .l-messages:has(.l-messages-left) {
+      ${host} .l-messages:has(> .l-messages-left) {
         padding: 0 !important;
         position: relative !important;
       }
@@ -217,12 +221,14 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
         min-width: 0 !important;
         box-sizing: border-box !important;
       }
+      ${host} .l-container:has(> .l-messages-left) > .l-messages-left,
       ${host} .l-messages-left {
         grid-column: 1 !important;
         grid-row: 1 !important;
         position: sticky !important;
         top: 20px !important;
-        height: calc(100dvh - 134px) !important;
+        height: max(180px, calc(100dvh - 220px)) !important;
+        max-height: none !important;
         padding: 14px !important;
         border-radius: var(--tempo-r-lg) !important;
         background: var(--tempo-card-bg) !important;
@@ -232,21 +238,21 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
       ${host} .l-messages-main {
         grid-column: 2 !important;
         grid-row: 1 !important;
-        overflow: hidden !important;
+        overflow: visible !important;
       }
-      @media (max-width: 1079px) {
-        ${host} .l-container:has(.l-messages-left),
-        ${host} .l-messages:has(.l-messages-left) {
+      @media (max-width: 949px) {
+        ${host} :is(.l-container, .l-messages):has(> .l-messages-left) {
           grid-template-columns: minmax(0, 1fr) !important;
           gap: 14px !important;
         }
+        ${host} .l-container:has(> .l-messages-left) > .l-messages-left,
         ${host} .l-messages-left {
           grid-column: 1 !important;
           grid-row: 1 !important;
           position: relative !important;
           top: auto !important;
-          height: auto !important;
-          max-height: 220px !important;
+          height: 180px !important;
+          max-height: none !important;
         }
         ${host} .l-messages-main {
           grid-column: 1 !important;
@@ -270,13 +276,24 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
         min-width: 0 !important;
         padding: 0 20px 20px !important;
         min-height: calc(100dvh - 134px) !important;
-        overflow: hidden !important;
+        box-sizing: border-box !important;
       }
       ${host} .conversation__stickyHeader {
         margin-inline: -20px !important;
         padding: 14px 20px !important;
         border-radius: var(--tempo-r-lg) var(--tempo-r-lg) 0 0 !important;
         background: color-mix(in srgb, var(--tempo-revamp-surface) 82%, transparent) !important;
+      }
+      ${host} .conversation__actions {
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        padding-top: 0 !important;
+      }
+      ${host} .conversation__messages {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
       }
       ${host} .conversationMessage {
         max-width: 100% !important;
@@ -298,87 +315,35 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
         box-shadow: none !important;
       }
       ${host} .conversation__form {
-        margin-top: 16px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        margin: 16px 0 0 !important;
         padding: 14px 16px !important;
         border-radius: var(--tempo-r-md) !important;
         background: color-mix(in srgb, var(--tempo-revamp-ink) 4%, var(--tempo-revamp-surface)) !important;
         border: 1px solid var(--tempo-revamp-hairline-strong) !important;
       }
+      ${host} .conversation__form .composeMessage__toolbar {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+      }
+      ${host} .conversation__form :is(textarea, button) {
+        scroll-margin-bottom: 170px;
+      }
       ${host} .conversation__form textarea {
         width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
         min-height: 64px !important;
         margin: 8px 0 10px !important;
         resize: vertical !important;
       }
 
-      /* 23. NEW TRACKS GLASS OVERLAY ("Latest from people you follow" — non-destructive layout preservation) */
-      ${host} [data-tempo-story-modal="true"] {
-        background: color-mix(in srgb, var(--tempo-revamp-ground) 72%, transparent) !important;
-        -webkit-backdrop-filter: blur(26px) saturate(145%) !important;
-        backdrop-filter: blur(26px) saturate(145%) !important;
-        animation: tempo-fade-only 160ms var(--tempo-ease-out) both !important;
-      }
-      ${lightUi} [data-tempo-story-modal="true"] {
-        background: color-mix(in srgb, var(--tempo-revamp-ground) 80%, transparent) !important;
-      }
-      ${host} [data-tempo-story-modal="true"],
-      ${host} [data-tempo-story-modal="true"] * {
-        scrollbar-width: none !important;
-        -ms-overflow-style: none !important;
-      }
-      ${host} [data-tempo-story-modal="true"]::-webkit-scrollbar,
-      ${host} [data-tempo-story-modal="true"] *::-webkit-scrollbar {
-        display: none !important;
-        width: 0 !important;
-        height: 0 !important;
-      }
-      ${host} [data-tempo-story-modal="true"] > div {
-        background-color: transparent !important;
-      }
-      ${host} [data-tempo-story-sidebar="true"] {
-        background: linear-gradient(180deg, color-mix(in srgb, var(--tempo-revamp-surface) 58%, transparent), color-mix(in srgb, var(--tempo-revamp-surface) 36%, transparent)) !important;
-        border-right: 1px solid var(--tempo-revamp-hairline-strong) !important;
-        box-shadow: inset -1px 0 0 var(--tempo-revamp-rim) !important;
-      }
-      ${lightUi} [data-tempo-story-sidebar="true"] {
-        background: linear-gradient(180deg, rgb(255 255 255 / 78%), rgb(255 255 255 / 62%)) !important;
-      }
-      ${host} [data-tempo-story-heading="true"] {
-        color: var(--tempo-revamp-ink) !important;
-        letter-spacing: -0.015em !important;
-      }
-      ${host} [data-tempo-story-sidebar="true"] :is([aria-current="true"], [aria-selected="true"]) {
-        background: color-mix(in srgb, var(--tempo-revamp-accent) 16%, transparent) !important;
-        border: 1px solid color-mix(in srgb, var(--tempo-revamp-accent) 36%, transparent) !important;
-        border-radius: 14px !important;
-        opacity: 1 !important;
-      }
-      ${host} [data-tempo-story-sidebar="true"] :is([aria-current="true"], [aria-selected="true"]) * {
-        opacity: 1 !important;
-      }
-      ${host} [data-tempo-story-modal="true"] :is(button[aria-label*="Close" i], button[title*="Close" i]) {
-        border-radius: 999px !important;
-        border: 1px solid var(--tempo-revamp-hairline-strong) !important;
-        background: var(--tempo-revamp-glass-bar) !important;
-        -webkit-backdrop-filter: var(--tempo-revamp-filter-bar-css) !important;
-        backdrop-filter: var(--tempo-revamp-filter-bar) !important;
-        box-shadow: inset 0 1px 0 var(--tempo-revamp-rim), 0 8px 20px rgb(0 0 0 / 32%) !important;
-        color: var(--tempo-revamp-ink) !important;
-        transition: border-color 140ms var(--tempo-ease-out), color 140ms var(--tempo-ease-out), transform 120ms var(--tempo-ease-out) !important;
-      }
-      @media (hover: hover) {
-        ${host} [data-tempo-story-modal="true"] :is(button[aria-label*="Close" i], button[title*="Close" i]):hover {
-          border-color: var(--tempo-revamp-accent) !important;
-          color: var(--tempo-revamp-accent) !important;
-          transform: scale(1.06);
-        }
-      }
-      ${host} [data-tempo-story-modal="true"] img:not([alt*="Avatar" i]):not([sizes="24px"]) {
-        border-radius: 16px !important;
-        box-shadow:
-          0 20px 54px rgb(0 0 0 / 48%),
-          0 0 0 1px color-mix(in srgb, var(--tempo-revamp-accent) 26%, var(--tempo-revamp-hairline-strong)) !important;
-      }
+      ${buildStoryCss(host)}
 
       /* 24. ARTIST PROFILE BANNER, GLASS USERINFOBAR, SQUARE TRACK THUMBNAILS & GLASS ACTION PILLS */
       ${host} .profileHeaderInfo {

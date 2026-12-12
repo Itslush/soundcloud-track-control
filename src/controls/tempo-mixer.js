@@ -171,9 +171,11 @@ function createDock() {
     const glassStyle =
       document.documentElement.getAttribute('data-tempo-glass') || 'crystal';
     const rootCssPre = getComputedStyle(document.documentElement);
+    const rawGlassIntensity = rootCssPre.getPropertyValue('--tempo-glass-i').trim();
+    const parsedGlassIntensity = Number(rawGlassIntensity);
     const glassI = Math.max(
       0,
-      Math.min(2, Number(rootCssPre.getPropertyValue('--tempo-glass-i')) || 1),
+      Math.min(2, rawGlassIntensity && Number.isFinite(parsedGlassIntensity) ? parsedGlassIntensity : 1),
     );
     const useGlass = !solidPlayer && glassI > 0;
     const anchor = touchHost || bar;
@@ -212,7 +214,7 @@ function createDock() {
       panel.style.left = hasRail ? 'calc(var(--tempo-rail-w, 224px) + 14px)' : '12px';
       panel.style.right = '14px';
       panel.style.width = 'auto';
-      panel.style.maxWidth = '1380px';
+      panel.style.maxWidth = '1624px';
       panel.style.marginInline = 'auto';
       panel.style.borderRadius = '16px';
       panel.style.border = '1px solid var(--tempo-revamp-hairline-strong, rgba(255,255,255,0.16))';
@@ -233,8 +235,9 @@ function createDock() {
         'inset 0 1px 0 rgba(255,255,255,0.12), 0 -10px 28px rgba(0,0,0,0.34)';
       panel.style.overflow = 'hidden';
     }
-    panel.style.backdropFilter = useGlass ? svgRef : 'none';
     panel.style.webkitBackdropFilter = useGlass ? cssBlur : 'none';
+    panel.style.backdropFilter = !useGlass ? 'none' :
+      modernUi ? 'var(--tempo-revamp-filter-bar)' : svgRef;
 
     const noticeHeight = notice.hidden
       ? 0
@@ -320,7 +323,7 @@ function createDock() {
     const glassTintAlpha =
       glassStyle === 'prism' ? '66%' : glassStyle === 'frost' ? '78%' : '74%';
     panel.style.background = useGlass
-      ? `color-mix(in srgb, ${palette.surface} ${glassTintAlpha}, transparent)`
+      ? modernUi ? 'var(--tempo-revamp-glass-bar)' : `color-mix(in srgb, ${palette.surface} ${glassTintAlpha}, transparent)`
       : palette.surface;
     notice.style.color = palette.ink;
     notice.style.borderBottomColor = `color-mix(in srgb, ${palette.ink} 14%, transparent)`;

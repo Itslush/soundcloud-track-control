@@ -1,3 +1,5 @@
+import { mountStoryPlayer, scrollPeople } from './story-player.js';
+
 // "New tracks" story bar enhancer:
 // 1) Auto-hydrates every artist in SoundCloud's lazy tileGallery (including after SoundCloud
 //    re-renders the gallery when closing an artist story overlay)
@@ -111,7 +113,9 @@ export function createNewTracks(doc, win) {
     const el = slider();
     if (el === scrollEl) return;
     scrollEl?.removeEventListener('scroll', onScroll);
+    scrollEl?.removeEventListener('wheel', scrollPeople);
     scrollEl = el;
+    scrollEl?.addEventListener('wheel', scrollPeople, { passive: false });
     scrollEl?.addEventListener('scroll', onScroll, { passive: true });
   }
 
@@ -123,7 +127,8 @@ export function createNewTracks(doc, win) {
     ).length;
     if (badgeEl) {
       badgeEl.hidden = totalStarred === 0;
-      badgeEl.textContent = totalStarred ? `\u2605 ${totalStarred}` : '';
+      const label = totalStarred ? `\u2605 ${totalStarred}` : '';
+      if (badgeEl.textContent !== label) badgeEl.textContent = label;
     }
     const el = slider();
     const totalSlides = mod.querySelectorAll(
@@ -131,11 +136,12 @@ export function createNewTracks(doc, win) {
     ).length;
     const canOverflow =
       Boolean(el) &&
-      (expanded ? totalSlides > 6 : el.scrollWidth > el.clientWidth + 6);
+      (expanded || el.scrollWidth > el.clientWidth + 6);
     if (expandBtn) {
       expandBtn.hidden = !canOverflow;
       expandBtn.setAttribute('aria-expanded', String(expanded));
-      expandBtn.textContent = expanded ? 'Collapse' : `All (${totalSlides})`;
+      const label = expanded ? 'Collapse' : `All (${totalSlides})`;
+      if (expandBtn.textContent !== label) expandBtn.textContent = label;
     }
     const showArrows =
       Boolean(el) && !expanded && el.scrollWidth > el.clientWidth + 6;
@@ -197,6 +203,7 @@ export function createNewTracks(doc, win) {
       star.title = on ? `Unstar ${name}` : `Star ${name} for priority`;
     }
 
+    mod.dataset.tempoCaughtUp = String(items.length > 0 && mountedCount === items.length && items.every(item => !item.unread));
     const sorted = [...items].sort((a, b) =>
       compareNewTrackSlides(a, b, starred),
     );
@@ -415,88 +422,23 @@ export function createNewTracks(doc, win) {
     });
   }
 
-  function tagStoryLightbox() {
-    if (!doc?.body) return false;
-    const prev = doc.querySelector('[data-tempo-story-modal="true"]');
-    if (prev && prev.isConnected) return true;
-    // Locate "Latest from people you follow" semantically (non-destructive tagging only).
-    let heading = null;
-    for (const node of doc.querySelectorAll('h1, h2, h3, header, span, div')) {
-      if (node.children.length > 1) continue;
-      if ((node.textContent || '').trim() === 'Latest from people you follow') {
-        heading = node;
-        break;
-      }
-    }
-    if (!heading) return false;
-    heading.dataset.tempoStoryHeading = 'true';
-    const vw = win.innerWidth || 1280;
-    const vh = win.innerHeight || 720;
-    let cur = heading.parentElement;
-    let modalRoot = null;
-    let sidebar = null;
-    while (cur && cur !== doc.body && cur.id !== 'app') {
-      const cs = win.getComputedStyle?.(cur);
-      const rect = cur.getBoundingClientRect?.();
-      if (
-        !sidebar &&
-        rect &&
-        rect.width >= 200 &&
-        rect.width <= 420 &&
-        rect.height >= vh * 0.5 &&
-        cur.querySelector('a, button, img, .image, .sc-artwork')
-      ) {
-        sidebar = cur;
-      }
-      if (
-        cs &&
-        (cs.position === 'fixed' || cs.position === 'absolute') &&
-        rect &&
-        rect.width >= vw * 0.78 &&
-        rect.height >= vh * 0.65
-      ) {
-        modalRoot = cur;
-      }
-      cur = cur.parentElement;
-    }
-    if (!modalRoot || modalRoot === doc.body || modalRoot.id === 'app') return false;
-    modalRoot.dataset.tempoStoryModal = 'true';
-    if (sidebar && sidebar !== modalRoot) {
-      sidebar.dataset.tempoStorySidebar = 'true';
-    }
-    return true;
-  }
-
-  function clearStoryTags() {
-    if (!doc) return;
-    for (const el of doc.querySelectorAll(
-      '[data-tempo-story-modal], [data-tempo-story-sidebar], [data-tempo-story-heading]',
-    )) {
-      delete el.dataset.tempoStoryModal;
-      delete el.dataset.tempoStorySidebar;
-      delete el.dataset.tempoStoryHeading;
-    }
-  }
+  let disposeViewer;
 
   function watchForStoryOpen() {
-    if (storyTimer) win.clearTimeout(storyTimer);
+    disposeViewer?.();
     storyObserver?.disconnect();
-    storyObserver = null;
-    if (tagStoryLightbox()) return;
-    if (typeof MutationObserver === 'function' && doc?.body) {
-      storyObserver = new MutationObserver(() => {
-        if (tagStoryLightbox()) {
-          storyObserver?.disconnect();
-          storyObserver = null;
-        }
-      });
-      storyObserver.observe(doc.body, { childList: true, subtree: true });
-      storyTimer = win.setTimeout(() => {
-        storyTimer = 0;
-        storyObserver?.disconnect();
-        storyObserver = null;
-      }, 2500);
-    }
+    win.clearTimeout(storyTimer);
+    const mount = () => {
+      disposeViewer = mountStoryPlayer(doc);
+      if (!disposeViewer) return;
+      storyObserver?.disconnect();
+      win.clearTimeout(storyTimer);
+    };
+    mount();
+    if (disposeViewer) return;
+    storyObserver = new MutationObserver(mount);
+    storyObserver.observe(doc.body, { childList: true, subtree: true });
+    storyTimer = win.setTimeout(() => storyObserver.disconnect(), 8000);
   }
 
   function onModClick(event) {
@@ -515,7 +457,8 @@ export function createNewTracks(doc, win) {
     hydrated = false;
     expanded = false;
     mod.dataset.tempoNtExpanded = 'false';
-    mod.addEventListener('click', onModClick, false);
+    if (doc.querySelector('.artistShortcutsModal')) watchForStoryOpen();
+    mod.addEventListener('click', onModClick, true);
     win.addEventListener('storage', onStorage);
     win.addEventListener('resize', updateControls);
 
@@ -546,11 +489,13 @@ export function createNewTracks(doc, win) {
     observer = null;
     storyObserver?.disconnect();
     storyObserver = null;
-    clearStoryTags();
-    mod.removeEventListener('click', onModClick, false);
+    disposeViewer?.();
+    disposeViewer = null;
+    mod.removeEventListener('click', onModClick, true);
     win.removeEventListener('storage', onStorage);
     win.removeEventListener('resize', updateControls);
     scrollEl?.removeEventListener('scroll', onScroll);
+    scrollEl?.removeEventListener('wheel', scrollPeople);
     scrollEl = null;
 
     const p = panel();
@@ -578,6 +523,7 @@ export function createNewTracks(doc, win) {
     prevBtn = null;
     nextBtn = null;
     delete mod.dataset.tempoNtReady;
+    delete mod.dataset.tempoCaughtUp;
     delete mod.dataset.tempoNtExpanded;
     hydrated = false;
     expanded = false;

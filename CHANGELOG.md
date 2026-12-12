@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1.1
+
+- Restored the experimental layout’s 1,680 px page width and aligned the floating player and mixer with the wider content.
+- Added play, pause and seeking to the short previews in Latest from people you follow. Scroll through people, switch posts and reposts, and see each person’s latest previewed track. Viewed labels and Home checkmarks follow SoundCloud’s read status.
+- Kept account controls visible in short windows and made the library links scroll separately. Added room above the player for keyboard navigation.
+- Fixed the double inbox offset in Messages. Conversations fit the available width, the composer wraps, and narrow windows stack the inbox above the thread.
+- Synced the experimental player and mixer glass filters, restored preset tint differences on light themes, and removed the remaining effects at zero intensity.
+
 ## 1.4.1
 
 - Expanded the Theme Gallery to 85 WCAG-AA verified palettes across Neutral, Studio, Dark, Light, Neon, Dynamic, and a live Custom Theme builder in its own dedicated Themes settings tab, plus a compact two-column Appearance menu and glass-styled sliders.
