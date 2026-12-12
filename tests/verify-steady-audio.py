@@ -76,7 +76,9 @@ try:
             }''', [tempo, shift])
             page.wait_for_timeout(1600)
             before = page.evaluate('structuredClone(steadyAudit)')
-            star_before = page.locator('.soundcloud-tempo-stars').evaluate('el=>el.style.transform')
+            stars = page.locator('.soundcloud-tempo-stars')
+            star_before = stars.evaluate_all('layers => layers.map(el => el.style.transform)')
+            assert len(star_before) == 2, star_before
             captures = []
             for _ in range(3):
                 capture = page.evaluate('steady.capture()')
@@ -91,7 +93,8 @@ try:
                 captures.append(capture)
             after = page.evaluate('structuredClone(steadyAudit)')
             assert after == before, (before, after)
-            assert page.locator('.soundcloud-tempo-stars').evaluate('el=>el.style.transform') != star_before
+            star_after = stars.evaluate_all('layers => layers.map(el => el.style.transform)')
+            assert len(star_after) == 2 and all(a != b for a, b in zip(star_after, star_before))
             results.append({'tempo': tempo, 'shift': shift, 'nodes': after['nodes'], 'captures': captures})
         assert before['nodes'] == 1, before
         config = next(message[1] for message in before['messages'] if message[0] == 'configure')
