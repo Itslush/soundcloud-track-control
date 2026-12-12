@@ -2,6 +2,7 @@
 // inside the left Studio Rail when logged into SoundCloud with Experimental UI active.
 // Zero idle timers: updates active state only on navigation/click and unmounts cleanly.
 
+import { installTrackViews } from './track-views.js';
 import { createNewTracks } from './new-tracks.js';
 
 const ITEMS = [
@@ -21,6 +22,7 @@ export function createRailShortcuts(doc) {
   let promotedMod = null;
   let promotedAnchor = null;
   const newTracks = createNewTracks(doc, win);
+  const removeViews = installTrackViews(doc);
 
   function isHomePath() {
     const path = win.location?.pathname || '';
@@ -31,9 +33,9 @@ export function createRailShortcuts(doc) {
     newTracks.detach();
     if (promotedMod) {
       delete promotedMod.dataset.tempoNewTracksHero;
-      if (promotedAnchor?.parentNode && promotedMod.isConnected) {
+      if (promotedAnchor?.isConnected && promotedMod.isConnected) {
         promotedAnchor.parentNode.insertBefore(promotedMod, promotedAnchor);
-      }
+      } else if (promotedMod.parentNode === doc.body) promotedMod.remove();
       promotedMod = null;
     }
     promotedAnchor?.remove();
@@ -47,19 +49,24 @@ export function createRailShortcuts(doc) {
       restoreNewTracks();
       return;
     }
-    if (promotedMod && !promotedMod.isConnected) {
-      newTracks.detach();
-      promotedMod = null;
-      promotedAnchor?.remove();
-      promotedAnchor = null;
-    }
+    if (
+      promotedMod &&
+      (!promotedMod.isConnected || !promotedAnchor?.isConnected)
+    )
+      restoreNewTracks();
     const main = doc.querySelector('.l-fluid-fixed > .l-main');
-    if (promotedMod?.isConnected && main && promotedMod.parentNode === main) {
+    if (
+      promotedMod?.isConnected &&
+      main &&
+      promotedMod.parentNode === doc.body
+    ) {
       homeObserver?.disconnect();
       homeObserver = null;
       return;
     }
-    const gallery = doc.querySelector('.l-sidebar-right .artistShortcutsGallery');
+    const gallery = doc.querySelector(
+      '.l-sidebar-right .artistShortcutsGallery',
+    );
     const mod = gallery?.closest('.sidebarModule');
     if (!mod || !main || !mod.parentNode || mod.parentNode === main) {
       if (!homeObserver && typeof MutationObserver === 'function') {
@@ -74,7 +81,7 @@ export function createRailShortcuts(doc) {
     promotedAnchor = doc.createComment('tempo-new-tracks-anchor');
     mod.parentNode.insertBefore(promotedAnchor, mod);
     mod.dataset.tempoNewTracksHero = 'true';
-    main.prepend(mod);
+    doc.body.append(mod);
     promotedMod = mod;
     newTracks.attach(mod);
     homeObserver?.disconnect();
@@ -160,6 +167,7 @@ export function createRailShortcuts(doc) {
     observer?.disconnect();
     observer = null;
     restoreNewTracks();
+    removeViews();
     win.removeEventListener('popstate', onNavigate);
     win.navigation?.removeEventListener?.('navigatesuccess', onNavigate);
     doc.removeEventListener('click', onClick, false);

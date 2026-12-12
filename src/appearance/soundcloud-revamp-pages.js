@@ -619,8 +619,8 @@ export function buildRevampPagesCss(ui, lightUi, host) {
       }
       ${host} :is(.fullHero__title .soundTitle__title, .systemPlaylistHero .fullHero__titleTextLineBig) {
         font-size: 1.75rem !important;
-        font-weight: 800 !important;
-        letter-spacing: -0.025em !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.015em !important;
         line-height: 1.2 !important;
         color: var(--tempo-revamp-ink) !important;
         padding: 0 !important;

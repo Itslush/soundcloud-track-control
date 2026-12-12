@@ -1,5 +1,5 @@
 // Studio Matte redesign for niche SoundCloud pages (Messages, Notifications, Settings,
-// Modals, Empty States, Top-of-Home New Tracks Bar) + Emil Kowalski / better-motion
+// Modals, Empty States) + Emil Kowalski / better-motion
 // composite-only choreographed animation system.
 
 import { LIGHT_THEMES } from './soundcloud-themes.js';
@@ -60,288 +60,6 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
       ${trackEmbed} .MuiTypography-h2 { font-variant-numeric: tabular-nums !important; letter-spacing: -0.02em !important; }
       ${trackEmbed}[data-tempo-hide-upsells="true"] :is(a[href*="/checkout"], a[href*="checkout.soundcloud"], a[href*="/pro"], [class*="upsell" i]) { display: none !important; }
 
-      /* 15. TOP-OF-HOME "NEW TRACKS" STORY BAR (promoted from right sidebar on /discover) */
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] {
-        position: relative !important;
-        padding: 14px 18px 12px !important;
-        margin: 0 0 22px !important;
-        min-height: 0 !important;
-        border-radius: var(--tempo-r-lg) !important;
-        background: var(--tempo-card-bg) !important;
-        border: 1px solid var(--tempo-revamp-hairline) !important;
-        box-shadow: none !important;
-        overflow: hidden !important;
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .sidebarHeader {
-        border-bottom: 0 !important;
-        padding: 0 148px 0 0 !important;
-        margin: 0 0 10px !important;
-        min-height: 26px !important;
-        display: flex !important;
-        align-items: center !important;
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .sidebarContent,
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutsGallery {
-        padding: 0 !important;
-        margin: 0 !important;
-        min-height: 0 !important;
-        height: auto !important;
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tileGallery__slider {
-        background: transparent !important;
-        margin: 0 !important;
-        padding: 6px 2px 4px !important;
-        min-height: 0 !important;
-        height: auto !important;
-        overflow-x: auto !important;
-        overflow-y: hidden !important;
-        overflow-anchor: none !important;
-        scrollbar-width: none;
-        scroll-snap-type: x proximity;
-        overscroll-behavior-x: contain;
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tileGallery__slider::-webkit-scrollbar { display: none; }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tileGallery__sliderPeek { display: none !important; }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tileGallery__sliderPeekContainer,
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tileGallery__sliderPanel {
-        transform: none !important;
-        transition: none !important;
-        width: max-content !important;
-        min-width: 100% !important;
-        flex-wrap: nowrap !important;
-        gap: 14px !important;
-        max-height: none !important;
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"][data-tempo-nt-expanded="true"] .tileGallery__slider {
-        overflow-x: visible !important;
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"][data-tempo-nt-expanded="true"] .tileGallery__sliderPeekContainer,
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"][data-tempo-nt-expanded="true"] .tileGallery__sliderPanel {
-        width: 100% !important;
-        flex-wrap: wrap !important;
-        row-gap: 14px !important;
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tileGallery__sliderPanelSlide {
-        position: relative !important;
-        flex: 0 0 auto !important;
-        width: 72px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        scroll-snap-align: start;
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tileGallery__sliderPanelSlide[data-tempo-star-divider="true"] {
-        margin-right: 12px !important;
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tileGallery__sliderPanelSlide[data-tempo-star-divider="true"]::after {
-        content: "";
-        position: absolute;
-        top: 10px;
-        right: -13px;
-        width: 1px;
-        height: 44px;
-        background: var(--tempo-revamp-hairline-strong);
-        pointer-events: none;
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile,
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__button {
-        max-width: 72px !important;
-        width: 72px !important;
-        height: auto !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        gap: 7px !important;
-        text-align: center !important;
-        background: transparent !important;
-        border: 0 !important;
-        color: inherit !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      ${host} .artistShortcutTile__avatar,
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__avatar {
-        position: relative !important;
-        width: 60px !important;
-        height: 60px !important;
-        aspect-ratio: 1 / 1 !important;
-        border-radius: 999px !important;
-        overflow: visible !important;
-        margin: 0 !important;
-        box-shadow: none !important;
-        outline: 0 !important;
-        transition: transform 200ms var(--tempo-ease-out);
-      }
-      /* Properly aligned concentric half-circle arc outline (sweeps smoothly across upper-left) */
-      ${host} .artistShortcutTile__avatar::before,
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__avatar::before {
-        content: "";
-        position: absolute;
-        inset: -4px;
-        border-radius: 999px;
-        padding: 2px;
-        background: conic-gradient(
-          from 195deg,
-          transparent 0deg,
-          color-mix(in srgb, var(--tempo-revamp-accent) 95%, transparent) 16deg,
-          var(--tempo-revamp-accent) 100deg,
-          color-mix(in srgb, var(--tempo-revamp-accent) 95%, transparent) 178deg,
-          transparent 196deg,
-          transparent 360deg
-        );
-        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-        -webkit-mask-composite: xor;
-        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-        mask-composite: exclude;
-        pointer-events: none;
-        transition: transform 240ms var(--tempo-ease-out);
-      }
-      ${host} .artistShortcutTile__avatar :is(.image, .image__full, .sc-artwork, img),
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__avatar :is(.image, .image__full, .sc-artwork, img) {
-        display: block !important;
-        width: 60px !important;
-        height: 60px !important;
-        max-width: 60px !important;
-        max-height: 60px !important;
-        margin: 0 !important;
-        border-radius: 999px !important;
-        overflow: hidden !important;
-        outline: 1px solid oklch(1 0 0 / 0.12);
-        outline-offset: -1px;
-      }
-      ${lightUi} .artistShortcutTile__avatar :is(.image, .image__full, .sc-artwork, img),
-      ${lightUi} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__avatar :is(.image, .image__full, .sc-artwork, img) {
-        outline-color: oklch(0 0 0 / 0.1);
-      }
-      ${host} .artistShortcutTile__badge,
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__badge {
-        position: absolute !important;
-        left: auto !important;
-        right: -2px !important;
-        top: -2px !important;
-        z-index: 3 !important;
-      }
-      ${host} [data-tempo-starred="true"] .artistShortcutTile__avatar::before,
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] [data-tempo-starred="true"] .artistShortcutTile__avatar::before {
-        background: conic-gradient(
-          from 195deg,
-          transparent 0deg,
-          color-mix(in srgb, #f5b942 95%, transparent) 16deg,
-          #f5b942 100deg,
-          color-mix(in srgb, #f5b942 95%, transparent) 178deg,
-          transparent 196deg,
-          transparent 360deg
-        );
-      }
-      ${lightUi} [data-tempo-starred="true"] .artistShortcutTile__avatar::before,
-      ${lightUi} .sidebarModule[data-tempo-new-tracks-hero="true"] [data-tempo-starred="true"] .artistShortcutTile__avatar::before {
-        background: conic-gradient(
-          from 195deg,
-          transparent 0deg,
-          color-mix(in srgb, #d97706 95%, transparent) 16deg,
-          #d97706 100deg,
-          color-mix(in srgb, #d97706 95%, transparent) 178deg,
-          transparent 196deg,
-          transparent 360deg
-        );
-      }
-      @media (hover: hover) and (pointer: fine) {
-        ${host} .artistShortcutTile:hover .artistShortcutTile__avatar::before,
-        ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile:hover .artistShortcutTile__avatar::before {
-          transform: rotate(12deg);
-        }
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .artistShortcutTile__username {
-        width: 72px !important;
-        font-size: 12px !important;
-        font-weight: 500 !important;
-        color: var(--tempo-revamp-ink) !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tempo-nt-star {
-        position: absolute;
-        top: -2px;
-        left: 2px;
-        z-index: 3;
-        display: grid;
-        place-items: center;
-        width: 22px;
-        height: 22px;
-        padding: 0;
-        border: 1.5px solid var(--tempo-card-bg);
-        border-radius: 999px;
-        background: var(--tempo-revamp-ground);
-        color: var(--tempo-revamp-muted);
-        opacity: 0;
-        cursor: pointer;
-        transition: opacity 140ms var(--tempo-ease-out), transform 140ms var(--tempo-ease-out), color 140ms var(--tempo-ease-out);
-      }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tempo-nt-star svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] [data-tempo-starred="true"] .tempo-nt-star { opacity: 1; color: #f5b942; }
-      ${lightUi} .sidebarModule[data-tempo-new-tracks-hero="true"] [data-tempo-starred="true"] .tempo-nt-star { color: #d97706; }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] [data-tempo-starred="true"] .tempo-nt-star svg { fill: currentColor; }
-      ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tempo-nt-star:focus-visible { opacity: 1; outline: 2px solid var(--tempo-revamp-accent); outline-offset: 1px; }
-      @media (hover: hover) and (pointer: fine) {
-        ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tileGallery__sliderPanelSlide:hover .tempo-nt-star { opacity: 1; }
-        ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tempo-nt-star:hover { transform: scale(1.12); color: #f5b942; }
-      }
-      @media (hover: none) {
-        ${host} .sidebarModule[data-tempo-new-tracks-hero="true"] .tempo-nt-star { opacity: 0.85; }
-      }
-      ${host} .tempo-nt-controls {
-        position: absolute;
-        top: 12px;
-        right: 16px;
-        z-index: 4;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-      }
-      ${host} .tempo-nt-starred-count {
-        font-size: 11px;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        color: #f5b942;
-        padding: 3px 8px;
-        border-radius: 999px;
-        background: color-mix(in srgb, #f5b942 12%, transparent);
-        border: 1px solid color-mix(in srgb, #f5b942 28%, transparent);
-      }
-      ${lightUi} .tempo-nt-starred-count { color: #b45309; background: color-mix(in srgb, #d97706 12%, transparent); border-color: color-mix(in srgb, #d97706 30%, transparent); }
-      ${host} .tempo-nt-expand {
-        height: 26px;
-        padding: 0 10px;
-        border-radius: 999px;
-        border: 1px solid var(--tempo-revamp-hairline-strong);
-        background: var(--tempo-btn-bg);
-        color: var(--tempo-revamp-ink);
-        font-size: 11.5px;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        cursor: pointer;
-        transition: background-color 140ms var(--tempo-ease-out), transform 140ms var(--tempo-ease-out);
-      }
-      ${host} .tempo-nt-arrow {
-        display: grid;
-        place-items: center;
-        width: 26px;
-        height: 26px;
-        padding: 0;
-        border: 1px solid var(--tempo-revamp-hairline-strong);
-        border-radius: 999px;
-        background: var(--tempo-btn-bg);
-        color: var(--tempo-revamp-ink);
-        cursor: pointer;
-        transition: transform 140ms var(--tempo-ease-out), background-color 140ms var(--tempo-ease-out), opacity 140ms var(--tempo-ease-out);
-      }
-      ${host} .tempo-nt-arrow[hidden], ${host} .tempo-nt-expand[hidden], ${host} .tempo-nt-starred-count[hidden] { display: none !important; }
-      ${host} .tempo-nt-arrow:disabled { opacity: 0.32; cursor: default; }
-      ${host} .tempo-nt-arrow svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-      ${host} :is(.tempo-nt-arrow, .tempo-nt-expand):not(:disabled):active { transform: scale(0.94); }
-      @media (hover: hover) and (pointer: fine) {
-        ${host} :is(.tempo-nt-arrow, .tempo-nt-expand):not(:disabled):hover { background: var(--tempo-btn-bg-hover); }
-      }
       /* Global 1:1 circular avatar guard (kills stretched oval PFPs everywhere) */
       ${host} :is(.image__rounded, .userAvatarBadge__avatar, .conversationBadge .image, .conversationMessage__avatar .image, .notificationBadge .image) {
         aspect-ratio: 1 / 1 !important;
@@ -729,7 +447,7 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
       }
 
       /* Page Hero lead + subtle support overlap (<= 280ms total, never blocks interaction) */
-      ${host} :is(.fullListenHero, .systemPlaylistHero, .profileHeader, .sidebarModule[data-tempo-new-tracks-hero="true"]),
+      ${host} :is(.fullListenHero, .systemPlaylistHero, .profileHeader),
       ${ui}[data-tempo-embedded="true"]:not([data-tempo-widget="true"]) section[aria-label="Track header"] {
         animation: tempo-rise-in 260ms var(--tempo-ease-out) both;
       }
@@ -774,7 +492,7 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
           .playControls.m-visible, .queue, .dropdownContent, .moreActions, .headerMenu, .linkMenu,
           .autocomplete, .volume.expanded .volume__sliderWrapper, .modal__modal, .dialog,
           .fullListenHero, .systemPlaylistHero, .profileHeader, .fullHero__artwork, .profileHeaderInfo,
-          .mixedModularHome__item, .sidebarModule[data-tempo-new-tracks-hero="true"],
+          .mixedModularHome__item,
           section[aria-label="Track header"]
         ) {
           animation-name: tempo-fade-only !important;
@@ -863,9 +581,7 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         padding: 12px !important;
       }
       ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(
-        .tileGallery__sliderButton.tileGallery__sliderButton,
-        .tempo-nt-toggle,
-        .tempo-nt-arrow
+        .tileGallery__sliderButton.tileGallery__sliderButton
       ) {
         background: var(--tempo-revamp-glass-bar) !important;
         -webkit-backdrop-filter: var(--tempo-revamp-filter-bar-css) !important;

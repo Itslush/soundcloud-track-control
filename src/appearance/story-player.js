@@ -1,11 +1,16 @@
+import { markPreviewArtist } from './follow-dock.js';
 import { createIconElement, LUCIDE } from '../controls/tempo-ui-icons.js';
 
 const viewers = new WeakMap();
+const lastPlayer = new WeakMap();
 
 // SoundCloud plays each excerpt on a detached media element. Keep its stream,
 // completion handler and read receipts, and control it through our player.
 export function onPreviewPlaying({ target }) {
-  viewers.get(target.ownerDocument)?.(target);
+  const doc = target.ownerDocument;
+  const connect = viewers.get(doc);
+  if (connect) connect(target);
+  else lastPlayer.set(doc, new WeakRef(target));
 }
 
 export function scrollPeople(event) {
@@ -27,10 +32,16 @@ const clock = (seconds) =>
   ':' +
   String(Math.floor(seconds % 60)).padStart(2, '0');
 
-export function mountStoryPlayer(doc) {
+export function mountStoryPlayer(doc, strip) {
   const root = doc.querySelector('.artistShortcutsModal');
   if (!root) return;
 
+  const shell =
+    root.closest('.fullScreenOverlay') ||
+    root.closest('.artistShortcutsContentContainer') ||
+    root;
+  shell.dataset.tempoPreviewShell = 'true';
+  strip.dataset.tempoPreviewOpen = 'true';
   const transport = doc.createElement('div');
   transport.className = 'tempo-preview';
   const elapsed = doc.createElement('span');
@@ -48,7 +59,8 @@ export function mountStoryPlayer(doc) {
   );
   transport.append(toggle, elapsed, seek, duration);
 
-  let artist, clip, audio, listeners, list;
+  const main = lastPlayer.get(doc)?.deref();
+  let artist, clip, audio, listeners;
   function paint() {
     if (!audio) return;
     const length = audio.duration;
@@ -83,12 +95,6 @@ export function mountStoryPlayer(doc) {
 
   function sync() {
     if (!root.isConnected) return dispose();
-    const people = root.querySelector('.artistNavigation__list');
-    if (people !== list) {
-      list?.removeEventListener('wheel', scrollPeople);
-      list = people;
-      list?.addEventListener('wheel', scrollPeople, { passive: false });
-    }
     const current = root.querySelector('.artistNavigationItem--isActive');
     const next = root.querySelector(
       '.story__artwork:not(.m-blocked) .story__artwork__anchor',
@@ -100,7 +106,7 @@ export function mountStoryPlayer(doc) {
         artist?.removeAttribute('aria-current');
         artist = current;
         artist?.setAttribute('aria-current', 'true');
-        artist?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        markPreviewArtist(strip, current);
       }
       clip = key;
     }
@@ -108,6 +114,11 @@ export function mountStoryPlayer(doc) {
 
   function connect(media) {
     sync();
+    if (media === main) {
+      if (root.isConnected && !shell.classList.contains('m-animateOut'))
+        closePreview();
+      return;
+    }
     const pane = root.querySelector('.artistShortcutsLayout__stories');
     if (
       !root.isConnected ||
@@ -118,17 +129,7 @@ export function mountStoryPlayer(doc) {
       media.closest('.playControls')
     )
       return;
-    if (audio === media || (audio && !audio.paused && !audio.ended)) return;
-    const name = artist?.querySelector('.artistNavigationItem__name');
-    const title = pane
-      .querySelector('.story__track__title')
-      ?.textContent?.trim();
-    const credit = pane
-      .querySelector('.story__track__artist')
-      ?.textContent?.trim();
-    if (name && title)
-      name.dataset.tempoPost = credit ? credit + ' · ' + title : title;
-    release();
+    if (audio) return;
     audio = media;
     listeners = new AbortController();
     for (const type of [
@@ -155,6 +156,11 @@ export function mountStoryPlayer(doc) {
   });
   function keydown(event) {
     if (!audio || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key === 'Tab' && root.contains(event.target)) {
+      // The dock is no longer a dialog. Let Tab move into the rest of Home.
+      event.stopPropagation();
+      return;
+    }
     if (event.target === seek && event.key.startsWith('Arrow')) {
       event.stopPropagation();
     }
@@ -183,14 +189,35 @@ export function mountStoryPlayer(doc) {
   }
   function dispose() {
     observer.disconnect();
-    list?.removeEventListener('wheel', scrollPeople);
+    delete shell.dataset.tempoPreviewShell;
+    delete strip.dataset.tempoPreviewOpen;
+    markPreviewArtist(strip, null);
+    doc.removeEventListener('click', yieldToPlayer, true);
     artist?.removeAttribute('aria-current');
-    for (const name of root.querySelectorAll('[data-tempo-post]'))
-      delete name.dataset.tempoPost;
     doc.removeEventListener('keydown', keydown, true);
     if (viewers.get(doc) === connect) viewers.delete(doc);
     release();
   }
+  function yieldToPlayer(event) {
+    if (root.contains(event.target) || strip.contains(event.target)) return;
+    if (
+      !event.target.closest?.(
+        '.playControls__play, .playControls__next, .playControls__prev, .playButton, .playableTile__playButton, .sound__waveform, .waveform, .playbackTimeline__progressWrapper',
+      )
+    )
+      return;
+    closePreview();
+    // Closing a story can already resume the track before its play toggle runs.
+    if (event.target.closest('.playControls__play') && main && !main.paused) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+  function closePreview() {
+    audio?.pause();
+    root.querySelector('.artistShortcutsModalContent__closeButton')?.click();
+  }
+  doc.addEventListener('click', yieldToPlayer, true);
   doc.addEventListener('keydown', keydown, true);
   viewers.set(doc, connect);
   sync();

@@ -36,6 +36,7 @@ export function buildRevampDockCss(lightUi, host) {
         --button-secondary-active-background-color: transparent;
         --button-secondary-loading-background-color: transparent;
       }
+      ${host} .playControls.playControls:not(.m-visible),
       ${host}:is([data-tempo-solid-player="true"], [data-tempo-glass-off]) .playControls.playControls {
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;

@@ -1,3 +1,4 @@
+import { positionFollowDock, previewArtist } from './follow-dock.js';
 import { mountStoryPlayer, scrollPeople } from './story-player.js';
 
 // "New tracks" story bar enhancer:
@@ -72,7 +73,8 @@ export function createNewTracks(doc, win) {
   let pendingTimer = 0;
   let retryTimer = 0;
   let hydrated = false;
-  let expanded = false;
+  let expanded = true;
+  let stopPositioning;
   let controls = null;
   let badgeEl = null;
   let expandBtn = null;
@@ -101,8 +103,9 @@ export function createNewTracks(doc, win) {
 
   function slideInfo(slide, fallbackIndex) {
     const name =
-      slide.querySelector('.artistShortcutTile__username')?.textContent?.trim() ||
-      '';
+      slide
+        .querySelector('.artistShortcutTile__username')
+        ?.textContent?.trim() || '';
     const unread = Boolean(slide.querySelector('.artistShortcutTile__badge'));
     const rawIdx = Number(slide.dataset.tileIndex);
     const index = Number.isFinite(rawIdx) ? rawIdx : fallbackIndex;
@@ -122,36 +125,33 @@ export function createNewTracks(doc, win) {
   function updateControls() {
     if (!mod || !controls) return;
     syncScrollListener();
-    const totalStarred = mod.querySelectorAll(
-      '.tileGallery__sliderPanelSlide[data-tempo-starred="true"]',
-    ).length;
+    const el = slider();
+    const unread = mod.querySelectorAll('[data-tempo-unread="true"]').length;
     if (badgeEl) {
-      badgeEl.hidden = totalStarred === 0;
-      const label = totalStarred ? `\u2605 ${totalStarred}` : '';
+      const label = unread
+        ? String(unread)
+        : mod.dataset.tempoCaughtUp === 'true'
+          ? 'All caught up'
+          : '';
       if (badgeEl.textContent !== label) badgeEl.textContent = label;
     }
-    const el = slider();
-    const totalSlides = mod.querySelectorAll(
-      '.tileGallery__sliderPanelSlide',
-    ).length;
-    const canOverflow =
-      Boolean(el) &&
-      (expanded || el.scrollWidth > el.clientWidth + 6);
     if (expandBtn) {
-      expandBtn.hidden = !canOverflow;
       expandBtn.setAttribute('aria-expanded', String(expanded));
-      const label = expanded ? 'Collapse' : `All (${totalSlides})`;
-      if (expandBtn.textContent !== label) expandBtn.textContent = label;
+      expandBtn.title =
+        (expanded ? 'Collapse' : 'Show') + ' latest from people you follow';
+      expandBtn.setAttribute(
+        'aria-label',
+        expandBtn.title + (unread ? ', ' + unread + ' with new tracks' : ''),
+      );
     }
     const showArrows =
-      Boolean(el) && !expanded && el.scrollWidth > el.clientWidth + 6;
+      Boolean(el) && expanded && el.scrollWidth > el.clientWidth + 6;
     if (prevBtn && nextBtn) {
       prevBtn.hidden = !showArrows;
       nextBtn.hidden = !showArrows;
       if (showArrows) {
         prevBtn.disabled = el.scrollLeft <= 2;
-        nextBtn.disabled =
-          el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+        nextBtn.disabled = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
       }
     }
   }
@@ -203,7 +203,11 @@ export function createNewTracks(doc, win) {
       star.title = on ? `Unstar ${name}` : `Star ${name} for priority`;
     }
 
-    mod.dataset.tempoCaughtUp = String(items.length > 0 && mountedCount === items.length && items.every(item => !item.unread));
+    mod.dataset.tempoCaughtUp = String(
+      items.length > 0 &&
+        mountedCount === items.length &&
+        items.every((item) => !item.unread),
+    );
     const sorted = [...items].sort((a, b) =>
       compareNewTrackSlides(a, b, starred),
     );
@@ -248,7 +252,7 @@ export function createNewTracks(doc, win) {
     else starred.delete(key);
     writeStarred(storage, starred);
     withObserverPaused(() => decorateAndSort());
-    if (adding && !expanded) {
+    if (adding && expanded) {
       const el = slider();
       if (el && el.scrollLeft > 40)
         el.scrollTo?.({ left: 0, behavior: 'smooth' });
@@ -272,13 +276,12 @@ export function createNewTracks(doc, win) {
       controls.className = 'tempo-nt-controls';
 
       badgeEl = doc.createElement('span');
-      badgeEl.className = 'tempo-nt-starred-count';
-      badgeEl.hidden = true;
+      badgeEl.className = 'tempo-nt-unread';
 
       expandBtn = doc.createElement('button');
       expandBtn.type = 'button';
       expandBtn.className = 'tempo-nt-expand';
-      expandBtn.hidden = true;
+      expandBtn.append('Latest ', badgeEl, makeIcon(doc, 'M5 9l7 7 7-7'));
       expandBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -317,7 +320,7 @@ export function createNewTracks(doc, win) {
         });
       });
 
-      controls.append(badgeEl, expandBtn, prevBtn, nextBtn);
+      controls.append(expandBtn, prevBtn, nextBtn);
       // Sibling of .sidebarHeader (never nested inside <a>)
       mod.append(controls);
     }
@@ -338,7 +341,9 @@ export function createNewTracks(doc, win) {
     if (!mod) return false;
     const p = panel();
     if (!p) return false;
-    const slides = p.querySelectorAll(':scope > .tileGallery__sliderPanelSlide');
+    const slides = p.querySelectorAll(
+      ':scope > .tileGallery__sliderPanelSlide',
+    );
     if (!slides.length) return false;
     if (!controls?.isConnected) return true;
     for (const s of slides) {
@@ -429,7 +434,7 @@ export function createNewTracks(doc, win) {
     storyObserver?.disconnect();
     win.clearTimeout(storyTimer);
     const mount = () => {
-      disposeViewer = mountStoryPlayer(doc);
+      disposeViewer = mountStoryPlayer(doc, mod);
       if (!disposeViewer) return;
       storyObserver?.disconnect();
       win.clearTimeout(storyTimer);
@@ -443,9 +448,11 @@ export function createNewTracks(doc, win) {
 
   function onModClick(event) {
     if (event.target?.closest?.('.tempo-nt-star, .tempo-nt-controls')) return;
-    if (event.target?.closest?.('.artistShortcutTile, .tileGallery__sliderPanelSlide')) {
-      watchForStoryOpen();
-    }
+    const slide = event.target?.closest?.('.tileGallery__sliderPanelSlide');
+    if (!slide) return;
+    const viewer = doc.querySelector('.artistShortcutsModal');
+    if (viewer && previewArtist(event, slide, viewer)) return;
+    watchForStoryOpen();
   }
 
   function attach(target) {
@@ -455,12 +462,12 @@ export function createNewTracks(doc, win) {
     storage = win.localStorage;
     starred = readStarred(storage);
     hydrated = false;
-    expanded = false;
-    mod.dataset.tempoNtExpanded = 'false';
+    expanded = true;
+    mod.dataset.tempoNtExpanded = 'true';
     if (doc.querySelector('.artistShortcutsModal')) watchForStoryOpen();
     mod.addEventListener('click', onModClick, true);
     win.addEventListener('storage', onStorage);
-    win.addEventListener('resize', updateControls);
+    stopPositioning = positionFollowDock(doc, mod, updateControls);
 
     // Stay attached (paused during our own writes) so if SoundCloud wipes & re-renders
     // .tileGallery after closing an artist story modal, we immediately re-hydrate all slides.
@@ -489,11 +496,19 @@ export function createNewTracks(doc, win) {
     observer = null;
     storyObserver?.disconnect();
     storyObserver = null;
+    if (disposeViewer && doc.documentElement.dataset.tempoUi === 'modern') {
+      doc
+        .querySelector(
+          '.artistShortcutsModal .artistShortcutsModalContent__closeButton',
+        )
+        ?.click();
+    }
     disposeViewer?.();
     disposeViewer = null;
     mod.removeEventListener('click', onModClick, true);
     win.removeEventListener('storage', onStorage);
-    win.removeEventListener('resize', updateControls);
+    stopPositioning?.();
+    stopPositioning = null;
     scrollEl?.removeEventListener('scroll', onScroll);
     scrollEl?.removeEventListener('wheel', scrollPeople);
     scrollEl = null;

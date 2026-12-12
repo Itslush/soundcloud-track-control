@@ -107,6 +107,7 @@ test('createOpticalGlassSvg builds Clear Crystal and RGB Prism Warp defs and cac
     assert.equal(first.attrs.get('height'), '0');
     assert.equal(first.classList.has('soundcloud-tempo-optics'), true);
     for (const id of [
+      'tempo-wave-bars',
       'tempo-crystal-bar',
       'tempo-crystal-panel',
       'tempo-prism-dock',
@@ -116,13 +117,14 @@ test('createOpticalGlassSvg builds Clear Crystal and RGB Prism Warp defs and cac
     ]) {
       assert.match(first.innerHTML, new RegExp(`id="${id}"`));
     }
-    assert.equal((first.innerHTML.match(/<feColorMatrix /g) || []).length, 6);
+    assert.equal((first.innerHTML.match(/<feColorMatrix /g) || []).length, 7);
     assert.equal((first.innerHTML.match(/operator="arithmetic"/g) || []).length, 4);
     assert.equal(doc.encodes(), 4);
 
     // Repeated mounts reuse cached displacement maps with zero extra canvas encodes.
     const second = createOpticalGlassSvg(doc, 'tempo-shadow');
     assert.ok(second);
+    assert.doesNotMatch(second.innerHTML, /tempo-wave-bars/);
     assert.match(second.innerHTML, /id="tempo-shadow-prism-panel"/);
     assert.equal(doc.encodes(), 4);
   });

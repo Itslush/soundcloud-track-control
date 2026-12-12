@@ -253,8 +253,23 @@ export function updateOpticalGlassIntensity(svg, intensityPercent = 100) {
   }
 }
 
+// The first waveform layer contains neutral peaks and warm playback progress.
+// Preserve its alpha and timing. SoundCloud draws markers on a separate layer.
+function waveformFilter() {
+  return `<filter id="tempo-wave-bars" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+    <feMorphology in="SourceGraphic" operator="dilate" radius="1.25 0.5" result="peaks"/>
+    <feColorMatrix in="peaks" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.4 0 -1.4 0 0" result="played"/>
+    <feFlood style="flood-color:var(--tempo-revamp-ink,#ddd)" flood-opacity=".82" result="ink"/>
+    <feComposite in="ink" in2="peaks" operator="in" result="rest"/>
+    <feFlood style="flood-color:var(--tempo-revamp-accent,#f50)" result="accent"/>
+    <feComposite in="accent" in2="played" operator="in"/>
+    <feComposite in2="rest" operator="over"/>
+  </filter>`;
+}
+
 function buildDefsMarkup(prefix, maps, prismColors, themeA, themeB) {
   return `<defs>${
+    (prefix === 'tempo' ? waveformFilter() : '') +
     createCrystalFilterMarkup(`${prefix}-crystal-bar`, maps.crystalWide, 20) +
     createCrystalFilterMarkup(`${prefix}-crystal-panel`, maps.crystalPanel, 20) +
     createPrismFilterMarkup(`${prefix}-prism-dock`, maps.prismWide, 26, prismColors, themeA, themeB) +

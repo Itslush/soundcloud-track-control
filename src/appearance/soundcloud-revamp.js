@@ -1,3 +1,6 @@
+import { buildTrackDetailCss } from './track-detail-style.js';
+import { buildPlaylistCss } from './playlist-style.js';
+import { buildTrackViewsCss } from './track-views-style.js';
 import { lightThemeSelector } from './soundcloud-themes.js';
 import { buildRevampDockCss } from './soundcloud-revamp-dock.js';
 import { buildRevampPagesCss } from './soundcloud-revamp-pages.js';
@@ -699,6 +702,9 @@ export function buildRevampCss() {
       ${buildRevampNicheAndMotionCss(ui, lightUi, host)}
       ${buildRevampExtrasCss(ui, lightUi, host)}
       ${buildRevampIconsCss(ui)}
+      ${buildTrackDetailCss(ui, host)}
+      ${buildPlaylistCss(host)}
+      ${buildTrackViewsCss(host)}
     }
   `;
 }

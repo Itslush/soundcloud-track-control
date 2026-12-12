@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.2
+
+- Moved Latest from people you follow into a scrollable strip attached to the experimental player. Favorites come first. Pick a person to preview posts and reposts, pause or seek in the second controller, and close it to return to your track.
+- Added Default, Grid and Compact views to artist tracks and Likes. Your layout follows you between pages. Filter loaded tracks on artist pages or use the existing Likes search.
+- Aligned playlist covers and titles, cleaned up track row hover actions and refreshed artist and track headers. The themed waveform keeps SoundCloud’s timing, seeking and comments.
+- Removed the strip of blur that appeared before the player opened.
+
 ## 1.4.1.1
 
 - Restored the experimental layout’s 1,680 px page width and aligned the floating player and mixer with the wider content.
