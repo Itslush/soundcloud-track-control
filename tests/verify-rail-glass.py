@@ -1,7 +1,9 @@
+import io
 import subprocess
 import tempfile
 from pathlib import Path
 
+from PIL import Image, ImageStat
 from playwright.sync_api import sync_playwright
 from userscript_fixture import browser_options
 
@@ -18,7 +20,7 @@ body { margin: 0 } ul { margin: 0; padding: 0; list-style: none }
 <div class="header__middle"><form class="header__search"><input class="headerSearch__input"></form></div>
 <div class="header__right"><div class="header__upsellWrapper"><a class="header__creatorUpsell">Creator</a><a class="header__fanUpsell">Fan</a></div><div class="header__upload"><a>Upload</a></div>
 <div class="header__userNav"><button class="header__userNavUsernameButton"><span class="header__userNavAvatar"></span><span class="header__userNavUsername">Account</span></button><button class="header__userNavActivitiesButton" aria-label="Notifications">N</button><button class="header__userNavMessagesButton" aria-label="Messages">M</button></div><ul class="header__navMenu"><li><button class="header__moreButton" aria-label="Settings">...</button></li></ul></div>
-</div></header><main>Fixture</main><div class="playControls m-visible"><div class="playControls__bg"></div><div class="playControls__inner"><div class="playControls__elements">Player</div></div></div></body></html>'''
+</div></header><main>Fixture</main><div class="playControls m-visible"><div class="playControls__inner"><div class="playControls__wrapper l-container"><div class="playControls__bg"></div><div class="playControls__elements">Player</div></div></div></div></body></html>'''
 
 with tempfile.TemporaryDirectory(prefix='tempo-rail-glass-') as tmp:
     bundle = Path(tmp) / 'appearance.js'
@@ -40,16 +42,30 @@ with tempfile.TemporaryDirectory(prefix='tempo-rail-glass-') as tmp:
         page.locator('.tempo-rail-library__link').last.scroll_into_view_if_needed()
         assert page.locator('.header__moreButton').bounding_box()['y'] < 500
         page.set_viewport_size({'width': 1124, 'height': 626})
+        # Verify the compositor actually blurs the page behind the nested player.
+        # A computed filter on the inner background alone can leave it sharp.
+        page.add_style_tag(content='main {position:fixed;inset:0;z-index:10;background: repeating-linear-gradient(to right,#000 0 4px,#fff 4px 8px) !important}')
+        page.evaluate("appearance.setGlassStyle('frost')")
+        dock = page.locator('.playControls')
+        def contrast():
+            image = Image.open(io.BytesIO(dock.screenshot())).convert('L')
+            x, y = image.width // 2, image.height // 2
+            return ImageStat.Stat(image.crop((x-100, y-10, x+100, y+10))).stddev[0]
+        frosted = contrast()
+        override = page.add_style_tag(content='html[data-tempo-ui] body .playControls.playControls.m-visible {backdrop-filter:none !important}')
+        plain = contrast()
+        override.evaluate('el => el.remove()')
+        assert plain > 15 and frosted < plain / 3, (frosted, plain)
         results = {}
         for preset in ['crystal', 'prism', 'dome', 'frost']:
             page.evaluate('(preset) => { appearance.setGlassStyle(preset); appearance.setGlassIntensity(50) }', preset)
-            low = page.locator('.playControls__bg').evaluate('(el) => getComputedStyle(el).backdropFilter')
+            low = page.locator('.playControls').evaluate('(el) => getComputedStyle(el).backdropFilter')
             page.evaluate('appearance.setGlassIntensity(150)')
-            high = page.locator('.playControls__bg').evaluate('(el) => getComputedStyle(el).backdropFilter')
+            high = page.locator('.playControls').evaluate('(el) => getComputedStyle(el).backdropFilter')
             assert low != high and low != 'none' and high != 'none', (preset, low, high)
             results[preset] = high
             page.evaluate('appearance.setGlassIntensity(0)')
-            assert page.locator('.playControls__bg').evaluate('el => getComputedStyle(el).backdropFilter') == 'none'
+            assert page.locator('.playControls').evaluate('el => getComputedStyle(el).backdropFilter') == 'none'
             assert page.locator('html').evaluate("el => el.style.getPropertyValue('--tempo-glass-i')") == '0.00'
         assert len(set(results.values())) == 4, results
         page.evaluate("initMixerDock('https://example.com/', null); setMixerVisible(true, false)")
@@ -57,7 +73,7 @@ with tempfile.TemporaryDirectory(prefix='tempo-rail-glass-') as tmp:
         assert mixer.evaluate('(el) => el.style.backdropFilter') == 'none'
         page.evaluate('appearance.setGlassIntensity(150)')
         page.wait_for_function("document.querySelector('[aria-label=\"Two-deck mixer\"]').style.backdropFilter !== 'none'")
-        assert mixer.evaluate('el => getComputedStyle(el).backdropFilter') == page.locator('.playControls__bg').evaluate('el => getComputedStyle(el).backdropFilter')
+        assert mixer.evaluate('el => getComputedStyle(el).backdropFilter') == page.locator('.playControls').evaluate('el => getComputedStyle(el).backdropFilter')
         page.reload()
         page.add_script_tag(path=str(bundle))
         page.evaluate('window.appearance = makeAppearance()')

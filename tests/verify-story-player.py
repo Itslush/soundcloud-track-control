@@ -95,7 +95,7 @@ with sync_playwright() as runtime:
     assert page.locator('.playControls').bounding_box()['width'] == 1624
     page.locator('.settings-button').click()
     page.locator('[data-settings-tab=appearance]').click()
-    dock = page.locator('.playControls__bg')
+    dock = page.locator('.playControls')
     filters = set()
     for preset in ['prism', 'frost', 'dome', 'crystal']:
         page.locator(f'[name=glass-style][value={preset}]').check()

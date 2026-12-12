@@ -27,11 +27,18 @@ export function buildRevampDockCss(lightUi, host) {
         filter: none !important;
         opacity: 1 !important;
         isolation: auto !important;
+        /* The nested background only samples the transparent player wrappers in Chromium. */
+        -webkit-backdrop-filter: var(--tempo-revamp-filter-bar-css) !important;
+        backdrop-filter: var(--tempo-revamp-filter-bar) !important;
         z-index: 90 !important;
         --button-secondary-background-color: transparent;
         --button-secondary-disabled-background-color: transparent;
         --button-secondary-active-background-color: transparent;
         --button-secondary-loading-background-color: transparent;
+      }
+      ${host}:is([data-tempo-solid-player="true"], [data-tempo-glass-off]) .playControls.playControls {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
       }
       ${host} .playControls.playControls.m-visible {
         visibility: visible !important;
@@ -56,16 +63,14 @@ export function buildRevampDockCss(lightUi, host) {
         border-radius: 20px !important;
         border: 1px solid var(--tempo-revamp-hairline-strong) !important;
         background: var(--tempo-revamp-glass-bar) !important;
-        -webkit-backdrop-filter: var(--tempo-revamp-filter-bar-css) !important;
-        backdrop-filter: var(--tempo-revamp-filter-bar) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
         box-shadow: var(--tempo-revamp-shadow-dock) !important;
         pointer-events: none;
         z-index: 0 !important;
       }
       ${host}:is([data-tempo-solid-player="true"], [data-tempo-glass-off]) .playControls__bg.playControls__bg {
         background: var(--tempo-revamp-surface) !important;
-        -webkit-backdrop-filter: none !important;
-        backdrop-filter: none !important;
         border-color: var(--tempo-revamp-hairline-strong) !important;
       }
       ${host} :is(.playControls__inner.playControls__inner, .playControls__wrapper.playControls__wrapper) {
