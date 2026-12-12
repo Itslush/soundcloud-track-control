@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2.1
+
+- Fixed stretched timestamps and comment pictures when a waveform changes width in the experimental interface.
+- Softened the waveform reflection so comments stand out. Hover over a commenter and click their picture or name to visit their profile. Click the comment text to reply.
+
 ## 1.4.2
 
 - Moved Latest from people you follow into a scrollable strip attached to the experimental player. Favorites come first. Pick a person to preview posts and reposts, pause or seek in the second controller, and close it to return to your track.

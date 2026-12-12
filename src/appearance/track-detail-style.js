@@ -9,12 +9,24 @@ export function buildTrackDetailCss(ui, host) {
       border-radius: 14px !important; padding: 18px !important;
     }
     ${track} .fullHero__waveform { width: 100% !important; }
-    ${host} .waveform__scene .waveformCommentsNode { filter: none !important; opacity:.22; }
-    ${host} .waveform:is(:hover, :focus-within) .waveformCommentsNode { opacity:1; }
+    ${host} .waveform__scene .waveformCommentsNode.loaded { filter:none !important; opacity:.9; }
+    ${host} .fullHero__waveform .waveform__scene .waveformCommentsNode.loaded { opacity:.42; }
+    ${host} :is(.fullHero__waveform,.sound__waveform) .waveform:is(:hover,:focus-within) .waveformCommentsNode.loaded { opacity:1; }
+    ${host} .waveform .commentPopover.smallAvatar { top:calc(70% - 5px); height:20px; }
+    ${host} .waveform .commentPopover.visible .commentPopover__avatar {
+      cursor:pointer; box-shadow:0 0 0 2px var(--tempo-revamp-surface), 0 0 0 3px var(--tempo-revamp-accent);
+    }
+    ${host} .waveform .commentPopover.smallAvatar .commentPopover__avatar { top:-21px; width:24px; height:24px; margin-left:-4px; }
+    ${host} .waveform .commentPopover.visible .commentPopover__avatar::after { content:''; position:absolute; inset:-4px; }
+    ${host} .waveform .commentPopover :is(.commentPopover__username,.commentPopover__body) {
+      margin-top:5px; background:var(--tempo-revamp-surface); color:var(--tempo-revamp-ink); line-height:20px;
+    }
+    ${host} .waveform .commentPopover .commentPopover__username { font-weight:700; color:var(--tempo-revamp-accent); }
+    ${host} .waveform .commentPopover .commentPopover__username:is(:hover,:focus-visible) { text-decoration:underline; }
     ${host} :is(.fullHero__waveform, .sound__waveform) .waveform__scene > canvas.sceneLayer:first-child,
     ${embedded} section[aria-label="Track header"] canvas:first-of-type:not([class*="comment" i]) {
-      mask-image: repeating-linear-gradient(to right, #000 0 3px, transparent 3px 5px),
-        linear-gradient(to bottom, #000 0%, #000b 65%, #0004 100%);
+      mask-image: repeating-linear-gradient(to right, #000 0 2px, transparent 2px 4px),
+        linear-gradient(to bottom, #000 0%, #000c 69%, #0003 70%, transparent 100%);
       mask-composite: intersect;
     }
     ${host}[data-tempo-optics="svg"] :is(.fullHero__waveform, .sound__waveform) .waveform__scene > canvas.sceneLayer:first-child,

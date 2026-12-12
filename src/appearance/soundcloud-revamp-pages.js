@@ -644,7 +644,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
       @media (hover: hover) and (pointer: fine) {
         ${host} :is(.fullHero__playButton .sc-button-play, .soundTitle__playButton .sc-button-play, .systemPlaylistHero__titleButton .sc-button-play):hover { transform: scale(1.05); }
       }
-      ${lightUi} :is(.fullHero__waveform, .sound__waveform) .waveform__layer canvas { filter: invert(1) brightness(0.72) contrast(1.25); }
+      ${lightUi} :is(.fullHero__waveform, .sound__waveform) .waveform__layer canvas:first-child { filter: invert(1) brightness(0.72) contrast(1.25); }
       ${lightUi} .visualSound__wrapper .sound__waveform .waveform__layer canvas { filter: none; }
       ${host} :is(.fullHero__tag, .sc-tag, .sc-tag-small) {
         border-radius: 999px !important;

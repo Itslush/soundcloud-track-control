@@ -63,6 +63,13 @@ with sync_playwright() as p:
     page.evaluate('allowNext=false; calls=[]')
     page.locator('.playControls__next').click()
     assert page.evaluate("calls.filter(x=>x==='cancel').length") == 1
+    page.evaluate("""() => {
+      calls = [];
+      document.querySelector('.waveform').insertAdjacentHTML('beforeend',
+        '<div class="commentPopover" style="position:absolute;left:28px;top:56px"><button class="commentPopover__avatar">Artist</button></div>')
+    }""")
+    page.locator('.commentPopover__avatar').click()
+    assert page.evaluate('calls') == []
     browser.close()
     print(
         'Earlier-row Play, waveform and current-track seeks preserve trusted native clicks and position'

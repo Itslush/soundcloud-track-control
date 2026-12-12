@@ -200,6 +200,7 @@ export function mountStoryPlayer(doc, strip) {
   }
   function yieldToPlayer(event) {
     if (root.contains(event.target) || strip.contains(event.target)) return;
+    if (event.target.closest?.('.commentPopover, .commentPlaceholder')) return;
     if (
       !event.target.closest?.(
         '.playControls__play, .playControls__next, .playControls__prev, .playButton, .playableTile__playButton, .sound__waveform, .waveform, .playbackTimeline__progressWrapper',

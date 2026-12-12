@@ -102,7 +102,7 @@ function inherited(value, key) {
   throw unsupported(`missing ${key} method`);
 }
 
-function capture(queue, crypto) {
+export function captureSoundCloudRuntime(queue, crypto) {
   const push = data(queue, 'push');
   if (
     typeof push.value !== 'function' ||
@@ -299,7 +299,7 @@ export function createSoundCloudHostClock({
       typeof crypto?.subtle?.digest !== 'function'
     )
       throw unsupported('Web Crypto is unavailable');
-    const captured = capture(queue, crypto);
+    const captured = captureSoundCloudRuntime(queue, crypto);
     const value = {
       ...captured,
       queue,
@@ -619,7 +619,7 @@ export function createSoundCloudHostClock({
   function queueAccess() {
     const queueRuntime = queueOf();
     if (!preloadRuntime || preloadRuntime.queue !== queueRuntime) {
-      const captured = capture(queueRuntime, crypto);
+      const captured = captureSoundCloudRuntime(queueRuntime, crypto);
       const profile = queueProfiles.find(({ id, methods }) => {
         const module = own(captured.cache, id)?.value;
         const manager = module && own(module, 'exports')?.value;

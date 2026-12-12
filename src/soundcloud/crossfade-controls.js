@@ -26,6 +26,7 @@ export function createCrossfadeClickHandler({
 
   return (event) => {
     if (!event.isTrusted || !event.target?.closest) return;
+    if (event.target.closest('.commentPopover, .commentPlaceholder')) return;
     const nextBtn = event.target.closest(nextSelector);
     const nextEnabled = Boolean(
       nextBtn &&
