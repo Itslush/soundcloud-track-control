@@ -95,6 +95,8 @@ def main():
                 expect(page.locator('.settings-status')).not_to_be_empty()
                 assert page.evaluate('JSON.stringify({...localStorage})') == imported
             upload(exported)
+            # Simulate another tab writing after the async file read and snapshot.
+            expect(page.locator('.backup-preview')).to_be_visible()
             page.evaluate('(key) => localStorage.setItem(key, "0.95")', FIXED)
             page.locator('.backup-confirm').click()
             expect(page.locator('.settings-status')).to_contain_text('changed')
