@@ -825,6 +825,11 @@ export function controlsTemplate({
                     >
                   </div>
                 </div>
+                <div class="settings-subsection" data-motion-options>
+                  <label class="check-label"><input id="smooth-scroll" type="checkbox" />Smooth scrolling</label>
+                  <label class="check-label"><input id="visual-motion" type="checkbox" />Animate shaders and visualizer</label>
+                  <small id="motion-note" hidden></small>
+                </div>
                 <div class="star-motion-group">
                   <label class="check-label star-motion-label"
                     ><input id="star-motion" type="checkbox" />Star motion</label

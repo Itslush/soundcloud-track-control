@@ -1,3 +1,4 @@
+import { previewSurface } from './preview-surface.js';
 import { markPreviewArtist } from './follow-dock.js';
 import { usePreviewControls } from './preview-controls.js';
 
@@ -51,14 +52,37 @@ const badge = (doc) =>
 
 export function capturePreviewReturn(doc) {
   const main = lastPlayer.get(doc)?.deref();
-  if (!main) return {};
-  return {
+  const previous = {
     main,
     track: badge(doc),
-    src: main.currentSrc,
-    time: main.currentTime,
-    playing: !main.paused && !main.ended,
+    src: main?.currentSrc,
+    time: main?.currentTime,
+    playing: main && !main.paused && !main.ended,
+    cancel() {
+      if (viewers.get(doc) === waitForPortal) viewers.delete(doc);
+      if (
+        previous.playing &&
+        previous.main.paused &&
+        previous.main.currentSrc === previous.src &&
+        badge(doc) === previous.track
+      )
+        main.play().catch(() => {});
+    },
   };
+  function waitForPortal(media, select) {
+    if (media === main) {
+      if (
+        main.currentSrc === previous.src &&
+        badge(doc) === previous.track &&
+        !main.paused
+      )
+        main.pause();
+    } else previous.pending = [media, select];
+  }
+  viewers.set(doc, waitForPortal);
+  // Pause before the native shortcut dispatches its own playback events.
+  if (previous.playing) main.pause();
+  return previous;
 }
 
 export function mountStoryPlayer(doc, strip, previous) {
@@ -71,7 +95,10 @@ export function mountStoryPlayer(doc, strip, previous) {
     root;
   shell.dataset.tempoPreviewShell = 'true';
   strip.dataset.tempoPreviewOpen = 'true';
+  const clearSurface = previewSurface(root);
   const { main } = previous;
+  let pending = previous.pending;
+  previous.pending = null;
   let artist,
     clip,
     audio,
@@ -111,21 +138,44 @@ export function mountStoryPlayer(doc, strip, previous) {
       }
       clip = key;
     }
+    if (
+      pending &&
+      key &&
+      root.querySelector('.artistShortcutsLayout__stories')
+    ) {
+      const pair = pending;
+      pending = null;
+      bind(...pair);
+    }
   }
 
   function connect(media, selectClip) {
     sync();
-    if (returning) return;
-    if (media === main) {
-      if (root.isConnected && !shell.classList.contains('m-animateOut'))
-        closePreview(false);
+    bind(media, selectClip);
+  }
+
+  function bind(media, selectClip) {
+    if (returning || disposed) return;
+    if (media === main && main.currentSrc === previous.src) {
+      if (
+        disposed ||
+        !root.isConnected ||
+        shell.classList.contains('m-animateOut')
+      )
+        return;
+      // The main stream can emit a late playing event while the excerpt buffers.
+      if (badge(doc) === previous.track && (!audio || !audio.paused)) {
+        if (!main.paused) main.pause();
+      } else closePreview(false);
       return;
     }
     const pane = root.querySelector('.artistShortcutsLayout__stories');
+    if (!pane || !clip) {
+      pending = [media, selectClip];
+      return;
+    }
     if (
       !root.isConnected ||
-      !pane ||
-      !clip ||
       media.paused ||
       media.ended ||
       media.closest('.playControls')
@@ -155,7 +205,9 @@ export function mountStoryPlayer(doc, strip, previous) {
   function dispose() {
     if (disposed) return;
     disposed = true;
+    pending = null;
     observer.disconnect();
+    clearSurface();
     delete shell.dataset.tempoPreviewShell;
     delete strip.dataset.tempoPreviewOpen;
     markPreviewArtist(strip, null);
@@ -202,5 +254,13 @@ export function mountStoryPlayer(doc, strip, previous) {
   doc.addEventListener('click', onClick, true);
   viewers.set(doc, connect);
   sync();
+  dispose.retarget = (nextStrip) => {
+    if (disposed || !root.isConnected) return false;
+    delete strip.dataset.tempoPreviewOpen;
+    strip = nextStrip;
+    strip.dataset.tempoPreviewOpen = 'true';
+    markPreviewArtist(strip, artist);
+    return true;
+  };
   return dispose;
 }

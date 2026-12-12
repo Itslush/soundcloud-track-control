@@ -11,7 +11,10 @@ export function createPlayerSpectrum(parent, readAudio, config) {
     'position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;mask-image:linear-gradient(transparent,black 70%);';
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  parent.append(canvas);
+  // SoundCloud removes .playControls__bg after hydrating its live player.
+  canvas.style.zIndex = '0';
+  parent.querySelector('.playControls__bg')?.after(canvas);
+  if (!canvas.parentNode) parent.prepend(canvas);
   const bands = 80;
   const levels = new Float32Array(bands);
   const peaks = new Float32Array(bands);
@@ -165,6 +168,7 @@ export function createPlayerSpectrum(parent, readAudio, config) {
   doc.addEventListener('visibilitychange', wake);
   return {
     parent,
+    canvas,
     wake,
     refresh,
     configure(next) {

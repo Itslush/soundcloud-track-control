@@ -22,7 +22,7 @@ export function buildStoryCss(host) {
       -webkit-backdrop-filter: var(--tempo-revamp-filter-bar-css) !important;
       backdrop-filter: var(--tempo-revamp-filter-bar) !important;
       box-shadow: none !important;
-      animation: tempo-preview-arrive 180ms ease-out both !important;
+      animation: tempo-preview-arrive 155ms 70ms ease-out both !important;
       transform: none !important;
     }
     @keyframes tempo-preview-arrive { from { opacity:0; translate:0 6px; } to { opacity:1; translate:0 0; } }
@@ -244,13 +244,33 @@ export function buildStoryCss(host) {
       padding: 0 48px 0 10px;
       container: preview / inline-size;
     }
-    ${panel}::before, ${panel}::after {
-      content: ''; position: absolute; bottom: 0; width: 18px; height: 18px; pointer-events: none;
+    ${host} .playControls.playControls:has(> .tempo-preview-surface) {
+      -webkit-backdrop-filter:none !important;
+      backdrop-filter:none !important;
     }
-    ${panel}::before { left: -18px; background: radial-gradient(circle at 0 0, transparent 18px, var(--tempo-revamp-glass-bar) 18.5px); }
-    ${panel}::after { right: -18px; background: radial-gradient(circle at 100% 0, transparent 18px, var(--tempo-revamp-glass-bar) 18.5px); }
-    ${host}:is([data-tempo-solid-player="true"], [data-tempo-glass-off]) ${panel}::before { background: radial-gradient(circle at 0 0, transparent 18px, var(--tempo-revamp-surface) 18.5px); }
-    ${host}:is([data-tempo-solid-player="true"], [data-tempo-glass-off]) ${panel}::after { background: radial-gradient(circle at 100% 0, transparent 18px, var(--tempo-revamp-surface) 18.5px); }
+    ${host} .playControls:has(> .tempo-preview-surface) .playControls__bg.playControls__bg {
+      display:none !important;
+    }
+    ${host} .playControls > .tempo-preview-surface {
+      position:absolute; inset:auto 0 0; z-index:-1; pointer-events:none;
+      background:var(--tempo-revamp-glass-bar);
+      -webkit-backdrop-filter:var(--tempo-revamp-filter-bar-css);
+      backdrop-filter:var(--tempo-revamp-filter-bar);
+    }
+    ${host}:is([data-tempo-solid-player="true"], [data-tempo-glass-off]) .tempo-preview-surface {
+      background:var(--tempo-revamp-surface); backdrop-filter:none;
+    }
+    ${host} .tempo-preview-surface svg {
+      display:block; width:100%; height:100%; fill:none; stroke:var(--tempo-revamp-hairline-strong); stroke-width:2;
+    }
+    ${panel}.artistShortcutsModal[data-joined="true"] {
+      inset:auto auto var(--preview-bottom) var(--preview-center) !important;
+      transform:translateX(-50%) !important;
+      margin:0 !important;
+      width:var(--preview-width) !important;
+      border:0 !important; background:transparent !important;
+      -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+    }
     ${panel} :is(.modal__heading, .artistShortcutsLayout__navigation, .story__caption,
       .story__playButtonWrapper, .storyItemViewerHeader__top, .storyFooter, .story__navigation__button) { display: none !important; }
     ${panel} :is(.artistShortcutsModalContent, .modal__body, .artistShortcutsLayout__stories__wrapper) {

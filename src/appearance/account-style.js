@@ -1,5 +1,21 @@
 export function buildAccountCss(host) {
+  const scroll = `${host} :is(.tempo-rail-library,.inbox__listWrapper,.l-footer[data-tempo-links],.headerMenu,.queue__scrollableInner)`;
   return `
+    ${scroll} { scrollbar-width:thin; scrollbar-color:color-mix(in srgb,var(--tempo-revamp-ink) 24%,transparent) transparent; }
+    @supports selector(::-webkit-scrollbar) {
+      ${scroll} { scrollbar-width:auto !important; scrollbar-color:auto !important; }
+      ${scroll}::-webkit-scrollbar { width:5px !important; height:5px !important; background:transparent !important; }
+      ${scroll}::-webkit-scrollbar-track { background:transparent !important; }
+      ${scroll}::-webkit-scrollbar-button { display:none !important; width:0 !important; height:0 !important; }
+      ${scroll}::-webkit-scrollbar-thumb {
+        border-radius:12px; background:color-mix(in srgb,var(--tempo-revamp-ink) 24%,transparent) !important;
+      }
+      ${scroll}::-webkit-scrollbar-thumb:hover { background:var(--tempo-revamp-muted) !important; }
+    }
+    @media (max-height:650px) {
+      ${host} .header__inner .header__right { padding-top:5px !important; gap:3px !important; }
+      ${host} .header__inner .tempo-rail-library { padding-top:6px; }
+    }
 
     ${host} .dropdownMenu:has(.profileMenu__listener) {
       position:fixed !important; inset:auto auto 58px 12px !important; transform:none !important;
@@ -34,7 +50,8 @@ export function buildAccountCss(host) {
       content:'↗'; margin-left:auto; color:var(--tempo-revamp-muted);
     }
     ${host} .tempo-site-links {
-      order:-1; cursor:pointer; font:inherit; border:0; background:none; text-align:left; flex:none;
+      order:-1; cursor:pointer; font:inherit; border:0; background:none; text-align:left; flex:1 0 100% !important;
+      width:100% !important; min-height:30px;
     }
     ${host} .l-footer[data-tempo-links]:not(:popover-open) { display:none !important; }
     ${host} .l-footer[data-tempo-links]:popover-open {
@@ -63,6 +80,15 @@ export function buildAccountCss(host) {
     ${host} .tileGallery__sliderPanelSlide :is(.userBadgeListItem,.playableTile,.systemPlaylistTile):is(:hover,:focus-within) {
       background:var(--tempo-btn-bg) !important; border-color:var(--tempo-revamp-hairline) !important;
       backdrop-filter:var(--tempo-revamp-filter-card) !important;
+    }
+    ${host}:not([data-tempo-glass-off]) :is(.l-container,#content,.tileGallery__sliderPanelSlide)
+      :is(.userBadgeListItem,.userBadgeListItem__wrapper,.systemPlaylistTile,.playableTile,.soundList__item,.soundBadge,.userTile):is(:hover,:focus-within) {
+      background:linear-gradient(112deg,color-mix(in srgb,var(--tempo-revamp-accent) 10%,transparent),transparent 80%),
+        color-mix(in srgb,var(--tempo-revamp-ink) 5%,transparent) !important;
+      border-color:var(--tempo-revamp-hairline) !important;
+      backdrop-filter:var(--tempo-revamp-filter-card) !important;
+      box-shadow:inset 0 0 0 1px var(--tempo-revamp-hairline) !important;
+      border-radius:12px !important;
     }
     ${host} .tileGallery__sliderPanelSlide .userBadgeListItem {
       display:grid !important; grid-template-columns:minmax(0,1fr) auto; gap:0 6px;

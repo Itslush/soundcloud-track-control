@@ -1,3 +1,4 @@
+import { motionPreferences } from './motion-preferences.js';
 import { createStarMotion } from './star-motion.js';
 import { createPlayerSpectrum } from './player-spectrum.js';
 import { createOilSpill } from './oil-spill.js';
@@ -54,6 +55,7 @@ export function createTempoAppearance({
   const speedKey = APPEARANCE_KEYS.speed;
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const forcedColors = window.matchMedia?.('(forced-colors: active)');
+  const animation = motionPreferences(reducedMotion, refreshMotion, persistKey);
   let speed = 1.5;
   const motionModes = new Set(['system', 'on', 'off']);
   let motion = 'system';
@@ -338,7 +340,7 @@ export function createTempoAppearance({
       entry.optics.remove();
       entry.optics = undefined;
     }
-    const canAnimateBg = !forcedColors?.matches && !reducedMotion?.matches;
+    const canAnimateBg = !forcedColors?.matches && animation.enabled('effects');
     if (anyBg && !entry.widget && doc.body) {
       const cfg = { ...cloneBgFx(bgFx), prismColors: { ...prismColors } };
       if (!entry.oil) {
@@ -354,7 +356,7 @@ export function createTempoAppearance({
     }
     const wantSmooth = uiRevamp || ((oilSpill || anyBg || next !== 'native') && !entry.widget);
     if (wantSmooth && !entry.smoothScroll && doc.defaultView) {
-      entry.smoothScroll = createSmoothScroll(doc.defaultView);
+      entry.smoothScroll = createSmoothScroll(doc.defaultView, () => animation.enabled('scroll'));
     } else if (!wantSmooth && entry.smoothScroll) {
       entry.smoothScroll();
       entry.smoothScroll = undefined;
@@ -434,11 +436,11 @@ export function createTempoAppearance({
 
   function syncPlayer(refresh = false) {
     const enabled = !disposed && bgFx.visualizer !== 'off' &&
-      !forcedColors?.matches && !reducedMotion?.matches;
+      !forcedColors?.matches && animation.enabled('effects');
     if (!enabled && !spectrum) return;
-    if (enabled && !refresh && spectrum?.parent.isConnected) return;
-    const parent = enabled && document.querySelector?.('.playControls .playControls__bg');
-    if (parent && spectrum?.parent === parent) {
+    if (enabled && !refresh && spectrum?.canvas.isConnected) return;
+    const parent = enabled && document.querySelector?.('.playControls');
+    if (parent && spectrum?.parent === parent && spectrum.canvas.isConnected) {
       spectrum.configure(bgFx);
       return;
     }
@@ -448,7 +450,7 @@ export function createTempoAppearance({
 
   function syncAudioEffects() {
     syncPlayer(true);
-    if (!spectrum && (!hasAnyBgFx(bgFx) || !bgFx.audioResponse || forcedColors?.matches || reducedMotion?.matches))
+    if (!spectrum && (!hasAnyBgFx(bgFx) || !bgFx.audioResponse || forcedColors?.matches || !animation.enabled('effects')))
       releaseAudio?.();
   }
 
@@ -574,6 +576,7 @@ export function createTempoAppearance({
 
   function sync(event) {
     if (!storage || event.storageArea !== storage) return;
+    animation.sync(event.key);
     if (event.key === speedKey || event.key === null) {
       const value = event.key === null ? 1.5 : Number(event.newValue);
       speed = value >= 0.5 && value <= 4 ? value : 1.5;
@@ -683,7 +686,7 @@ export function createTempoAppearance({
 
   function refreshMotion() {
     syncAudioEffects();
-    const canOil = !forcedColors?.matches && !reducedMotion?.matches;
+    const canOil = !forcedColors?.matches && animation.enabled('effects');
     for (const entry of documents.values()) {
       entry.motion?.();
       entry.oil?.setAnimate(canOil);
@@ -697,6 +700,7 @@ export function createTempoAppearance({
   reducedMotion?.addEventListener('change', refreshMotion);
   forcedColors?.addEventListener('change', refreshMotion);
   return Object.freeze({
+    animation,
     mode: () => selected,
     motion: () => (moving() ? 'on' : 'off'),
     speed: () => speed,
@@ -942,7 +946,7 @@ export function createTempoAppearance({
       !disposed && (selected === 'adaptive' || (uiRevamp && ambientGlow)),
     updateArtwork,
     syncPlayer,
-    wakeSpectrum: () => spectrum?.wake(),
+    wakeSpectrum() { syncPlayer(); spectrum?.wake(); },
     dispose() {
       if (disposed) return;
       disposed = true;

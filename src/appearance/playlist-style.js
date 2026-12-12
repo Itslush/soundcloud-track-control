@@ -1,6 +1,8 @@
 export function buildPlaylistCss(host) {
   const list = `${host} :is(.trackList,.systemPlaylistTrackList)[data-tempo-track-view]`;
   const hero = `${host} :is(.systemPlaylistHero, .fullListenHero:has(.fullHero__tracksSummary))`;
+  const shelf = `${host} :is(.l-hero-fluid-fixed:has(> .l-hero-banner .systemPlaylistHero),
+    div:has(> .l-listen-hero .fullHero__tracksSummary):has(> .l-listen-wrapper .trackList))`;
   return `
     ${hero} {
       min-height:0 !important;
@@ -23,10 +25,10 @@ export function buildPlaylistCss(host) {
       ${host} :is(.trackList__item,.systemPlaylistTrackList__item):has(.trackItem):is(:hover, :focus-within) { background: var(--tempo-card-bg-hover) !important; }
     }
     ${host} .l-hero-content:has(.systemPlaylistDetails) {
-      display:grid !important; grid-template-columns:minmax(0,1fr); gap:20px;
+      display:block !important; grid-template-columns:minmax(0,1fr) !important; gap:20px;
     }
     ${host} .l-hero-content:has(.systemPlaylistDetails) > :is(.l-main,.l-sidebar-right) {
-      float:none !important; width:100% !important; margin:0 !important; padding:0 !important;
+      float:none !important; width:100% !important; max-width:100% !important; margin:0 !important; padding:0 !important;
       min-width:0 !important; border:0 !important; box-sizing:border-box;
     }
     ${host} .systemPlaylistDetails__controls {
@@ -226,29 +228,81 @@ export function buildPlaylistCss(host) {
       ${host} .l-listen-wrapper:has(.trackList) .l-about-main { width: 100% !important; min-width: 0 !important; }
       ${host} .l-listen-wrapper:has(.trackList) .l-sidebar-right { position: static !important; width: auto !important; min-width: 0 !important; }
     }
-    @media (max-width: 980px) {
-      ${host} .l-hero-content:has(.systemPlaylistDetails) {
-      display:grid !important; grid-template-columns:minmax(0,1fr); gap:20px;
-    }
-    ${host} .l-hero-content:has(.systemPlaylistDetails) > :is(.l-main,.l-sidebar-right) {
-      float:none !important; width:100% !important; margin:0 !important; padding:0 !important;
-      min-width:0 !important; border:0 !important; box-sizing:border-box;
-    }
+    ${host} .systemPlaylistDetails { width:100% !important; max-width:none !important; margin:0 !important; }
+    ${host} .l-hero-content:has(.systemPlaylistDetails) > .l-sidebar-right:empty { display:none !important; }
     ${host} .systemPlaylistDetails__controls {
-      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
-      background:var(--tempo-revamp-glass-bar); border-radius:14px; padding:12px !important;
-      backdrop-filter:var(--tempo-revamp-filter-bar-css);
+      gap:10px; border:1px solid var(--tempo-revamp-hairline);
+      background:var(--tempo-revamp-glass-panel) !important;
     }
-    ${host} .systemPlaylistHero .fullHero__title {
-      display:flex !important; flex-direction:row-reverse; gap:16px; justify-content:space-between;
+    ${list} .trackItem__numberWrapper { font-variant-numeric:tabular-nums; text-align:center; }
+    ${list}[data-tempo-track-view="default"] .trackItem { padding-block:10px !important; }
+    ${list}[data-tempo-track-view="default"] .trackItem__image { border-radius:9px !important; }
+    ${list}[data-tempo-track-view="default"] li + li .trackItem {
+      border-top:1px solid color-mix(in srgb,var(--tempo-revamp-ink) 6%,transparent) !important;
     }
-    ${host} .systemPlaylistHero .fullHero__titleButton { margin:0 !important; float:none !important; }
-    ${host} .systemPlaylistHero .fullHero__titleText { flex:1; min-width:0; }
-    ${host} .systemPlaylistHero .fullHero__titleTextText {
-      font-size:clamp(23px,2.4vw,46px) !important; line-height:1.15 !important;
-      letter-spacing:-.03em; overflow-wrap:anywhere; white-space:normal;
+    @media (min-width:1101px) {
+      ${shelf} {
+        display:grid !important; grid-template-columns:clamp(266px,24vw,368px) minmax(0,1fr) !important;
+        grid-auto-rows:max-content; gap:16px clamp(16px,2vw,32px); align-items:start;
+      }
+      ${shelf}::before, ${shelf}::after { display:none !important; }
+      ${shelf} > :is(.l-hero-banner,.l-listen-hero) {
+        grid-column:1; grid-row:1; height:auto !important; width:100% !important; min-width:0;
+        margin:0 !important; padding:0 !important; box-sizing:border-box;
+      }
+      ${shelf} > :is(.l-hero-content,.l-listen-wrapper) {
+        grid-column:2; grid-row:1 / span 2;
+        min-width:0; width:100% !important; margin:0 !important; padding:0 !important;
+        grid-template-columns:minmax(0,1fr) !important; box-sizing:border-box;
+      }
+      ${shelf} > .l-listen-hero-upsell { grid-column:1; }
+      ${shelf} .l-listen-wrapper > :is(.l-about-main,.l-sidebar-right) {
+        float:none !important; position:static !important; min-width:0; width:100% !important;
+        margin:0 !important; padding:0 !important; border:0 !important; box-sizing:border-box;
+      }
+      ${shelf} .fullHero {
+        width:100% !important; height:auto !important; min-height:0 !important; margin:0 !important;
+        border:1px solid var(--tempo-revamp-hairline-strong) !important; border-radius:22px !important;
+        box-sizing:border-box;
+      }
+      ${shelf} .fullHero .fullHero__foreground {
+        display:flex !important; flex-direction:column !important;
+        align-items:stretch !important; gap:14px !important; padding:16px !important; width:100% !important;
+      }
+      ${shelf} .fullHero .fullHero__artwork {
+        order:-2; width:100% !important; max-width:none !important; border-radius:14px !important; overflow:hidden !important;
+      }
+      ${shelf} .fullHero .fullHero__artwork::before { display:none !important; }
+      ${shelf} .fullHero .fullHero__title {
+        order:-1; align-self:stretch !important; align-items:start; gap:10px; margin:4px 2px 0 !important;
+      }
+      ${shelf} .fullHero .fullHero__title :is(.soundTitle__title,.soundTitle__title span,.fullHero__titleTextLineBig,.fullHero__titleTextText) {
+        font-size:clamp(20px,1.6vw,29px) !important; letter-spacing:-.025em !important;
+        display:block; white-space:normal !important; line-height:1.16 !important; overflow-wrap:anywhere; text-wrap:pretty;
+      }
+      ${shelf} .fullHero .fullHero__titleTextLineBig { margin:0 0 8px !important; }
+      ${shelf} .fullHero .fullHero__title :is(.sc-button-play, .fullHero__titleButton button) {
+        width:46px !important; height:46px !important; min-width:46px !important; flex:none;
+      }
+      ${shelf} .fullHero .fullHero__playerArea {
+        width:100% !important; align-self:stretch !important; box-sizing:border-box !important; padding:8px !important;
+      }
+      ${shelf} .fullHero .fullHero__title .soundTitle__usernameTitleContainer {
+        position:static !important; margin:0 !important; padding:0 !important;
+      }
+      ${shelf} .fullHero .soundTitle__usernameHeroContainer { margin-top:8px !important; }
+      ${shelf} .fullHero .soundTitle__playButton { width:46px !important; height:46px !important; }
+      ${shelf} .fullHero .fullHero__tracksSummary {
+        border-top:1px solid var(--tempo-revamp-hairline); padding:14px 0 2px; align-self:stretch !important;
+      }
+      ${shelf} .fullHero .fullHero__info:empty {display:none !important;}
+      ${shelf} .fullHero .fullHero__info { align-self:start !important; }
     }
-    ${hero} .fullHero__foreground { grid-template-columns: minmax(86px, 29%) minmax(0,1fr) !important; gap:10px 16px !important; }
+    @media (min-width:1101px) and (min-height:830px) {
+      ${shelf} > :is(.l-hero-banner,.l-listen-hero) { position:sticky !important; top:20px !important; }
+    }
+    @media (max-width: 980px) {
+      ${hero} .fullHero__foreground { grid-template-columns: minmax(86px, 29%) minmax(0,1fr) !important; gap:10px 16px !important; }
       ${hero} .fullHero__artwork::before { display:none; }
       ${hero} .fullHero__info { grid-row:4 !important; justify-self:start; }
       ${hero} .fullHero__title .soundTitle__titleContainer { flex-wrap:wrap; gap:8px; }

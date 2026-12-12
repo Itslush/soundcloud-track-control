@@ -1,10 +1,11 @@
 // Animate only while input is settling, keeping each scroll container independent.
-export function createSmoothScroll(win = window) {
+export function createSmoothScroll(win = window, allowed) {
   const doc = win?.document;
   if (!win || !doc || typeof win.addEventListener !== 'function')
     return () => {};
   const forced = win.matchMedia?.('(forced-colors: active)');
   const reduced = win.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const enabled = allowed || (() => !reduced?.matches);
   const states = new Map();
   let rafId = 0;
   let lastTime = 0;
@@ -18,7 +19,7 @@ export function createSmoothScroll(win = window) {
 
   function step(now) {
     rafId = 0;
-    if (forced?.matches || reduced?.matches) return stop();
+    if (forced?.matches || !enabled()) return stop();
     const dt = lastTime
       ? Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
       : 1 / 60;
@@ -141,13 +142,13 @@ export function createSmoothScroll(win = window) {
       event.shiftKey ||
       event.altKey ||
       forced?.matches ||
-      reduced?.matches
+      !enabled()
     )
       return;
     let dy = event.deltaY;
     if (event.deltaMode === 1) dy *= 36;
     else if (event.deltaMode === 2) dy *= win.innerHeight * 0.85;
-    if (!dy || event.deltaX) return;
+    if (!dy || Math.abs(event.deltaX) >= Math.abs(dy)) return;
     const path = pathFor(event);
     if (
       path.some(
@@ -170,7 +171,7 @@ export function createSmoothScroll(win = window) {
       event.altKey ||
       event.shiftKey ||
       forced?.matches ||
-      reduced?.matches
+      !enabled()
     )
       return;
     const path = pathFor(event);

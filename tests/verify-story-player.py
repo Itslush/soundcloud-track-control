@@ -68,10 +68,14 @@ function openViewer(index=0) {
   window.wasPlaying = !mainTrack.paused;
   mainTrack.pause();
   document.body.classList.add('g-overflow-hidden');
+  if (window.earlyClip) {
+    window.sample = new Audio(window.wav);
+    sample.play();
+  }
   setTimeout(() => {
     document.body.insertAdjacentHTML('beforeend', window.portal);
     selectArtist(document.querySelectorAll('.artistNavigationItem__button')[index]);
-  }, 0)
+  }, window.earlyClip ? 220 : 0)
 }
 function selectArtist(button) {
   document.querySelector('.artistNavigationItem--isActive')?.classList.remove('artistNavigationItem--isActive');
@@ -80,12 +84,15 @@ function selectArtist(button) {
   changePost(0);
 }
 function changePost(n) {
-  window.sample?.pause();
+  if (!window.earlyClip) window.sample?.pause();
   document.querySelector('.story__artwork__anchor').href = '/artist/song-' + n;
   document.querySelector('.story__track__title').textContent = n ? 'Long track title '.repeat(8) : 'Midnight';
   document.querySelector('.storyItemInfo__timeIndicator').textContent = (n ? 'Posted' : 'Reposted') + ' a track · 2 days ago';
-  window.sample = new Audio(window.wav);
-  sample.play();
+  if (!window.earlyClip) {
+    window.sample = new Audio(window.wav);
+    sample.play();
+  }
+  window.earlyClip=false;
 }
 </script>
 """
@@ -141,6 +148,10 @@ with sync_playwright() as runtime:
     pause = page.get_by_role('button', name='Pause preview')
     expect(pause).to_be_visible()
     assert page.evaluate('mainTrack.paused')
+    page.evaluate("mainTrack.dispatchEvent(new Event('playing'))")
+    expect(pause).to_be_visible()
+    expect(page.locator('.tempo-preview-surface path')).to_have_count(1)
+    expect(page.locator('.artistShortcutsModal')).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
     expect(page.locator('[data-tempo-previewing] .artistShortcutTile__username')).to_have_text('Kara')
     page.wait_for_function("""() => {
       const canvas = document.querySelector('.tempo-player-spectrum');
@@ -180,6 +191,12 @@ with sync_playwright() as runtime:
       return icon.display !== 'inline' && icon.maskImage !== 'none' && parseFloat(icon.width) >= 18;
     }""")
     page.mouse.move(10,10)
+    page.evaluate("""() => {
+        const color=document.createElement('div');
+        color.style.cssText='position:fixed;inset:auto 0 0;height:260px;pointer-events:none;background:linear-gradient(115deg,#1d122580,#89355699,#1b496a99,#341438aa,#f3742c80)';
+        document.body.prepend(color);
+    }""")
+    page.wait_for_timeout(300)
     page.screenshot(path=str(ROOT / 'test-results/story-attached-1124.png'))
     page.locator('.playControls__next').click()
     expect(page.locator('.story__track__title')).to_contain_text('Long track')
@@ -190,6 +207,13 @@ with sync_playwright() as runtime:
             const player = document.querySelector('.artistShortcutsModal').getBoundingClientRect();
             return Math.abs(bar.top - player.bottom) <= 1;
         }''', timeout=2000)
+        page.wait_for_function("""() => {
+            const bar = document.querySelector('.playControls').getBoundingClientRect();
+            const top = document.querySelector('.artistShortcutsModal').getBoundingClientRect();
+            const shape = document.querySelector('.tempo-preview-surface path').getBoundingClientRect();
+            return Math.abs(shape.top-top.top)<1 && Math.abs(shape.bottom-bar.bottom)<1 &&
+              Math.abs(shape.width-bar.width)<1 && Math.abs(top.left+top.width/2-bar.left-bar.width/2)<1;
+        }""", timeout=2500)
         for selector in ['.artistShortcutsModalContent__closeButton', '.playControls__next', '.playControls__play', '.playbackTimeline__progressWrapper', '.story__track__title']:
             box = page.locator(selector).bounding_box()
             assert box and 0 <= box['x'] and box['x'] + box['width'] <= width and 0 <= box['y'] and box['y'] + box['height'] <= height, (width, selector, box)
@@ -209,7 +233,7 @@ with sync_playwright() as runtime:
     expect(page.locator('.playbackTimeline__progressWrapper')).to_have_attribute('role','progressbar')
     assert page.evaluate("mainTrack.playbackRate === 1 && !localStorage.getItem('soundcloud.tempo.keyShift')")
     expect(page.locator('#quick-key-shift')).to_have_value('0')
-    page.evaluate("window.resetOnClose=false")
+    page.evaluate("window.resetOnClose=false; window.earlyClip=true")
     page.evaluate("document.querySelectorAll('.artistShortcutTile__badge').forEach(el => el.remove())")
     expect(page.locator('.sidebarModule')).to_have_attribute('data-tempo-caught-up','true')
     page.evaluate("document.querySelector('.artistShortcutTile__avatar').innerHTML = '<span class=artistShortcutTile__badge></span>'")

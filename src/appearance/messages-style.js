@@ -54,12 +54,24 @@ export function buildMessagesCss(host) {
       padding:8px 0 !important; border-top:1px solid var(--tempo-revamp-hairline);
       scrollbar-width:thin; overscroll-behavior:contain;
     }
-    ${host} .inboxItem { border-radius:10px; margin:2px 0; border:0 !important; }
-    ${host} .inboxItem:is(:hover,:focus-visible), ${host} .conversationMessage:hover { background:var(--tempo-btn-bg) !important; }
-    ${host} .inboxItem.active {
-      background:color-mix(in srgb,var(--tempo-revamp-accent) 12%,transparent) !important;
-      box-shadow:inset 3px 0 var(--tempo-revamp-accent);
+    ${host} .inboxItem {
+      position:relative; border-radius:12px; margin:4px 0; border:1px solid transparent !important;
+      transition:background-color .15s, border-color .15s;
     }
+    ${host} .inboxItem:is(:hover,:focus-within), ${host} .conversationMessage:hover {
+      background:color-mix(in srgb,var(--tempo-revamp-ink) 5%,transparent) !important;
+    }
+    ${host} .inbox .inboxItem.active {
+      background:linear-gradient(105deg,color-mix(in srgb,var(--tempo-revamp-accent) 14%,transparent),
+        color-mix(in srgb,var(--tempo-revamp-ink) 6%,transparent)) !important;
+      border-color:color-mix(in srgb,var(--tempo-revamp-accent) 30%,transparent) !important;
+      box-shadow:inset 0 1px var(--tempo-revamp-hairline);
+    }
+    ${host} .inboxItem.active .conversationBadge__image {
+      border-radius:50%; outline:2px solid var(--tempo-revamp-accent); outline-offset:2px;
+    }
+    ${host} .inboxItem.active .conversationBadge__senderName { font-weight:750; }
+    ${host} .inbox .inboxItem .conversationBadge { background:transparent !important; }
     ${host} .inbox .conversationBadge {
       display:flex !important; align-items:center; width:100%; min-height:58px;
       gap:10px; padding:8px 10px !important; box-sizing:border-box;
@@ -77,15 +89,16 @@ export function buildMessagesCss(host) {
 
     /* SoundCloud loads older messages from the document scroll position. */
     ${host} .l-messages-main .conversation {
-      display:flex !important; flex-direction:column;
+      display:flex !important; flex-direction:column; overflow:clip !important;
+      --message-bar:color-mix(in srgb,var(--tempo-revamp-surface) 96%,var(--tempo-revamp-ink));
       min-height:calc(100dvh - var(--chat-floor) - 36px) !important;
     }
     ${host} .conversation__stickyHeader {
       position:sticky !important; top:0 !important; z-index:5 !important;
       padding:12px 18px !important; min-height:58px; box-sizing:border-box;
-      border-radius:var(--tempo-r-lg) var(--tempo-r-lg) 0 0;
+      border-radius:0 !important;
       border-bottom:1px solid var(--tempo-revamp-hairline);
-      background:var(--tempo-revamp-glass-bar) !important;
+      background:var(--message-bar) !important;
       backdrop-filter:var(--tempo-revamp-filter-bar,blur(16px)) !important;
       box-shadow:none !important;
     }
@@ -110,13 +123,32 @@ export function buildMessagesCss(host) {
     ${host} .conversationMessage .sound { padding:12px; background:var(--tempo-btn-bg); border-radius:12px; }
     ${host} .conversation .conversation__form {
       position:sticky !important; bottom:var(--chat-floor) !important; z-index:3;
-      padding:10px 14px 14px !important; border-radius:0 0 var(--tempo-r-lg) var(--tempo-r-lg);
-      background:var(--tempo-revamp-glass-bar); backdrop-filter:var(--tempo-revamp-filter-bar-css);
+      padding:12px 16px !important; border-radius:0 !important;
+      border-top:1px solid var(--tempo-revamp-hairline) !important;
+      background:var(--message-bar) !important;
+      box-shadow:none !important;
+    }
+    ${host} .conversation .conversation__form::after {
+      content:"" !important; display:block !important; position:absolute !important;
+      inset:100% 0 auto !important; width:100% !important; height:var(--chat-floor) !important;
+      background:var(--message-bar) !important; pointer-events:auto;
+    }
+    ${host} .conversation .conversation__messages {
+      scroll-margin-block:72px calc(var(--chat-floor) + 154px);
+    }
+    ${host} .conversation__form .composeMessage :is(label,.sc-form-field-label) {
+      font-size:12px !important; color:var(--tempo-revamp-muted) !important; border:0 !important;
+    }
+    ${host} .conversation__form .composeMessage .composeMessage__toolbar {
+      display:flex !important; align-items:center; justify-content:space-between; padding:0 !important; margin:0 !important;
+    }
+    ${host} .conversation__form .composeMessage__toolbar::before,
+    ${host} .conversation__form .composeMessage__toolbar::after { display:none !important;
     }
     ${host} .conversation__form .composeMessage { margin:0 !important; padding:0 !important; border:none !important; background:transparent !important; }
     ${host} .conversation__form textarea {
       width:100% !important; min-height:48px !important; max-height:22vh; box-sizing:border-box;
-      padding:12px !important; margin:6px 0 !important; border:1px solid var(--tempo-revamp-hairline-strong) !important;
+      padding:12px !important; margin:6px 0 !important; font:inherit !important; line-height:1.45 !important; border:1px solid var(--tempo-revamp-hairline-strong) !important;
       background:var(--tempo-input-bg) !important; color:var(--tempo-revamp-ink); border-radius:12px !important;
     }
     ${host} .conversation__form .composeMessage__toolbar { display:flex !important; flex-wrap:wrap; gap:6px; justify-content:space-between; }

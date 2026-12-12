@@ -29,11 +29,11 @@ export function createRailShortcuts(doc) {
 
   function isHomePath() {
     const path = win.location?.pathname || '';
-    return path === '/' || path === '/discover';
+    return path === '/' || path === '/discover' || path === '/discover/';
   }
 
-  function restoreNewTracks() {
-    newTracks.detach();
+  function restoreNewTracks(keepPreview = false) {
+    newTracks.detach(keepPreview);
     if (promotedMod) {
       delete promotedMod.dataset.tempoNewTracksHero;
       if (promotedAnchor?.isConnected && promotedMod.isConnected) {
@@ -56,7 +56,7 @@ export function createRailShortcuts(doc) {
       promotedMod &&
       (!promotedMod.isConnected || !promotedAnchor?.isConnected)
     )
-      restoreNewTracks();
+      restoreNewTracks(true);
     const main = doc.querySelector('.l-fluid-fixed > .l-main');
     if (
       promotedMod?.isConnected &&

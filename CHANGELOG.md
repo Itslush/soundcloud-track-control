@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.3.2
+
+- Latest grows out of the player in one continuous shape. Switch between previews, then close to return to your original position and settings. Fixed previews closing while another track was playing.
+- In Appearance, toggle smooth scrolling and animated shaders independently when your system requests reduced motion. Fixed the visualizer disappearing after SoundCloud replaces its player background.
+- Try pitch and tempo suggestions from the player, with an undo option. Community timelines, voting and publishing remain opt-in.
+- On wide screens, playlists now place cover art and playback beside the track list. Track pages put artwork next to a larger waveform and group details, comments and related music.
+- Kept messages from showing through the conversation header and composer. Updated conversation selection, thumbnail highlights and scrollbars. Site & language now sits above Artist Studio.
+
 ## 1.4.3.1
 
 - Browse a smaller Latest row on Home. Preview posts with the usual player controls, then close the attached title bubble to return to your track, position, tempo and pitch.

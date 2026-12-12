@@ -1,6 +1,9 @@
 export function buildTrackDetailCss(ui, host) {
   const track = `${host} .fullListenHero:not(:has(.fullHero__tracksSummary))`;
   const embedded = `${ui}[data-tempo-embedded="true"]:not([data-tempo-widget="true"])`;
+  const hero = `${embedded} section[aria-label="Track header"]`;
+  const content = `${embedded} main > .MuiStack-root > .MuiStack-root:has(aside[aria-label="Track sidebar"])`;
+  const coverRow = `${hero} > .MuiStack-root:only-child > .MuiStack-root:has(> .MuiBox-root:last-child):has(canvas)`;
   return `
     ${track} {
       margin-bottom: 28px !important;
@@ -53,32 +56,79 @@ export function buildTrackDetailCss(ui, host) {
     ${host} .commentsList__header { margin-top: 24px !important; }
     ${host} .commentsList__item { padding-block: 8px !important; }
     ${host} .listenDetails .sc-tag { margin: 3px 4px 3px 0 !important; }
-    ${embedded} section[aria-label="Track header"] {
-      border-radius: var(--tempo-r-lg) !important;
-      padding: clamp(16px, 2vw, 28px) !important;
+    ${hero}, ${track} .fullHero__foreground {
+      border-radius:20px !important; padding:clamp(16px,2vw,28px) !important;
+      background-image:radial-gradient(ellipse at 9% 12%,color-mix(in srgb,var(--tempo-revamp-accent) 15%,transparent),transparent 65%) !important;
     }
-    ${embedded} section[aria-label="Track header"] h1 { font-size: clamp(1.45rem, 2.2vw, 2.1rem) !important; }
-    ${embedded} section[aria-label="Track header"] :is(canvas, svg) { max-width: 100%; }
-    ${embedded} section[aria-label="Track header"] :is(.MuiOutlinedInput-root, .MuiInputBase-root) { border-radius: 14px !important; }
-    ${embedded} section[aria-label="Track header"] .MuiTypography-h1 { font-weight: 750 !important; line-height: 1.14; letter-spacing: -.025em; }
-    ${embedded} :is(.MuiStack-root, .MuiBox-root):has(> .MuiDivider-root) {
-      padding: 0 0 8px !important;
-      box-sizing: border-box !important;
-      min-height: 0 !important;
+    ${hero} :is(h1,.MuiTypography-h1), ${track} .fullHero__title :is(h1,.soundTitle__title, .soundTitle__title > span) {
+      font-size:clamp(24px,3vw,48px) !important; font-weight:780 !important;
+      line-height:1.08 !important; letter-spacing:-.03em !important; overflow-wrap:anywhere; text-wrap:pretty;
     }
-    ${embedded} ul[aria-label="Comments"] > li { padding-block: 16px !important; }
-    @media (min-width: 561px) {
-      ${track} .fullHero__foreground {
-        grid-template-columns: minmax(0, 1fr) auto 268px !important;
-        grid-template-rows: auto minmax(100px, 1fr) !important;
+    ${hero} :is(canvas, svg) { max-width:100%; }
+    ${hero} :is(.MuiOutlinedInput-root, .MuiInputBase-root) { border-radius:14px !important; }
+    ${hero} .MuiStack-root > .MuiBox-root:has(canvas):not(:has(h1)) {
+      border-radius:14px; background:color-mix(in srgb,var(--tempo-revamp-ink) 4%,transparent);
+      box-shadow:inset 0 0 0 1px var(--tempo-revamp-hairline);
+    }
+    ${content} { align-items:flex-start !important; gap:20px !important; padding:0 !important; }
+    ${content} > .MuiStack-root:first-child { min-width:0; flex:1; gap:16px !important; }
+    ${content} > :first-child > .MuiStack-root:has(h2),
+    ${content} aside[aria-label="Track sidebar"] > .MuiStack-root,
+    ${host} .l-listen-wrapper:not(:has(.trackList)) :is(.listenDetails__partialInfo,.commentsList,.sidebarModule:not(:empty)) {
+      padding:clamp(14px,1.4vw,22px) !important; margin-block:0 12px !important; box-sizing:border-box !important;
+      border:1px solid var(--tempo-revamp-hairline) !important; border-radius:18px !important;
+      background:var(--tempo-revamp-glass-panel) !important;
+      backdrop-filter:var(--tempo-revamp-filter-card) !important;
+    }
+    ${embedded}[data-tempo-glass-off] main :is(aside[aria-label="Track sidebar"] > .MuiStack-root, .MuiStack-root:has(> .MuiStack-root h2):not(:has(aside))) {
+      backdrop-filter:none !important;
+    }
+    ${content} :is(.MuiStack-root,.MuiBox-root):has(> .MuiDivider-root) {
+      padding:0 !important; min-height:0 !important;
+      background:transparent !important; border:0 !important; box-shadow:none !important;
+    }
+    ${content} aside[aria-label="Track sidebar"] { gap:4px !important; min-width:0; }
+    ${content} aside[aria-label="Track sidebar"] > .MuiStack-root:nth-child(2) > :is(.MuiStack-root,.MuiBox-root,a,button) {
+      background:transparent !important; border:0 !important; min-width:0; box-shadow:none !important;
+    }
+    ${content} h2, ${host} .l-listen-wrapper .commentsList__header {
+      color:var(--tempo-revamp-ink) !important; background:none !important; font-size:17px !important;
+      text-transform:none !important; line-height:1.35 !important; letter-spacing:-.015em !important;
+      font-weight:700 !important; margin:0 !important; padding:0 !important;
+    }
+    ${content} ul[aria-label="Comments"] > li { padding-block:14px !important; border-bottom:1px solid var(--tempo-revamp-hairline); }
+    ${content} ul[aria-label="Comments"] > li:last-child { border-bottom:0; }
+    ${content} ul[aria-label="Comments"] > li:is(:hover,:focus-within) {
+      background:color-mix(in srgb,var(--tempo-revamp-ink) 4%,transparent); border-radius:10px;
+    }
+    @media (min-width:900px) {
+      ${coverRow} { flex-direction:row-reverse !important; gap:clamp(20px,2.4vw,36px) !important; align-items:center !important; }
+      ${coverRow} > .MuiStack-root:first-child { flex:1; min-width:0; gap:20px !important; }
+      ${coverRow} > .MuiBox-root:last-child {
+        width:clamp(236px,25vw,360px) !important; height:auto !important; aspect-ratio:1; flex:none !important;
+        margin:0 !important; border-radius:16px; overflow:hidden;
       }
-      ${track} .fullHero__artwork { grid-column: 3 !important; grid-row: 1 / 3 !important; }
-      ${track} .fullHero__title { grid-column: 1 !important; grid-row: 1 !important; min-width: 0 !important; }
-      ${track} .fullHero__info { grid-column: 2 !important; grid-row: 1 !important; }
-      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      ${track} { background: var(--tempo-card-bg) !important; }
+      ${coverRow} > .MuiBox-root:last-child img { width:100% !important; height:100% !important; object-fit:cover; }
+      ${track} .fullHero__foreground {
+        grid-template-columns:clamp(192px,20vw,316px) minmax(0,1fr) auto !important;
+        grid-template-rows:auto minmax(100px,1fr) !important;
+      }
+      ${track} .fullHero__artwork {
+        grid-column:1 !important; grid-row:1 / 3 !important; aspect-ratio:1; align-self:center;
+        width:100% !important; height:auto !important; overflow:hidden; border-radius:16px;
+      }
+      ${track} .fullHero__artwork :is(.listenArtworkWrapper,.listenArtworkWrapper__artwork,.image,.sc-artwork) {
+        width:100% !important; height:100% !important;
+      }
+      ${track} .fullHero__title { grid-column:2 !important; grid-row:1 !important; min-width:0 !important; }
+      ${track} .fullHero__title .soundTitle__usernameHeroContainer { margin-top:10px !important; }
+      ${track} .fullHero__info { grid-column:3 !important; grid-row:1 !important; }
+      ${track} .fullHero__playerArea { grid-column:2 / 4 !important; grid-row:2 !important; align-self:center !important; }
     }
-    ${track} .fullHero__playerArea { grid-column: 1 / 3 !important; grid-row: 2 !important; align-self: center !important; }
+    @media (max-width:899px) {
+      ${content} { flex-direction:column !important; }
+      ${content} > *, ${content} aside[aria-label="Track sidebar"] { width:100% !important; max-width:100% !important; }
+      ${hero} h1 { font-size:22px !important; }
     }
     @media (max-width: 899px) {
       ${track} .fullHero__foreground { padding: 20px !important; }
@@ -98,10 +148,7 @@ export function buildTrackDetailCss(ui, host) {
       ${track} .fullHero__artwork :is(.listenArtworkWrapper, .listenArtworkWrapper__artwork, .image, .sc-artwork, .image__full) { width: 100% !important; height: 100% !important; }
       ${track} .fullHero__title { position: static !important; grid-column: 1 !important; grid-row: 1 !important; width: auto !important; min-width: 0 !important; }
       ${track} .fullHero__info { position: static !important; grid-column: 1 !important; grid-row: 2 !important; width: auto !important; text-align: left !important; }
-      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      ${track} { background: var(--tempo-card-bg) !important; }
-    }
-    ${track} .fullHero__playerArea { position: static !important; grid-column: 1 / 3 !important; grid-row: 3 !important; width: 100% !important; box-sizing: border-box !important; }
+      ${track} .fullHero__playerArea { position: static !important; grid-column: 1 / 3 !important; grid-row: 3 !important; width: 100% !important; box-sizing: border-box !important; }
     }
     @media (max-width: 980px) {
       ${host} .l-listen-wrapper .l-fluid-fixed { grid-template-columns: minmax(0, 1fr) !important; }

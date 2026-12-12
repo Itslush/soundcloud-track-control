@@ -427,16 +427,24 @@ export function createNewTracks(doc, win) {
     });
   }
 
-  let disposeViewer;
+  let disposeViewer, opening;
 
   function watchForStoryOpen() {
     disposeViewer?.();
     storyObserver?.disconnect();
     win.clearTimeout(storyTimer);
-    const previous = capturePreviewReturn(doc);
+    opening?.cancel();
+    opening = capturePreviewReturn(doc);
+    const cancelOpen = () => {
+      storyObserver?.disconnect();
+      opening?.cancel();
+      opening = null;
+    };
     const mount = () => {
-      disposeViewer = mountStoryPlayer(doc, mod, previous);
+      if (!mod || !opening) return;
+      disposeViewer = mountStoryPlayer(doc, mod, opening);
       if (!disposeViewer) return;
+      opening = null;
       storyObserver?.disconnect();
       win.clearTimeout(storyTimer);
     };
@@ -444,7 +452,7 @@ export function createNewTracks(doc, win) {
     if (disposeViewer) return;
     storyObserver = new MutationObserver(mount);
     storyObserver.observe(doc.body, { childList: true, subtree: true });
-    storyTimer = win.setTimeout(() => storyObserver.disconnect(), 8000);
+    storyTimer = win.setTimeout(cancelOpen, 4000);
   }
 
   function onModClick(event) {
@@ -458,14 +466,15 @@ export function createNewTracks(doc, win) {
 
   function attach(target) {
     if (mod === target) return;
-    detach();
+    detach(true);
     mod = target;
     storage = win.localStorage;
     starred = readStarred(storage);
     hydrated = false;
     expanded = true;
     mod.dataset.tempoNtExpanded = 'true';
-    if (doc.querySelector('.artistShortcutsModal')) watchForStoryOpen();
+    if (!opening && doc.querySelector('.artistShortcutsModal') && !disposeViewer?.retarget(mod))
+      watchForStoryOpen();
     mod.addEventListener('click', onModClick, true);
     win.addEventListener('storage', onStorage);
     stopPositioning = positionFollowDock(doc, mod, updateControls);
@@ -485,27 +494,33 @@ export function createNewTracks(doc, win) {
     hydrate();
   }
 
-  function detach() {
-    if (!mod) return;
+  function detach(keepPreview = false) {
     if (pendingTimer) win.clearTimeout(pendingTimer);
     if (retryTimer) win.clearTimeout(retryTimer);
-    if (storyTimer) win.clearTimeout(storyTimer);
+    if (!keepPreview) {
+      win.clearTimeout(storyTimer);
+      storyTimer = 0;
+      storyObserver?.disconnect();
+      storyObserver = null;
+      opening?.cancel();
+      opening = null;
+    }
     pendingTimer = 0;
     retryTimer = 0;
-    storyTimer = 0;
     observer?.disconnect();
     observer = null;
-    storyObserver?.disconnect();
-    storyObserver = null;
-    if (disposeViewer && doc.documentElement.dataset.tempoUi === 'modern') {
+    if (!keepPreview && disposeViewer && doc.documentElement.dataset.tempoUi === 'modern') {
       doc
         .querySelector(
           '.artistShortcutsModal .artistShortcutsModalContent__closeButton',
         )
         ?.click();
     }
-    disposeViewer?.();
-    disposeViewer = null;
+    if (!keepPreview) {
+      disposeViewer?.();
+      disposeViewer = null;
+    }
+    if (!mod) return;
     mod.removeEventListener('click', onModClick, true);
     win.removeEventListener('storage', onStorage);
     stopPositioning?.();

@@ -52,7 +52,7 @@ try:
         assert page.evaluate('scrollY') == 0
         assert page.evaluate('''() => {
           const x = document.querySelector('#two');
-          for (const props of [{ctrlKey:true}, {shiftKey:true}, {deltaX:3}, {altKey:true}]) {
+          for (const props of [{ctrlKey:true}, {shiftKey:true}, {deltaX:120}, {altKey:true}]) {
             if (!x.dispatchEvent(new WheelEvent('wheel', {deltaY:100, cancelable:true, bubbles:true, ...props}))) return false;
           }
           const input = document.createElement('input'); x.append(input);

@@ -65,6 +65,8 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
   const prismColorA = get('#prism-color-a');
   const prismColorB = get('#prism-color-b');
   const shadersUi = initShadersUi({ root, appearance: services.appearance });
+  const motions = [['scroll',get('#smooth-scroll')],['effects',get('#visual-motion')]];
+  for (const [name, el] of motions) el?.addEventListener('change', () => services.appearance?.animation?.set(name, el.checked));
   const uiRevampEl = get('#ui-revamp');
   const revampOptsEl = get('.revamp-options');
   const uiAmbientEl = get('#ui-ambient-glow');
@@ -382,6 +384,17 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     if (prismSwatches) prismSwatches.hidden = prism.mode !== 'custom';
     if (prismColorA && prismColorA.value !== prism.a) prismColorA.value = prism.a;
     if (prismColorB && prismColorB.value !== prism.b) prismColorB.value = prism.b;
+    const options = get('[data-motion-options]');
+    if (options) options.hidden = !app.animation;
+    if (app.animation) {
+      for (const [name, el] of motions) if (el) el.checked = app.animation.enabled(name);
+      const note = get('#motion-note');
+      note.hidden = !app.animation.reduced() ||
+        (app.animation.enabled('effects') && app.animation.enabled('scroll'));
+      note.textContent = app.animation.enabled('effects')
+        ? 'Reduced motion is on. You can enable smooth scrolling here.'
+        : 'Reduced motion is on. Enable animation here to resume shaders and the visualizer.';
+    }
     shadersUi.sync();
     const revamped = Boolean(app.uiRevamp?.());
     if (uiRevampEl) uiRevampEl.checked = revamped;

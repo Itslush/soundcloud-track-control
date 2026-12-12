@@ -3,6 +3,7 @@ import { createIconElement, LUCIDE } from '../controls/tempo-ui-icons.js';
 const ENDPOINT =
   'https://tempo.88-96-45-138.sslip.io/soundcloud-tempo-control/api/presets/';
 const ENABLED = 'soundcloud.tempo.community.enabled';
+const HIDE_PROMPTS = 'soundcloud.tempo.community.hidePrompts';
 const TOKEN = 'soundcloud.tempo.community.token';
 const HEX = /^[a-f0-9]{64}$/;
 
@@ -138,7 +139,7 @@ export function createCommunityPresets({
       tops.push(story.getBoundingClientRect().top);
     const top = Math.min(...tops);
     const bottom = Math.max(12, win.innerHeight - top + 8);
-    chip.style.right = `${Math.max(12, win.innerWidth - rect.right)}px`;
+    chip.style.right = `${Math.max(12, Math.min(win.innerWidth - chip.offsetWidth - 12, win.innerWidth - rect.right))}px`;
     chip.style.bottom = `${bottom}px`;
     if (panel.hidden) return;
     panel.style.left = `${Math.max(12, Math.min(win.innerWidth - Math.min(380, win.innerWidth - 24) - 12, rect.left))}px`;
@@ -147,7 +148,13 @@ export function createCommunityPresets({
   }
   function showChip() {
     win.clearTimeout(chipTimer);
-    chipVisible = Boolean(items.length);
+    chipVisible = Boolean(
+      track && !doc.querySelector('.playControls[data-tempo-story]'),
+    );
+    try {
+      if (win.localStorage.getItem(HIDE_PROMPTS) === 'true')
+        chipVisible = false;
+    } catch {}
     if (chipVisible)
       chipTimer = win.setTimeout(() => {
         chipVisible = false;
@@ -169,10 +176,10 @@ export function createCommunityPresets({
   }
   function render() {
     if (!control) return;
-    chip.hidden = open || !chipVisible || !isEnabled() || !items.length;
+    chip.hidden = open || !chipVisible || !track;
     chip.textContent = items.length
       ? `${describe(items[0].profile)} · ${items[0].votes} ${items[0].votes === 1 ? 'vote' : 'votes'}`
-      : '';
+      : 'Try a preset · 1.05× · −2 st';
     chip.setAttribute(
       'aria-label',
       chip.textContent
@@ -202,10 +209,53 @@ export function createCommunityPresets({
     dismiss.append(createIconElement(doc, LUCIDE.X));
     header.append(h, dismiss);
     panel.append(header);
+    if (track && !items.length) {
+      const title = doc.createElement('p');
+      title.textContent = 'Quick presets on this device';
+      const quick = doc.createElement('div');
+      quick.className = 'tempo-community-actions';
+      for (const [label, rate, keyShift, pitch] of [
+        ['1.05× · −2 st', 1.05, -2, 'natural'],
+        ['0.9× · natural', 0.9, 0, 'natural'],
+        ['1.1× · keep key', 1.1, 0, 'preserve'],
+      ]) {
+        quick.append(
+          button(label, () => {
+            const base = timeline.currentProfile();
+            if (!base || base.track !== track || !base.duration) {
+              error = 'Start playback to try a preset.';
+              render();
+              return;
+            }
+            tryItem({
+              profile: {
+                v: 1,
+                duration: base.duration,
+                pitch,
+                keyShift,
+                points: [{ t: 0, r: rate, d: 0, c: 'instant' }],
+              },
+            });
+          }),
+        );
+      }
+      panel.append(title, quick);
+    }
+    if (tried) {
+      panel.append(
+        button('Undo try', () => {
+          if (timeline.undoSuggestion()) {
+            tried = false;
+            error = '';
+            render();
+          }
+        }),
+      );
+    }
     if (!isEnabled()) {
       const p = doc.createElement('p');
       p.textContent =
-        'Opt in to see and share tempo presets. The service receives a hash of the public track, a track-scoped anonymous token, and your IP address. No account or audio is sent.';
+        'Enable community suggestions to try other listeners’ pitch, tempo and timeline edits, upvote them or share your own. The service receives a hash of the public track, a track-scoped anonymous token, and your IP address. No account or audio is sent.';
       panel.append(p);
       const enableButton = button('Enable suggestions', enable);
       enableButton.className = 'tempo-community-primary';
@@ -267,16 +317,6 @@ export function createCommunityPresets({
       }
       const actions = doc.createElement('div');
       actions.className = 'tempo-community-actions';
-      if (tried)
-        actions.append(
-          button('Undo try', () => {
-            if (timeline.undoSuggestion()) {
-              tried = false;
-              error = '';
-              render();
-            }
-          }),
-        );
       if (track && !trackHash && !loading)
         actions.append(
           button('Retry', () => {
@@ -308,6 +348,23 @@ export function createCommunityPresets({
       disableButton.className = 'tempo-community-disable';
       panel.append(disableButton);
     }
+    const prompts = doc.createElement('label');
+    const toggle = doc.createElement('input');
+    toggle.type = 'checkbox';
+    try {
+      toggle.checked = win.localStorage.getItem(HIDE_PROMPTS) !== 'true';
+    } catch {}
+    toggle.addEventListener('change', () => {
+      try {
+        win.localStorage.setItem(HIDE_PROMPTS, String(!toggle.checked));
+        if (!toggle.checked) chipVisible = false;
+      } catch {
+        error = 'Could not save this setting.';
+        render();
+      }
+    });
+    prompts.append(toggle, ' Suggest presets when a track starts');
+    panel.append(prompts);
     const status = doc.createElement('p');
     status.className = 'tempo-community-status';
     status.setAttribute('role', 'status');
@@ -509,6 +566,7 @@ export function createCommunityPresets({
       if (expected === generation && e.name !== 'AbortError') {
         trackHash = '';
         error = e.message || 'Could not load presets.';
+        showChip();
       }
     } finally {
       if (expected === generation) {
@@ -537,6 +595,7 @@ export function createCommunityPresets({
           'aria-expanded': 'false',
         });
         icon.className = 'tempo-community-icon';
+        icon.title = 'Pitch, tempo and community presets';
         icon.append(createIconElement(doc, LUCIDE.SlidersVertical));
         control.append(icon);
         badge.insertBefore(
@@ -573,7 +632,7 @@ export function createCommunityPresets({
         controller = new AbortController();
         loading = true;
         load(generation);
-      }
+      } else if (track) showChip();
     }
     render();
   }

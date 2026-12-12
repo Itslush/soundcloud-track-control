@@ -38,7 +38,12 @@ try:
           window.ui = createCommunityPresets({document,timeline,currentTrack:()=>window.track,originalHref:()=>document.querySelector('.track').getAttribute('href'),enabledUi:()=>window.modern !== false}); ui.sync();
         }''')
         assert page.evaluate('calls.length') == 0
-        page.get_by_role('button', name='Community presets', exact=True).click(timeout=3000)
+        expect(page.locator('.tempo-community-chip')).to_be_visible()
+        page.locator('.tempo-community-chip').click()
+        page.get_by_role('button', name='1.05× · −2 st').click()
+        assert page.evaluate('rate') == 1.05
+        page.get_by_role('button', name='Undo try').click()
+        assert page.evaluate('rate') == 1
         assert page.evaluate('calls.length') == 0
         page.keyboard.press('Escape')
         assert page.locator('.tempo-community-panel').is_hidden()
@@ -58,7 +63,7 @@ try:
         page.get_by_role('button', name='Try', exact=True).click()
         assert page.evaluate('rate') == 1.25
         page.get_by_role('button', name='Undo try').click()
-        assert page.evaluate('rate') == 1 and page.evaluate('undone') == 1
+        assert page.evaluate('rate') == 1 and page.evaluate('undone') == 2
         page.get_by_role('button', name='Vote, 3 votes').click()
         page.wait_for_function("calls.some(c => c.body.action === 'vote')")
         assert page.evaluate("calls.find(c => c.body.action === 'vote').body.up")

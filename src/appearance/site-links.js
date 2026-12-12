@@ -36,7 +36,7 @@ export function installSiteLinks(doc) {
   }
   function sync() {
     const rail =
-      doc.querySelector('.tempo-rail-library') ||
+      doc.querySelector('.header__inner .header__right') ||
       doc.querySelector('.header__inner');
     if (!desktop.matches || !rail) return reset();
     if (footer?.isConnected && trigger.parentElement === rail) return;
@@ -49,13 +49,17 @@ export function installSiteLinks(doc) {
     footer.popover = 'auto';
     footer.addEventListener('click', dismiss);
     trigger.popoverTargetElement = footer;
-    rail.append(trigger);
+    rail.insertBefore(
+      trigger,
+      rail.querySelector(':scope > .header__forArtistsButton') ||
+        rail.firstChild,
+    );
   }
   const observer = new win.MutationObserver((records) => {
     if (!desktop.matches) return;
     if (footer && (!footer.isConnected || !trigger.isConnected)) return sync();
     const selector =
-      '.l-footer,.footer__localeSelector,.header__inner,.tempo-rail-library';
+      '.l-footer,.footer__localeSelector,.header__inner,.header__right';
     for (const record of records) {
       for (const node of record.addedNodes) {
         if (

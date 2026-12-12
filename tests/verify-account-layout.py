@@ -3,7 +3,7 @@ from playwright.sync_api import expect, sync_playwright
 from userscript_fixture import ROOT, browser_options, userscript_source
 
 header = """<header class="header"><div class="header__inner">
-<div class="header__middle"></div><div class="header__right"><div class="header__userNav"><button class="header__userNavUsernameButton">Profile</button></div></div></div></header>"""
+<div class="header__middle"></div><div class="header__right"><a class="header__forArtistsButton">Artist Studio</a><div class="header__userNav"><button class="header__userNavUsernameButton">Profile</button></div></div></div></header>"""
 footer = """<div class="l-footer"><a href="/terms-of-use">Legal</a> · <a href="/pages/privacy">Privacy</a> ·
 <a href="/pages/cookies">Cookie Policy</a> · <a href="#" class="cookie-manager" onclick="event.preventDefault();this.textContent='Opened'">Cookie Manager</a>
 <div class="footer__localeSelector"><a role="button" class="localeSelector" tabindex="0">Language: English (US)</a></div></div>"""
@@ -66,7 +66,7 @@ def check_inbox(page):
         <div class="conversation__stickyHeader"><div class="conversation__actions">
         <div class="conversationActions"><strong>Luna</strong>
         <div class="conversationActions__buttons"><button>Mark as unread</button></div></div></div></div>
-        <div class="conversation__messages"><div class="conversationMessages">{message}</div></div>
+        <div class="conversation__messages"><div class="conversationMessages">{message * 8}</div></div>
         <form class="conversation__form"><div class="composeMessage">
         <textarea placeholder="Write a message"></textarea><div class="composeMessage__toolbar">
         <button type="button" class="composeMessage__addSoundButton">Add track or playlist</button>
@@ -85,6 +85,14 @@ def check_inbox(page):
             assert left['y'] + left['height'] <= chat['y']
         assert chat['x'] + chat['width'] <= width
         assert box('.sound')['x'] >= chat['x']
+        page.evaluate('scrollTo(0,360)')
+        for selector in ['.conversation__stickyHeader','.conversation__form']:
+            assert page.locator(selector).evaluate("e => getComputedStyle(e).position==='sticky' && !getComputedStyle(e).backgroundColor.includes(' / ') && !getComputedStyle(e).backgroundColor.startsWith('rgba')")
+        assert page.locator('.conversation__form').evaluate("""e => {
+          const bottom = e.getBoundingClientRect().bottom;
+          return bottom + parseFloat(getComputedStyle(e, '::after').height) >= innerHeight-1;
+        }""")
+        assert page.locator('.inboxItem.active').evaluate("e => getComputedStyle(e).backgroundImage.includes('gradient')")
         page.locator('.inbox__listWrapper').evaluate('el => el.scrollTop = 90')
         assert page.locator('.inbox__listWrapper').evaluate('el => el.scrollTop > 0')
         assert box('h2')['y'] < box('.inbox__listWrapper')['y']
@@ -105,11 +113,16 @@ with sync_playwright() as runtime:
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.route('https://soundcloud.com/**',lambda route:route.fulfill(body=html,content_type='text/html'))
-    page.add_init_script("localStorage.setItem('soundcloud.tempo.uiRevamp','true');localStorage.setItem('soundcloud.tempo.appearance','charcoal');" + userscript_source())
+    page.add_init_script("if(window===window.top){localStorage.setItem('soundcloud.tempo.uiRevamp','true');localStorage.setItem('soundcloud.tempo.appearance','charcoal');\n" + userscript_source() + "\n}")
     page.goto('https://soundcloud.com/discover')
     box = lambda sel:page.locator(sel).first.bounding_box()
     button = page.locator('.tempo-site-links')
     expect(button).to_be_visible()
+    assert button.evaluate("el=>el.parentElement.matches('.header__right') && el.nextElementSibling.matches('.header__forArtistsButton')")
+    for selector in ['.userBadgeListItem','.playableTile']:
+        tile = page.locator(selector).first
+        tile.hover()
+        assert tile.evaluate("e=>getComputedStyle(e).backdropFilter.includes('blur') && getComputedStyle(e).backgroundImage.includes('gradient')")
     for width in [1706,1124,800,600]:
         page.set_viewport_size({'width':width,'height':802})
         artist, cover, portrait = map(box,['.userBadgeListItem__artwork','.playableTile__artwork','.userBadgeListItem__image'])
@@ -140,6 +153,10 @@ with sync_playwright() as runtime:
             page.wait_for_timeout(200)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,mode)
             row=box('.trackItem')
+            if width>1100:
+                hero=box('.systemPlaylistHero')
+                assert hero['x']+hero['width']<=row['x'], (hero, row)
+                assert abs(box('.l-hero-content')['width']-box('.systemPlaylistDetails')['width'])<2
             thumb=box('.trackItem__image')
             title=box('.trackItem__trackTitle')
             assert abs(thumb['height']-thumb['width'])<=1,(width,mode,thumb)
@@ -155,6 +172,30 @@ with sync_playwright() as runtime:
     search.fill('')
     expect(page.locator('.trackItem:visible')).to_have_count(8)
     check_inbox(page)
+    page.set_viewport_size({'width':1540,'height':920})
+    url = 'https://soundcloud.com/n/test-artist/first-track'
+    song = """<!doctype html><style>
+      .MuiStack-root{display:flex;flex-direction:column}
+      .row{flex-direction:row}.cover{width:240px;background:#a44}
+      </style><main><div class="MuiStack-root">
+      <section aria-label="Track header"><div class="MuiStack-root"><div class="MuiStack-root row">
+        <div class="MuiStack-root"><h1>Afterglow</h1><div class="MuiBox-root"><canvas></canvas></div></div>
+        <div class="MuiBox-root cover"></div>
+      </div></div></section>
+      <div class="MuiStack-root row">
+        <div class="MuiStack-root"><div class="MuiStack-root" id="details"><h2>Details</h2>Midnight</div></div>
+        <div><aside aria-label="Track sidebar"><div class="MuiStack-root">Luna</div></aside></div>
+      </div></div></main>"""
+    page.route(url,lambda r:r.fulfill(body=song,content_type='text/html'))
+    page.evaluate("""url=>{history.pushState(null,'','/test-artist/first-track');
+      document.querySelector('main').innerHTML='<iframe name="song" class="webiIframe" width="1160" height="650" src="'+url+'"></iframe>';
+      window.dispatchEvent(new PopStateEvent('popstate'))}""",url)
+    frame=page.frame_locator('iframe[name=song]')
+    expect(frame.locator('html')).to_have_attribute('data-tempo-embedded','true')
+    assert frame.locator('.cover').bounding_box()['x'] < frame.locator('h1').bounding_box()['x']
+    assert frame.locator('#details').evaluate("e => getComputedStyle(e).borderRadius==='18px'")
+    page.locator('iframe[name=song]').evaluate("e=>e.width=720")
+    expect(frame.locator('main > div > .row')).to_have_css('flex-direction','column')
     page.evaluate("s=>document.querySelector('main').innerHTML=s",footer)
     expect(button).to_be_visible()
     page.evaluate("""()=>{localStorage.setItem('soundcloud.tempo.uiRevamp','false');

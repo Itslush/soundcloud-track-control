@@ -92,8 +92,60 @@ try:
             page.wait_for_function('peak()>.68')
             page.evaluate('plain.pause()')
             page.wait_for_function('peak()===-1')
+        page.locator('#shader-global-audioResponse').fill('1')
+        page.locator('#oil-spill').check()
         page.emulate_media(reduced_motion='reduce')
         page.wait_for_selector('.tempo-player-spectrum', state='detached')
+        page.evaluate("document.querySelector('.playControls__bg')?.remove()")
+        page.evaluate("""() => {
+          const canvas = document.querySelector('.soundcloud-tempo-oil canvas');
+          const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+          window.frames = new Set();
+          window.bassPeak = 0;
+          const down = document.createElement('canvas');
+          down.width=40; down.height=24;
+          const out = down.getContext('2d',{willReadFrequently:true});
+          function frame() {
+            if (frames.size>8) return;
+            out.drawImage(canvas,0,0,40,24);
+            frames.add(down.toDataURL());
+          }
+          window.webgl = !!gl;
+          if (!gl) {
+            const id = setInterval(()=>{frame(); if (frames.size>8) clearInterval(id)},100);
+            return;
+          }
+          const draw = gl.drawArrays.bind(gl);
+          gl.drawArrays = (...args) => {
+            draw(...args);
+            const program = gl.getParameter(gl.CURRENT_PROGRAM);
+            const uniform = gl.getUniformLocation(program, 'u_bass');
+            bassPeak = Math.max(bassPeak,gl.getUniform(program,uniform));
+            frame();
+          };
+        }""")
+        page.wait_for_timeout(200)
+        assert page.evaluate('frames.size <= 1')
+        page.locator('#visual-motion').check()
+        page.wait_for_function('frames.size>=3',timeout=6500)
+        page.wait_for_selector('.playControls > .tempo-player-spectrum', state='attached',timeout=3000)
+        page.evaluate("""() => {
+          window.spectrum=document.querySelector('.tempo-player-spectrum');
+          tone.currentTime=0;
+          return tone.play();
+        }""")
+        page.wait_for_function('peak()>=0 && peak()<0.25', timeout=3000)
+        page.wait_for_function('!webgl || bassPeak>0.02',timeout=3500)
+        print('Shader frames, WebGL, peak bass',page.evaluate('[frames.size,webgl,bassPeak]'))
+        page.evaluate('tone.pause()')
+        page.locator('#smooth-scroll').check()
+        assert page.evaluate("""() => {
+          const box = document.createElement('div');
+          box.style.cssText='height:80px;overflow:auto';
+          box.innerHTML='<div style="height:600px"></div>';
+          document.body.append(box);
+          return !box.dispatchEvent(new WheelEvent('wheel',{deltaY:100,deltaX:3,cancelable:true,bubbles:true}));
+        }""")
         page.emulate_media(reduced_motion='no-preference')
         page.wait_for_selector('.tempo-player-spectrum', state='attached')
         choose_option(page.locator('#player-visualizer'), 'off')
