@@ -2,9 +2,22 @@ export function buildTrackDetailCss(ui, host) {
   const track = `${host} .fullListenHero:not(:has(.fullHero__tracksSummary))`;
   const embedded = `${ui}[data-tempo-embedded="true"]:not([data-tempo-widget="true"])`;
   return `
-    ${track} { margin-bottom: 28px !important; }
+    ${track} {
+      margin-bottom: 28px !important;
+      background: var(--tempo-revamp-glass-panel) !important;
+      -webkit-backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+      backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+      box-shadow: inset 0 1px 0 var(--tempo-revamp-rim) !important;
+    }
+    ${host}[data-tempo-glass-off] .fullListenHero:not(:has(.fullHero__tracksSummary)) {
+      background: var(--tempo-card-bg) !important;
+      -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      ${track} { background: var(--tempo-card-bg) !important; }
+    }
     ${track} .fullHero__playerArea {
-      background: color-mix(in srgb, var(--tempo-revamp-accent) 5%, var(--tempo-revamp-ground)) !important;
+      background: color-mix(in srgb, var(--tempo-revamp-ink) 4%, transparent) !important;
       border: 1px solid var(--tempo-revamp-hairline) !important;
       border-radius: 14px !important; padding: 18px !important;
     }
@@ -49,7 +62,7 @@ export function buildTrackDetailCss(ui, host) {
     ${embedded} section[aria-label="Track header"] :is(.MuiOutlinedInput-root, .MuiInputBase-root) { border-radius: 14px !important; }
     ${embedded} section[aria-label="Track header"] .MuiTypography-h1 { font-weight: 750 !important; line-height: 1.14; letter-spacing: -.025em; }
     ${embedded} :is(.MuiStack-root, .MuiBox-root):has(> .MuiDivider-root) {
-      padding: 10px 14px !important;
+      padding: 0 0 8px !important;
       box-sizing: border-box !important;
       min-height: 0 !important;
     }
@@ -62,11 +75,17 @@ export function buildTrackDetailCss(ui, host) {
       ${track} .fullHero__artwork { grid-column: 3 !important; grid-row: 1 / 3 !important; }
       ${track} .fullHero__title { grid-column: 1 !important; grid-row: 1 !important; min-width: 0 !important; }
       ${track} .fullHero__info { grid-column: 2 !important; grid-row: 1 !important; }
-      ${track} .fullHero__playerArea { grid-column: 1 / 3 !important; grid-row: 2 !important; align-self: center !important; }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      ${track} { background: var(--tempo-card-bg) !important; }
+    }
+    ${track} .fullHero__playerArea { grid-column: 1 / 3 !important; grid-row: 2 !important; align-self: center !important; }
     }
     @media (max-width: 899px) {
       ${track} .fullHero__foreground { padding: 20px !important; }
-      ${track} .fullHero__playerArea { padding: 12px !important; }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      ${track} { background: var(--tempo-card-bg) !important; }
+    }
+    ${track} .fullHero__playerArea { padding: 12px !important; }
       ${embedded} section[aria-label="Track header"] { padding: 16px !important; }
     }
     @media (min-width: 561px) and (max-width: 899px) {
@@ -79,7 +98,10 @@ export function buildTrackDetailCss(ui, host) {
       ${track} .fullHero__artwork :is(.listenArtworkWrapper, .listenArtworkWrapper__artwork, .image, .sc-artwork, .image__full) { width: 100% !important; height: 100% !important; }
       ${track} .fullHero__title { position: static !important; grid-column: 1 !important; grid-row: 1 !important; width: auto !important; min-width: 0 !important; }
       ${track} .fullHero__info { position: static !important; grid-column: 1 !important; grid-row: 2 !important; width: auto !important; text-align: left !important; }
-      ${track} .fullHero__playerArea { position: static !important; grid-column: 1 / 3 !important; grid-row: 3 !important; width: 100% !important; box-sizing: border-box !important; }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      ${track} { background: var(--tempo-card-bg) !important; }
+    }
+    ${track} .fullHero__playerArea { position: static !important; grid-column: 1 / 3 !important; grid-row: 3 !important; width: 100% !important; box-sizing: border-box !important; }
     }
     @media (max-width: 980px) {
       ${host} .l-listen-wrapper .l-fluid-fixed { grid-template-columns: minmax(0, 1fr) !important; }

@@ -17,6 +17,40 @@ function fpsLabel(fps) {
   return fps === 0 ? 'Max' : `${fps} FPS`;
 }
 
+const globals = [
+  ['renderScale', 'Resolution', 0.5, 1],
+  ['audioResponse', 'Audio response', 0, 2],
+  ['visualGain', 'Gain', 0.25, 2],
+  ['visualHeight', 'Height', 0.2, 1],
+  ['visualDecay', 'Decay', 0.25, 2],
+];
+const defaults = createDefaultBgFx();
+
+function globalSliders(start, end) {
+  return globals
+    .slice(start, end)
+    .map(([field, label, min, max]) =>
+      miniSliderMarkup(
+        'global',
+        field,
+        label,
+        min,
+        max,
+        0.05,
+        defaults[field],
+        formatParam(field, defaults[field]),
+      ),
+    )
+    .join('');
+}
+
+function formatParam(param, val) {
+  if (param === 'intensity') return Math.round(val) + '%';
+  if (param === 'renderScale' || param === 'visualHeight')
+    return Math.round(val * 100) + '%';
+  return formatMultiplier(val);
+}
+
 function miniSliderMarkup(id, param, label, min, max, step, value, formatted) {
   const inputId = `shader-${id}-${param}`;
   return `
@@ -35,7 +69,7 @@ function miniSliderMarkup(id, param, label, min, max, step, value, formatted) {
         data-shader-id="${id}"
         data-shader-param="${param}"
         title="Double-click to reset"
-        aria-label="${label} for ${id} shader"
+        aria-label="${id === 'global' ? label : `${label} for ${id} shader`}"
       />
     </div>`;
 }
@@ -65,15 +99,26 @@ export function shadersPanelMarkup() {
           >Tune</button>
         </div>
         <div class="shader-params" data-shader-params="${id}" hidden>
-          ${miniSliderMarkup(id, 'intensity', 'Int', 10, 200, 5, 100, '100%')}
+          ${miniSliderMarkup(id, 'intensity', 'Intensity', 10, 200, 1, 100, '100%')}
           ${miniSliderMarkup(id, 'size', 'Size', 0.4, 2.5, 0.05, 1, '1.0×')}
-          ${miniSliderMarkup(id, 'speed', 'Spd', 0.2, 3, 0.1, 1, '1.0×')}
+          ${miniSliderMarkup(id, 'speed', 'Speed', 0.2, 3, 0.05, 1, '1.0×')}
         </div>
       </div>`;
   }).join('');
 
   return `
     <div class="bg-layers-group" aria-label="Background shaders">
+      <div class="bg-shaders-bar">
+        <label class="bg-layers-heading" for="player-visualizer">Player visualizer</label>
+        <span class="fps-inline-label">
+          <select id="player-visualizer" aria-label="Player visualizer">
+            <option value="off">Off</option>
+            <option value="bars">Bars</option>
+            <option value="ribbon">Ribbon</option>
+          </select>
+        </span>
+      </div>
+      <div id="visualizer-params" class="shader-params" hidden>${globalSliders(2)}</div>
       <div class="bg-shaders-bar">
         <span class="bg-layers-heading">Shaders</span>
         <label class="fps-inline-label" title="Background shader frame rate limit">
@@ -86,6 +131,7 @@ export function shadersPanelMarkup() {
       <label class="check-label bg-sync-label">
         <input id="bg-sync-theme" type="checkbox" checked />Sync colors with theme
       </label>
+      <div class="shader-params shader-global">${globalSliders(0, 2)}</div>
       <div class="shader-list">${rows}</div>
     </div>`;
 }
@@ -98,7 +144,10 @@ export function initShadersUi({ root, appearance }) {
   const tuneBtns = new Map();
   const paramWraps = new Map();
   const sliders = new Map();
-  let expandedId = null;
+  const visualizer = root.querySelector('#player-visualizer');
+  const visualParams = root.querySelector('#visualizer-params');
+  const fields = globals.map(([field]) => field);
+  let expandedId;
 
   for (const id of SHADER_IDS) {
     const card = root.querySelector(`.shader-card[data-shader="${id}"]`);
@@ -125,9 +174,18 @@ export function initShadersUi({ root, appearance }) {
     });
   }
 
-  function formatParam(param, val) {
-    return param === 'intensity' ? `${Math.round(val)}%` : formatMultiplier(val);
-  }
+  sliders.set(
+    'global',
+    Object.fromEntries(
+      fields.map((field) => [
+        field,
+        {
+          input: root.querySelector('#shader-global-' + field),
+          out: root.querySelector('#shader-global-' + field + '-val'),
+        },
+      ]),
+    ),
+  );
 
   function syncSlider(id, param, value) {
     const entry = sliders.get(id)?.[param];
@@ -140,17 +198,24 @@ export function initShadersUi({ root, appearance }) {
   function sync() {
     const cfg = appearance?.bgFx?.() ?? createDefaultBgFx();
     if (syncThemeEl) syncThemeEl.checked = cfg.syncTheme !== false;
-    if (fpsLimitEl) {
-      const fpsStr = String(cfg.fpsLimit ?? 60);
-      if (fpsLimitEl.value !== fpsStr) fpsLimitEl.value = fpsStr;
-      const caption = fpsLimitEl.parentElement?.querySelector(
+    for (const field of fields)
+      syncSlider('global', field, cfg[field] ?? defaults[field]);
+    if (visualParams)
+      visualParams.hidden = !cfg.visualizer || cfg.visualizer === 'off';
+    for (const [select, val] of [
+      [fpsLimitEl, String(cfg.fpsLimit ?? 60)],
+      [visualizer, cfg.visualizer ?? 'off'],
+    ]) {
+      if (!select) continue;
+      if (select.value !== val) select.value = val;
+      const caption = select.parentElement?.querySelector(
         '.tempo-choice-trigger > span',
       );
-      const selectedText = fpsLimitEl.selectedOptions?.[0]?.textContent;
+      const selectedText = select.selectedOptions?.[0]?.textContent;
       if (caption && selectedText) caption.textContent = selectedText;
     }
     if (expandedId && !cfg[expandedId]?.enabled) expandedId = null;
-    if (!expandedId) {
+    if (expandedId === undefined) {
       expandedId = SHADER_IDS.find((id) => cfg[id]?.enabled) || null;
     }
     for (const id of SHADER_IDS) {
@@ -188,7 +253,12 @@ export function initShadersUi({ root, appearance }) {
     sync();
   });
 
-  for (const id of SHADER_IDS) {
+  visualizer?.addEventListener('change', () => {
+    appearance?.setBgFx?.({ visualizer: visualizer.value });
+    sync();
+  });
+
+  for (const [id, group] of sliders) {
     const toggle = toggles.get(id);
     toggle?.addEventListener('change', () => {
       const on = Boolean(toggle.checked);
@@ -208,22 +278,25 @@ export function initShadersUi({ root, appearance }) {
       sync();
     });
 
-    const group = sliders.get(id);
-    for (const param of ['intensity', 'size', 'speed']) {
+    for (const param of Object.keys(group)) {
       const entry = group?.[param];
       const input = entry?.input;
       if (!input) continue;
       const applyValue = (raw) => {
-        const val = param === 'intensity' ? Math.round(Number(raw)) : Number(raw);
+        const val =
+          param === 'intensity' ? Math.round(Number(raw)) : Number(raw);
         if (!Number.isFinite(val)) return;
         if (entry.out) entry.out.value = formatParam(param, val);
         syncTempoRange(input);
-        appearance?.setBgFx?.({ [id]: { [param]: val } });
+        appearance?.setBgFx?.(
+          id === 'global' ? { [param]: val } : { [id]: { [param]: val } },
+        );
       };
       input.addEventListener('input', () => applyValue(input.value));
       input.addEventListener('change', () => applyValue(input.value));
       input.addEventListener('dblclick', () => {
-        const def = DEFAULT_SHADER_LAYER[param];
+        const def =
+          id === 'global' ? defaults[param] : DEFAULT_SHADER_LAYER[param];
         input.value = String(def);
         applyValue(def);
       });

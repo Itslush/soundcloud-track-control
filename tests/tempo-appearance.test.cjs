@@ -136,8 +136,8 @@ function fixture({
       frames.clear();
       pending.forEach((fn) => fn(time));
     },
-    position() {
-      const style = fields[0].children[0].style;
+    position(layer = 0) {
+      const style = fields[0].children[layer].style;
       const offset = style.transform
         .match(/translate3d\(([^,]+),([^,]+)/)
         .slice(1)
@@ -403,15 +403,17 @@ test('stars drift without changing host geometry, pause when hidden and respect 
   for (const shape of ['#ray', '#diamond', '#pair'])
     assert.ok(svg.includes(`href="${shape}"`));
   assert.doesNotMatch(svg, /filter|blur|animate|script|image|foreignObject/);
-  assert.equal((css.match(/url\(/g) || []).length, 2);
+  assert.equal((css.match(/url\(/g) || []).length, 4);
   assert.match(css, /--tempo-page-accent: #b23c00/);
   assert.match(css, /color-scheme: light/);
-  assert.ok(css.length < 20000);
+  assert.ok(css.length < 23000);
   assert.doesNotMatch(css, /tempo-star-drift/);
   assert.equal(f.appearance.speed(), 1.5);
   f.step();
   f.step();
   assert.ok(Math.abs(Math.hypot(...f.position()) - 10 / 60) < 1e-8);
+  assert.ok(Math.abs(Math.hypot(...f.position(1)) - (10 / 60) * 0.4) < 1e-8);
+  assert.equal(f.fields[0].children.length, 2);
   f.document.hidden = true;
   f.documentListeners.get('visibilitychange')();
   assert.equal(f.frames.size, 0);
@@ -915,6 +917,10 @@ test('glassIntensity, solidPlayer and oilSpill persist, sync across tabs, and cl
     f.appearance.setBgFx({
       syncTheme: false,
       fpsLimit: 300,
+      renderScale: 0.3,
+      audioResponse: 2.4,
+      visualGain: 1.15,
+      aurora: { enabled: true, speed: 0.55 },
       prism: { enabled: true, intensity: 145, size: 1.4, speed: 1.8 },
       ripple: { enabled: true, intensity: 90, size: 0.8, speed: 1.2 },
     }),
@@ -923,6 +929,10 @@ test('glassIntensity, solidPlayer and oilSpill persist, sync across tabs, and cl
   const bgState = f.appearance.bgFx();
   assert.equal(bgState.syncTheme, false);
   assert.equal(bgState.fpsLimit, 300);
+  assert.equal(bgState.renderScale, 0.5);
+  assert.equal(bgState.audioResponse, 2);
+  assert.equal(bgState.aurora.speed, 0.55);
+  assert.equal(JSON.parse(f.values.get('soundcloud.tempo.bgShaders')).visualGain, 1.15);
   assert.deepEqual({ ...bgState.oil }, { enabled: true, intensity: 100, size: 1, speed: 1 });
   assert.deepEqual({ ...bgState.prism }, { enabled: true, intensity: 145, size: 1.4, speed: 1.8 });
   assert.deepEqual({ ...bgState.ripple }, { enabled: true, intensity: 90, size: 0.8, speed: 1.2 });
@@ -952,6 +962,9 @@ test('glassIntensity, solidPlayer and oilSpill persist, sync across tabs, and cl
   assert.equal(f.appearance.solidPlayer(), false);
   assert.equal(f.appearance.oilSpill(), false);
   const syncedBg = f.appearance.bgFx();
+  assert.equal(syncedBg.renderScale, 1);
+  assert.equal(syncedBg.visualGain, 1);
+  assert.equal(syncedBg.aurora.enabled, false);
   assert.equal(syncedBg.syncTheme, true);
   assert.equal(syncedBg.fpsLimit, 144);
   assert.equal(syncedBg.oil.enabled, false);

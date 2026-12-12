@@ -7,13 +7,27 @@ import Page from '../layouts/Page.astro';
     <h1>Privacy</h1><section>
       <h2>The userscript</h2><p>
         The userscript saves your settings and timelines in this browser's
-        storage for SoundCloud. It does not upload your listening history or
-        settings. Sharing a tempo link includes the settings described below.
+        storage for SoundCloud. Community suggestions and sharing are optional.
       </p><p>
         The audio libraries, Signalsmith and Mediabunny, are included in the
         userscript download. Audio comes directly from SoundCloud. Your
         userscript manager contacts the download website to check for updates.
         SoundCloud's own privacy practices still apply.
+      </p>
+    </section><section>
+      <h2>Community presets</h2><p>
+        Suggestions are off by default. If you enable them, the plugin looks
+        up presets when a track loads. It sends a hash of the track path and
+        an identifier specific to that track, derived from a random key in this
+        browser. Someone who knows a track's public link can match its hash.
+        These requests omit SoundCloud cookies, audio and account details.
+      </p><p>
+        Confirming a publication makes the duration, pitch, tempo and timeline
+        settings public. The service stores presets, votes and hashed identifiers
+        until you remove a preset or undo a vote. Removing a preset clears its
+        votes. Use the same browser to do this before clearing site data.
+        Disabling suggestions stops lookups and leaves existing contributions
+        in place. The server uses IP addresses to limit requests.
       </p>
     </section><section>
       <h2>Two-deck mixer</h2><p>

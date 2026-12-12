@@ -1,0 +1,23 @@
+[Unit]
+Description=SoundCloud Track Control community presets
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=tempo-presets
+StateDirectoryMode=0700
+WorkingDirectory=/opt/tempo-presets
+ExecStart=/opt/node-v24.20.0-linux-x64/bin/node --max-old-space-size=64 /opt/tempo-presets/server/presets/app.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+MemoryMax=128M
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,6 +1,5 @@
 // Schema, persistence, cross-tab sync, and defaults for composable WebGL background shaders.
-// All 5 shaders (Oil Spill, Prism Distortion, Liquid Ripples, Iridescent Silk, Warp Depth)
-// render inside a single unified GPU pass with individual intensity, size, and speed controls.
+// The player spectrum shares the audio analyser but does not require WebGL.
 
 export const SHADER_IDS = Object.freeze([
   'oil',
@@ -8,13 +7,27 @@ export const SHADER_IDS = Object.freeze([
   'ripple',
   'plasma',
   'vortex',
+  'aurora',
 ]);
 
 export const SHADER_META = Object.freeze([
   { id: 'oil', label: 'Oil spill', desc: 'Liquid mercury folds' },
-  { id: 'prism', label: 'Prism distortion', desc: 'RGB chromatic warp & caustics' },
-  { id: 'ripple', label: 'Liquid ripples', desc: 'Refractive glass shockwaves' },
+  {
+    id: 'prism',
+    label: 'Prism distortion',
+    desc: 'RGB chromatic warp & caustics',
+  },
+  {
+    id: 'ripple',
+    label: 'Liquid ripples',
+    desc: 'Refractive glass shockwaves',
+  },
   { id: 'plasma', label: 'Iridescent silk', desc: 'Holographic contour waves' },
+  {
+    id: 'aurora',
+    label: 'Aurora',
+    desc: 'Curtains of light that follow bass and vocals',
+  },
   { id: 'vortex', label: 'Warp depth', desc: 'Kinetic lens rings & stardust' },
 ]);
 
@@ -65,15 +78,25 @@ export function normalizeLayer(raw, fallbackEnabled = false) {
   };
 }
 
+function tuning(raw) {
+  return {
+    renderScale: clampNum(raw?.renderScale, 0.5, 1, 1, 2),
+    audioResponse: clampNum(raw?.audioResponse, 0, 2, 1, 2),
+    visualizer: ['bars', 'ribbon'].includes(raw?.visualizer)
+      ? raw.visualizer
+      : 'off',
+    visualGain: clampNum(raw?.visualGain, 0.25, 2, 1, 2),
+    visualHeight: clampNum(raw?.visualHeight, 0.2, 1, 0.65, 2),
+    visualDecay: clampNum(raw?.visualDecay, 0.25, 2, 1, 2),
+  };
+}
+
 export function createDefaultBgFx() {
   return {
     syncTheme: true,
     fpsLimit: 60,
-    oil: normalizeLayer(null, false),
-    prism: normalizeLayer(null, false),
-    ripple: normalizeLayer(null, false),
-    plasma: normalizeLayer(null, false),
-    vortex: normalizeLayer(null, false),
+    ...tuning(),
+    ...Object.fromEntries(SHADER_IDS.map((id) => [id, normalizeLayer(null)])),
   };
 }
 
@@ -82,11 +105,8 @@ export function cloneBgFx(state) {
   return {
     syncTheme: s.syncTheme !== false,
     fpsLimit: parseFpsLimit(s.fpsLimit),
-    oil: { ...s.oil },
-    prism: { ...s.prism },
-    ripple: { ...s.ripple },
-    plasma: { ...s.plasma },
-    vortex: { ...s.vortex },
+    ...tuning(s),
+    ...Object.fromEntries(SHADER_IDS.map((id) => [id, { ...s[id] }])),
   };
 }
 
@@ -105,6 +125,7 @@ export function readBgFx(storage) {
     parsed = null;
   }
   if (parsed && typeof parsed === 'object') {
+    Object.assign(out, tuning(parsed));
     for (const id of SHADER_IDS) {
       out[id] = normalizeLayer(parsed[id], id === 'oil' ? savedOil : false);
     }
@@ -114,9 +135,17 @@ export function readBgFx(storage) {
   // Migrate legacy single-toggle keys cleanly if present
   out.oil.enabled = savedOil;
   if (storage.getItem(BG_FX_KEYS.aurora) === 'true') out.plasma.enabled = true;
-  if (storage.getItem(BG_FX_KEYS.particles) === 'true') out.vortex.enabled = true;
-  if (storage.getItem(BG_FX_KEYS.beatHalo) === 'true') out.ripple.enabled = true;
-  const legacyInt = clampNum(storage.getItem(BG_FX_KEYS.intensity), 25, 200, 100, 0);
+  if (storage.getItem(BG_FX_KEYS.particles) === 'true')
+    out.vortex.enabled = true;
+  if (storage.getItem(BG_FX_KEYS.beatHalo) === 'true')
+    out.ripple.enabled = true;
+  const legacyInt = clampNum(
+    storage.getItem(BG_FX_KEYS.intensity),
+    25,
+    200,
+    100,
+    0,
+  );
   if (legacyInt !== 100) {
     for (const id of SHADER_IDS) out[id].intensity = legacyInt;
   }
@@ -124,7 +153,7 @@ export function readBgFx(storage) {
 }
 
 export function serializeBgFx(state) {
-  const payload = {};
+  const payload = tuning(state);
   for (const id of SHADER_IDS) payload[id] = normalizeLayer(state?.[id]);
   return JSON.stringify(payload);
 }
@@ -132,6 +161,12 @@ export function serializeBgFx(state) {
 export function patchBgFxState(state, patch) {
   if (!patch || typeof patch !== 'object') return false;
   let changed = false;
+  for (const [key, value] of Object.entries(tuning(patch))) {
+    if (key in patch && state[key] !== value) {
+      state[key] = value;
+      changed = true;
+    }
+  }
   if ('syncTheme' in patch) {
     const v = Boolean(patch.syncTheme);
     if (state.syncTheme !== v) {
@@ -152,7 +187,10 @@ export function patchBgFxState(state, patch) {
     const next =
       typeof raw === 'boolean'
         ? { ...state[id], enabled: raw }
-        : normalizeLayer({ ...state[id], ...(raw && typeof raw === 'object' ? raw : {}) });
+        : normalizeLayer({
+            ...state[id],
+            ...(raw && typeof raw === 'object' ? raw : {}),
+          });
     const prev = state[id];
     if (
       prev.enabled !== next.enabled ||
@@ -168,53 +206,21 @@ export function patchBgFxState(state, patch) {
 }
 
 export function syncBgFxEvent(state, event) {
-  if (event.key === BG_FX_KEYS.syncTheme || event.key === null) {
-    const next = event.key === null ? true : event.newValue !== 'false';
-    if (state.syncTheme !== next) {
-      state.syncTheme = next;
-      if (event.key !== null) return true;
-    }
-  }
-  if (event.key === BG_FX_KEYS.fpsLimit || event.key === null) {
-    const next = event.key === null ? 60 : parseFpsLimit(event.newValue);
-    if (state.fpsLimit !== next) {
-      state.fpsLimit = next;
-      if (event.key !== null) return true;
-    }
-  }
-  if (event.key === BG_FX_KEYS.oilSpill) {
-    const next = event.newValue === 'true';
-    if (state.oil.enabled !== next) {
-      state.oil.enabled = next;
-      return true;
-    }
-    return false;
-  }
-  if (event.key === BG_FX_KEYS.shaders || event.key === null) {
-    const fresh = createDefaultBgFx();
-    if (event.key !== null && event.newValue) {
-      try {
-        const parsed = JSON.parse(event.newValue);
-        for (const id of SHADER_IDS) fresh[id] = normalizeLayer(parsed?.[id]);
-      } catch {}
-    }
-    let changed = false;
-    for (const id of SHADER_IDS) {
-      const a = state[id];
-      const b = fresh[id];
-      if (
-        a.enabled !== b.enabled ||
-        a.intensity !== b.intensity ||
-        a.size !== b.size ||
-        a.speed !== b.speed
-      ) {
-        state[id] = b;
-        changed = true;
-      }
-    }
-    return changed;
-  }
-  return false;
+  if (event.key === null) return patchBgFxState(state, createDefaultBgFx());
+  if (event.key === BG_FX_KEYS.syncTheme)
+    return patchBgFxState(state, { syncTheme: event.newValue !== 'false' });
+  if (event.key === BG_FX_KEYS.fpsLimit)
+    return patchBgFxState(state, { fpsLimit: event.newValue });
+  if (event.key === BG_FX_KEYS.oilSpill)
+    return patchBgFxState(state, { oil: event.newValue === 'true' });
+  if (event.key !== BG_FX_KEYS.shaders) return false;
+  let parsed;
+  try {
+    parsed = JSON.parse(event.newValue);
+  } catch {}
+  const patch = tuning(parsed);
+  for (const id of SHADER_IDS) patch[id] = normalizeLayer(parsed?.[id]);
+  return patchBgFxState(state, patch);
 }
 
 export function hasAnyBgFx(state) {

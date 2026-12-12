@@ -18,7 +18,7 @@ try:
         page = browser.new_page(viewport={'width': 900, 'height': 800})
         page.goto(f'http://127.0.0.1:{server.server_port}/')
         page.set_content('''<div class="profileHeader"></div><main><div class="soundList"><ul>
-          <li class="soundList__item"><div class="sound"><div class="sound__body"><div class="sound__artwork"><a class="sound__coverArt"><span class="image"></span></a></div><div class="sound__content"><div class="sound__header"><a class="soundTitle__title">First Song</a><a class="soundTitle__username">Artist A</a></div><div class="sound__waveform">wave</div><button class="native-action">Like</button></div></div></div></li>
+          <li class="soundList__item"><div class="sound"><div class="sound__body"><div class="sound__artwork"><a class="sound__coverArt"><span class="image"></span></a></div><div class="sound__content"><div class="sound__header"><div class="soundTitle__titleContainer"><div class="soundTitle__playButton" style="position:relative;left:-30px;margin-left:-40px"><button class="playButton">Play</button></div><div class="soundTitle__usernameTitleContainer"><a class="soundTitle__title">First Song</a><a class="soundTitle__username">Artist A</a></div></div></div><div class="sound__waveform">wave</div><button class="native-action">Like</button></div></div></div></li>
           <li class="soundList__item"><div class="sound"><div class="sound__body"><div class="sound__content"><a class="soundTitle__title">Second Song</a><a class="soundTitle__username">Artist B</a></div></div></div></li>
         </ul><button class="load-more">Load more</button></div></main>''')
         page.evaluate('''async () => {
@@ -31,6 +31,10 @@ try:
         page.get_by_role('button', name='Grid', exact=True).click()
         assert page.locator('.soundList').get_attribute('data-tempo-track-view') == 'grid'
         assert page.locator('.native-action').is_visible()
+        card = page.locator('.soundList__item').first.bounding_box()
+        play = page.locator('.soundTitle__playButton .playButton').first.bounding_box()
+        assert play['x'] >= card['x'] and play['x'] + play['width'] <= card['x'] + card['width'], (card, play)
+        assert page.locator('.soundTitle__playButton .playButton').first.evaluate("el => getComputedStyle(el).position === 'relative'")
         assert page.locator('.sound__waveform').is_hidden()
         assert page.locator('.load-more').is_visible()
         page.get_by_role('searchbox', name='Filter loaded tracks').fill('artist b')

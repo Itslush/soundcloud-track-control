@@ -1,4 +1,5 @@
 import { createStarMotion } from './star-motion.js';
+import { createPlayerSpectrum } from './player-spectrum.js';
 import { createOilSpill } from './oil-spill.js';
 import {
   BG_FX_KEYS,
@@ -34,6 +35,7 @@ import {
   normalizeCustomTheme,
   readCustomTheme,
   sampleCoverPalette,
+  applyCoverPalette,
 } from './soundcloud-themes.js';
 
 export function createTempoAppearance({
@@ -72,6 +74,7 @@ export function createTempoAppearance({
   let solidPlayer = false;
   let bgFx = createDefaultBgFx();
   let oilSpill = false;
+  let spectrum;
   let uiRevamp = false;
   let hideUpsells = false;
   let focusFeed = false;
@@ -115,47 +118,6 @@ export function createTempoAppearance({
   } catch {}
 
   const stylesheet = () => buildAppearanceStylesheet(attribute);
-
-  const ADAPTIVE_PROPS = [
-    '--tempo-adaptive-accent',
-    '--tempo-adaptive-accent-rgb',
-    '--tempo-adaptive-ground',
-    '--tempo-adaptive-ground-rgb',
-    '--tempo-adaptive-surface',
-    '--tempo-adaptive-raised',
-    '--tempo-adaptive-raised-rgb',
-    '--tempo-adaptive-ink',
-    '--tempo-adaptive-ink-rgb',
-    '--tempo-adaptive-muted',
-    '--tempo-adaptive-muted-rgb',
-    '--tempo-adaptive-line',
-    '--tempo-ambient-rgb',
-    '--tempo-ambient-rgb-2',
-  ];
-
-  function applyPaletteVars(target) {
-    if (!target?.style) return;
-    if (adaptivePalette && (selected === 'adaptive' || (uiRevamp && ambientGlow))) {
-      target.style.setProperty?.('--tempo-adaptive-accent', adaptivePalette.accent);
-      target.style.setProperty?.('--tempo-adaptive-accent-rgb', adaptivePalette.accentRgb);
-      target.style.setProperty?.('--tempo-adaptive-ground', adaptivePalette.ground);
-      target.style.setProperty?.('--tempo-adaptive-ground-rgb', adaptivePalette.groundRgb);
-      target.style.setProperty?.('--tempo-adaptive-surface', adaptivePalette.surface);
-      target.style.setProperty?.('--tempo-adaptive-raised', adaptivePalette.raised);
-      target.style.setProperty?.('--tempo-adaptive-raised-rgb', adaptivePalette.raisedRgb);
-      if (adaptivePalette.ink) {
-        target.style.setProperty?.('--tempo-adaptive-ink', adaptivePalette.ink);
-        target.style.setProperty?.('--tempo-adaptive-ink-rgb', adaptivePalette.inkRgb);
-        target.style.setProperty?.('--tempo-adaptive-muted', adaptivePalette.muted);
-        target.style.setProperty?.('--tempo-adaptive-muted-rgb', adaptivePalette.mutedRgb);
-        target.style.setProperty?.('--tempo-adaptive-line', adaptivePalette.line);
-      }
-      target.style.setProperty?.('--tempo-ambient-rgb', adaptivePalette.accentRgb);
-      target.style.setProperty?.('--tempo-ambient-rgb-2', adaptivePalette.accent2Rgb || adaptivePalette.accentRgb);
-    } else if (typeof target.style.removeProperty === 'function') {
-      for (const prop of ADAPTIVE_PROPS) target.style.removeProperty(prop);
-    }
-  }
 
   function applyExtraAttributes(target, mode = selected) {
     if (!target) return;
@@ -205,7 +167,7 @@ export function createTempoAppearance({
       target.removeAttribute('data-tempo-focus-feed');
       target.removeAttribute('data-tempo-ambient');
     }
-    applyPaletteVars(target);
+    applyCoverPalette(target, mode === 'adaptive' || (uiRevamp && ambientGlow) ? adaptivePalette : null);
   }
 
   function restore(entry) {
@@ -238,7 +200,7 @@ export function createTempoAppearance({
         ])
           root.removeAttribute(attr);
         if (typeof root.style?.removeProperty === 'function') {
-          for (const prop of ADAPTIVE_PROPS) root.style.removeProperty(prop);
+          applyCoverPalette(root, null);
           root.style.removeProperty('--tempo-glass-i');
           root.style.removeProperty('--tempo-bgfx-i');
         }
@@ -376,7 +338,7 @@ export function createTempoAppearance({
       entry.optics.remove();
       entry.optics = undefined;
     }
-    const canAnimateBg = !forcedColors?.matches;
+    const canAnimateBg = !forcedColors?.matches && !reducedMotion?.matches;
     if (anyBg && !entry.widget && doc.body) {
       const cfg = { ...cloneBgFx(bgFx), prismColors: { ...prismColors } };
       if (!entry.oil) {
@@ -389,9 +351,8 @@ export function createTempoAppearance({
     } else if ((!anyBg || entry.widget) && entry.oil) {
       entry.oil.dispose();
       entry.oil = undefined;
-      releaseAudio?.();
     }
-    const wantSmooth = (uiRevamp || oilSpill || anyBg || next !== 'native') && !entry.widget;
+    const wantSmooth = uiRevamp || ((oilSpill || anyBg || next !== 'native') && !entry.widget);
     if (wantSmooth && !entry.smoothScroll && doc.defaultView) {
       entry.smoothScroll = createSmoothScroll(doc.defaultView);
     } else if (!wantSmooth && entry.smoothScroll) {
@@ -443,26 +404,52 @@ export function createTempoAppearance({
       field.setAttribute('aria-hidden', 'true');
       const stars = doc.createElement('div');
       stars.className = 'soundcloud-tempo-stars';
+      const distant = doc.createElement('div');
+      distant.className = 'soundcloud-tempo-stars soundcloud-tempo-stars--distant';
       field.append(stars);
+      field.append(distant);
       doc.body.prepend(field);
       entry.field = field;
-      entry.drift = createStarMotion((x, y) => {
-        // Rebase a small margin instead of allocating a whole extra tile on each side.
+      const paintStars = (layer, x, y) => {
         const baseX = Math.floor(x / 32) * 32;
         const baseY = Math.floor(y / 32) * 32;
         const position = `${baseX + 32}px ${baseY + 32}px`;
-        if (stars.style.backgroundPosition !== position)
-          stars.style.backgroundPosition = position;
-        stars.style.transform = `translate3d(${x - baseX}px, ${y - baseY}px, 0)`;
+        if (layer.style.backgroundPosition !== position)
+          layer.style.backgroundPosition = position;
+        layer.style.transform = `translate3d(${x - baseX}px, ${y - baseY}px, 0)`;
+      };
+      entry.drift = createStarMotion((x, y) => {
+        paintStars(stars, x, y);
+        paintStars(distant, x * 0.4, y * 0.4);
       }, doc.defaultView);
       entry.motion = () => {
         const active = !doc.hidden && moving() && !forcedColors?.matches;
-        stars.style.willChange = active ? 'transform' : 'auto';
+        stars.style.willChange = distant.style.willChange = active ? 'transform' : 'auto';
         entry.drift(active ? speed : 0);
       };
       doc.addEventListener('visibilitychange', entry.motion);
       entry.motion();
     }
+  }
+
+  function syncPlayer(refresh = false) {
+    const enabled = !disposed && bgFx.visualizer !== 'off' &&
+      !forcedColors?.matches && !reducedMotion?.matches;
+    if (!enabled && !spectrum) return;
+    if (enabled && !refresh && spectrum?.parent.isConnected) return;
+    const parent = enabled && document.querySelector?.('.playControls .playControls__bg');
+    if (parent && spectrum?.parent === parent) {
+      spectrum.configure(bgFx);
+      return;
+    }
+    spectrum?.dispose();
+    spectrum = parent ? createPlayerSpectrum(parent, readAudio, bgFx) : undefined;
+  }
+
+  function syncAudioEffects() {
+    syncPlayer(true);
+    if (!spectrum && (!hasAnyBgFx(bgFx) || !bgFx.audioResponse || forcedColors?.matches || reducedMotion?.matches))
+      releaseAudio?.();
   }
 
   function render(next) {
@@ -476,6 +463,7 @@ export function createTempoAppearance({
         renderDocument(entry, next);
         updated.push(entry);
       }
+      syncAudioEffects();
     } catch (error) {
       const failures = [error];
       for (const entry of updated.reverse()) {
@@ -564,30 +552,21 @@ export function createTempoAppearance({
     if (disposed || (selected !== 'adaptive' && !(uiRevamp && ambientGlow)))
       return;
     const seed = url || '';
-    if (!seed) {
-      if (!adaptivePalette && trackKey) {
-        adaptivePalette = sampleCoverPalette('', trackKey);
-        for (const entry of documents.values()) {
-          applyPaletteVars(entry.root);
-          entry.oil?.refreshTheme();
-          if (artworkColor || avatarColor) syncThemeGrade(entry.document, !entry.widget);
-        }
-      }
-      return;
-    }
-    if (seed === lastArtworkSeed) return;
+    if (!seed && (adaptivePalette || !trackKey)) return;
+    if (seed && seed === lastArtworkSeed) return;
     lastArtworkSeed = seed;
     const applyResolved = (palette) => {
       if (disposed) return;
       adaptivePalette = palette;
       for (const entry of documents.values()) {
-        applyPaletteVars(entry.root);
+        applyCoverPalette(entry.root, adaptivePalette);
         entry.oil?.refreshTheme();
         if (artworkColor || avatarColor) syncThemeGrade(entry.document, !entry.widget);
       }
+      spectrum?.refresh();
       if (selected === 'adaptive') onChange?.(selected);
     };
-    const immediate = sampleCoverPalette(url, trackKey, (sampled, keyUsed) => {
+    const immediate = sampleCoverPalette(seed, trackKey, (sampled, keyUsed) => {
       if (keyUsed === lastArtworkSeed) applyResolved(sampled);
     });
     applyResolved(immediate);
@@ -703,7 +682,8 @@ export function createTempoAppearance({
   }
 
   function refreshMotion() {
-    const canOil = !forcedColors?.matches;
+    syncAudioEffects();
+    const canOil = !forcedColors?.matches && !reducedMotion?.matches;
     for (const entry of documents.values()) {
       entry.motion?.();
       entry.oil?.setAnimate(canOil);
@@ -879,12 +859,12 @@ export function createTempoAppearance({
       oilSpill = Boolean(bgFx.oil.enabled);
       const nowActive = hasAnyBgFx(bgFx);
       // Fast live-uniform update when engine is already active and mount state didn't change
-      if (wasActive && nowActive && wasOil === oilSpill) {
+      if (wasActive === nowActive && wasOil === oilSpill) {
         const cfg = { ...cloneBgFx(bgFx), prismColors: { ...prismColors } };
         for (const entry of documents.values()) {
           entry.oil?.setConfig(cfg);
-          entry.oil?.refreshTheme();
         }
+        syncAudioEffects();
         onChange?.(selected);
       } else {
         applyAndNotify();
@@ -961,9 +941,14 @@ export function createTempoAppearance({
     needsArtwork: () =>
       !disposed && (selected === 'adaptive' || (uiRevamp && ambientGlow)),
     updateArtwork,
+    syncPlayer,
+    wakeSpectrum: () => spectrum?.wake(),
     dispose() {
       if (disposed) return;
       disposed = true;
+      spectrum?.dispose();
+      spectrum = undefined;
+      releaseAudio?.();
       window.removeEventListener('storage', sync);
       reducedMotion?.removeEventListener('change', refreshMotion);
       forcedColors?.removeEventListener('change', refreshMotion);

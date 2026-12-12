@@ -128,26 +128,31 @@ with sync_playwright() as p:
     page.locator('input[name=appearance][value=oled]').check()
     page.locator('[data-settings-tab="appearance"]').click()
     page.keyboard.press('Escape')
-    drift = {'before': page.locator('.soundcloud-tempo-stars').evaluate('el => el.style.transform')}
+    def star_positions():
+        positions = page.locator('.soundcloud-tempo-stars').evaluate_all('layers => layers.map(el => el.style.transform)')
+        assert len(positions) == 2, positions
+        return positions
+
+    drift = {'before': star_positions()}
     page.wait_for_timeout(1500)
-    drift['after'] = page.locator('.soundcloud-tempo-stars').evaluate('el => el.style.transform')
-    assert drift['before'] != drift['after'], drift
+    drift['after'] = star_positions()
+    assert all(a != b for a,b in zip(drift['before'], drift['after'])), drift
     page.emulate_media(reduced_motion='reduce')
     page.wait_for_timeout(100)
-    stopped = page.locator('.soundcloud-tempo-stars').evaluate('el => el.style.transform')
+    stopped = star_positions()
     page.wait_for_timeout(250)
-    assert page.locator('.soundcloud-tempo-stars').evaluate('el => el.style.transform') == stopped
+    assert star_positions() == stopped
     page.locator('.settings-button').click()
     page.locator('#star-motion').check()
     page.locator('#star-speed').fill('4')
     page.keyboard.press('Escape')
-    actual_before = page.locator('.soundcloud-tempo-stars').evaluate('el => el.style.transform')
+    actual_before = star_positions()
     page.wait_for_timeout(1500)
-    actual_after = page.locator('.soundcloud-tempo-stars').evaluate('el => el.style.transform')
-    assert actual_before != actual_after, (actual_before, actual_after)
+    actual_after = star_positions()
+    assert all(a != b for a,b in zip(actual_before, actual_after)), (actual_before, actual_after)
     page.reload()
-    resumed = page.locator('.soundcloud-tempo-stars').evaluate('el => el.style.transform')
-    page.wait_for_function('before => document.querySelector(".soundcloud-tempo-stars").style.transform !== before', arg=resumed)
+    resumed = star_positions()
+    page.wait_for_function('before => [...document.querySelectorAll(".soundcloud-tempo-stars")].every((el,i) => el.style.transform !== before[i])', arg=resumed)
     page.locator('.settings-button').click()
     page.locator('[data-settings-tab="appearance"]').click()
     expect(page.locator('#star-motion')).to_be_checked()
@@ -156,9 +161,9 @@ with sync_playwright() as p:
     expect(page.locator('#star-speed')).to_be_disabled()
     page.keyboard.press('Escape')
     page.emulate_media(reduced_motion='no-preference')
-    stopped = page.locator('.soundcloud-tempo-stars').evaluate('el => el.style.transform')
+    stopped = star_positions()
     page.wait_for_timeout(250)
-    assert page.locator('.soundcloud-tempo-stars').evaluate('el => el.style.transform') == stopped
+    assert star_positions() == stopped
     page.set_viewport_size({'width': 390, 'height': 844})
     page.locator('.settings-button').click()
     page.screenshot(path=str(ROOT/'test-results/control-settings-mobile.png'))

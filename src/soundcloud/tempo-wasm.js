@@ -9,6 +9,7 @@ import {
   applyFxUpdate,
   createBassSwapFilters,
   ensureMasterFx,
+  EMPTY_SPECTRUM,
   readAudioSpectrum,
   readDspSnapshot,
 } from './wasm-master-bus.js';
@@ -48,7 +49,8 @@ export function createWasmAudio({
       }),
       resetPeakHold() {},
       releaseMeter() {},
-      readSpectrum: () => ({ bass: 0, mid: 0, treble: 0, energy: 0, active: false }),
+      readSpectrum: () => EMPTY_SPECTRUM,
+      releaseSpectrum() {},
       active: () => false,
       hasGraph: () => false,
       crossfadeReady: () => false,
@@ -850,6 +852,7 @@ export function createWasmAudio({
         current.buffered = null;
         try {
           current.masterFx?.dispose();
+          if (!current.masterFx) current.spectrumTap?.dispose();
         } catch {}
         retire(current);
       }
@@ -918,6 +921,13 @@ export function createWasmAudio({
     },
     readSpectrum: () =>
       readAudioSpectrum({ references, states, currentFx, connect, disconnect }),
+    releaseSpectrum() {
+      for (const reference of references) {
+        const state = states.get(reference.deref());
+        if (state?.masterFx) state.masterFx.releaseSpectrum();
+        else state?.spectrumTap?.releaseSpectrum();
+      }
+    },
     crossfadeReady,
     beginCrossfade,
     prepareIncoming,

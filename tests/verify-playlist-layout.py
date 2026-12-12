@@ -47,6 +47,21 @@ def verify(page):
             assert all(color == 'rgba(0, 0, 0, 0)' for color, _ in styles[1:]), styles
             page.screenshot(path=str(ROOT / f'test-results/playlist-{theme}-{width}.png'))
             if width == 1440:
+                glass = page.evaluate("""() => {
+                  const root = document.documentElement, hero = document.querySelector('.fullHero');
+                  const oldPreset = root.getAttribute('data-tempo-glass'), oldIntensity = root.style.getPropertyValue('--tempo-glass-i');
+                  const off = root.hasAttribute('data-tempo-glass-off');
+                  root.removeAttribute('data-tempo-glass-off'); root.style.setProperty('--tempo-glass-i', '1');
+                  root.setAttribute('data-tempo-glass', 'prism'); const prism = getComputedStyle(hero).backdropFilter;
+                  root.setAttribute('data-tempo-glass', 'dome'); const dome = getComputedStyle(hero).backdropFilter;
+                  root.setAttribute('data-tempo-glass-off', ''); root.style.setProperty('--tempo-glass-i', '0');
+                  const zero = getComputedStyle(hero).backdropFilter;
+                  if (oldPreset === null) root.removeAttribute('data-tempo-glass'); else root.setAttribute('data-tempo-glass', oldPreset);
+                  if (oldIntensity) root.style.setProperty('--tempo-glass-i', oldIntensity); else root.style.removeProperty('--tempo-glass-i');
+                  root.toggleAttribute('data-tempo-glass-off', off);
+                  return [prism, dome, zero];
+                }""")
+                assert glass[0] != glass[1] and 'blur(' in glass[0] and 'blur(' in glass[1] and glass[2] == 'none', glass
                 for state in ['empty', 'absent']:
                     dimensions = page.evaluate('''state => {
                       const wrapper = document.querySelector('.l-listen-wrapper');
@@ -71,8 +86,11 @@ if __name__ == '__main__':
         page = context.new_page()
         page.goto(URL, wait_until='domcontentloaded', timeout=60000)
         importlib.import_module('capture-showcase').dismiss_prompts(page)
-        close = page.locator('.modal__closeButton:visible')
-        if close.count(): close.first.click(timeout=3000)
+        reject = page.locator('#onetrust-reject-all-handler')
+        if reject.is_visible():
+            reject.click()
+            page.locator('.onetrust-pc-dark-filter').wait_for(state='hidden')
+        page.locator('.modal__closeButton:visible').evaluate_all('buttons => buttons.forEach(b => b.click())')
         verify(page)
         context.close()
         browser.close()

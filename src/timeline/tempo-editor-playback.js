@@ -25,6 +25,7 @@ export function createTempoEditorPlayback(api, view) {
   let keyOverride = null;
   let lastPitch = null;
   let timer = 0;
+  let suggestionSnapshot = null;
   function running() {
     return Boolean(profile?.enabled && !suspended);
   }
@@ -60,6 +61,18 @@ export function createTempoEditorPlayback(api, view) {
       : displayedDuration();
   }
 
+  function currentProfile() {
+    if (!key) return null;
+    try {
+      const data = profile?.enabled && !suspended
+        ? profile.data
+        : { v: 1, track: key, duration: playbackDuration(), points: [{ t: 0, r: api.rate, d: 0, c: 'instant' }] };
+      return validate({ ...data, pitch: api.pitchMode,
+        keyShift: keyOverride ?? data.keyShift ?? api.keyShift ?? 0,
+        ...(keyOverride === null ? {} : { pitchPoints: undefined }) });
+    } catch { return null; }
+  }
+
   function shareLink(text, force = false) {
     if (
       (!api.copyLinks && !force) ||
@@ -79,25 +92,7 @@ export function createTempoEditorPlayback(api, view) {
         !key
       )
         return text;
-      const duration = playbackDuration();
-      const data =
-        profile?.enabled && !suspended
-          ? profile.data
-          : {
-              v: 1,
-              track: key,
-              duration,
-              points: [{ t: 0, r: api.rate, d: 0, c: 'instant' }],
-            };
-      url.searchParams.set(
-        'sct',
-        encodeProfile({
-          ...data,
-          pitch: api.pitchMode,
-          keyShift: keyOverride ?? data.keyShift ?? api.keyShift ?? 0,
-          ...(keyOverride === null ? {} : { pitchPoints: undefined }),
-        }),
-      );
+      url.searchParams.set('sct', encodeProfile(currentProfile()));
       if (website) return tempoShareLink(decodeProfile(url.href), website);
       return url.href.length <= 8000 ? url.href : text;
     } catch {
@@ -197,6 +192,7 @@ export function createTempoEditorPlayback(api, view) {
   function changeTrack(next) {
     if (key === next) return;
     key = next;
+    suggestionSnapshot = null;
     keyOverride = null;
     active = null;
     suspended = api.applySaved === false;
@@ -217,6 +213,25 @@ export function createTempoEditorPlayback(api, view) {
     api.refresh();
     view.syncControls();
   }
+  function trySuggestion(data) {
+    const clean = validate(data);
+    if (!key || clean.track !== key) return false;
+    suggestionSnapshot ||= { key, profile, keyOverride, suspended, session: api.snapshotSession?.() };
+    applyOnce(clean);
+    return true;
+  }
+  function undoSuggestion() {
+    if (!suggestionSnapshot || suggestionSnapshot.key !== key) return false;
+    ({ profile, keyOverride, suspended } = suggestionSnapshot);
+    const session = suggestionSnapshot.session;
+    suggestionSnapshot = null;
+    api.restoreSession?.(session);
+    api.refresh();
+    view.syncControls();
+    wake();
+    return true;
+  }
+
   function stop() {
     if (profile?.temporary) load();
     suspended = true;
@@ -304,6 +319,9 @@ export function createTempoEditorPlayback(api, view) {
     running,
     pitchMode,
     shareLink,
+    currentProfile,
+    trySuggestion,
+    undoSuggestion,
     observe,
     value,
     playbackSchedule,

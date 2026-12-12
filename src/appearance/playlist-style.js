@@ -1,6 +1,24 @@
 export function buildPlaylistCss(host) {
   const hero = `${host} :is(.systemPlaylistHero, .fullListenHero:has(.fullHero__tracksSummary))`;
   return `
+    ${hero} {
+      background: var(--tempo-revamp-glass-panel) !important;
+      -webkit-backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+      backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+      box-shadow: inset 0 1px 0 var(--tempo-revamp-rim) !important;
+    }
+    ${host} .systemPlaylistHero::after {
+      background: color-mix(in srgb, var(--tempo-revamp-surface) 24%, transparent) !important;
+    }
+    ${host}[data-tempo-glass-off] :is(.systemPlaylistHero, .fullListenHero:has(.fullHero__tracksSummary)) {
+      background: var(--tempo-card-bg) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      ${hero} { background: var(--tempo-card-bg) !important; }
+      ${host} .trackList__item:has(.trackItem):is(:hover, :focus-within) { background: var(--tempo-card-bg-hover) !important; }
+    }
     ${hero} .fullHero__foreground {
       position: relative !important;
       z-index: 2 !important;
@@ -60,7 +78,15 @@ export function buildPlaylistCss(host) {
       background: color-mix(in srgb, var(--tempo-revamp-accent) 12%, transparent) !important;
     }
     ${host} .trackList__item:has(.trackItem):is(:hover, :focus-within) {
-      background: color-mix(in srgb, var(--tempo-revamp-ink) 9%, transparent) !important;
+      background: color-mix(in srgb, var(--tempo-revamp-ink) 7%, transparent) !important;
+      -webkit-backdrop-filter: var(--tempo-revamp-filter-card) !important;
+      backdrop-filter: var(--tempo-revamp-filter-card) !important;
+      box-shadow: inset 0 1px 0 var(--tempo-revamp-hairline-strong) !important;
+    }
+    ${host}[data-tempo-glass-off] .trackList__item:has(.trackItem):is(:hover, :focus-within) {
+      background: var(--tempo-card-bg-hover) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
     }
     ${host} .trackList__item .trackItem { background: transparent !important; min-width: 0 !important; }
     ${host} .trackList__item .trackItem__content { min-width: 0 !important; }
@@ -82,7 +108,11 @@ export function buildPlaylistCss(host) {
       ${host} .l-listen-wrapper:has(.trackList) .l-sidebar-right { position: static !important; width: auto !important; min-width: 0 !important; }
     }
     @media (max-width: 600px) {
-      ${hero} .fullHero__foreground { grid-template-columns: minmax(90px, 32%) minmax(0, 1fr) !important; gap: 10px 16px !important; }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      ${hero} { background: var(--tempo-card-bg) !important; }
+      ${host} .trackList__item:has(.trackItem):is(:hover, :focus-within) { background: var(--tempo-card-bg-hover) !important; }
+    }
+    ${hero} .fullHero__foreground { grid-template-columns: minmax(90px, 32%) minmax(0, 1fr) !important; gap: 10px 16px !important; }
       ${hero} .fullHero__artwork { grid-row: 1 / 4 !important; }
       ${hero} .fullHero__playerArea { grid-column: 1 / -1 !important; }
       ${hero} :is(.fullHero__titleTextLineBig, .soundTitle__title) { font-size: 1.25rem !important; }

@@ -22,8 +22,8 @@ export function createStarMotion(paint, view = window) {
     const t = elapsed / period;
     const angle = heading + turn * t * t * (3 - 2 * t);
     // Whole-tile wrapping keeps long visits from exposing an edge.
-    x = (x + Math.cos(angle) * (100 / 15) * speed * dt) % 960;
-    y = (y + Math.sin(angle) * (100 / 15) * speed * dt) % 840;
+    x = (x + Math.cos(angle) * (100 / 15) * speed * dt) % 19200;
+    y = (y + Math.sin(angle) * (100 / 15) * speed * dt) % 16800;
     paint(x, y);
     frame = view.requestAnimationFrame(animate);
   }

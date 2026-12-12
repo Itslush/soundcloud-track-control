@@ -68,6 +68,16 @@ function fixture() {
     createWaveShaper() {
       return new Node(this);
     }
+    createAnalyser() {
+      const node = new Node(this);
+      node.fftSize = 2048;
+      Object.defineProperty(node, 'frequencyBinCount', { get: () => node.fftSize / 2 });
+      node.getByteFrequencyData = (out) => out.fill(128);
+      node.getFloatTimeDomainData = (out) => out.fill(0.25);
+      this.analysers ??= [];
+      this.analysers.push(node);
+      return node;
+    }
     createMediaElementSource() {
       return new Node(this);
     }
@@ -156,6 +166,7 @@ function fixture() {
     api,
     audio,
     context,
+    references: globals.references,
     nodes,
     state,
     timers,
@@ -797,4 +808,58 @@ test('beginCrossfade uses equal-power curves when supported and 8ms native anti-
   assert.equal(curves[1].last, 0);
   assert.equal(curves[1].duration, 0.04);
   session.dispose();
+});
+
+
+test('unity spectrum is a side tap and survives DSP meter closure without rerouting audio', () => {
+  const f = fixture();
+  f.state.speed = 1;
+  f.refresh();
+  const sink = f.context.createGain();
+  f.mediaSource.connect(sink);
+  const dry = [...f.boost.connections].find((node) => node !== f.input);
+  const output = [...dry.connections][0];
+  assert.ok(output.connections.has(sink));
+  const first = f.api.readSpectrum();
+  assert.equal(first.active, true);
+  assert.equal(first.bins.length, 2048);
+  assert.equal(first.binHz, 48000 / 4096);
+  assert.equal(f.api.readSpectrum().bins, first.bins);
+  assert.equal(f.context.analysers.length, 1);
+  const analyser = f.context.analysers[0];
+  assert.ok(output.connections.has(analyser));
+  assert.equal(analyser.connections.size, 0);
+  f.audio.dispatchEvent(new Event('seeking'));
+  assert.ok(output.connections.has(sink) && output.connections.has(analyser));
+  f.api.setFx({ bassDb: 3, filter: 0, space: 0, room: 'room', softClip: false });
+  assert.equal(f.context.analysers.length, 1);
+  f.api.dspSnapshot(f.audio);
+  f.api.releaseMeter();
+  assert.equal(f.context.analysers.length, 1);
+  assert.ok(f.api.readSpectrum().active);
+  f.api.releaseSpectrum();
+  assert.equal(analyser.connections.size, 0);
+  f.context.state = 'closed';
+  assert.equal(f.api.readSpectrum().active, false);
+});
+
+
+test('spectrum detaches from the previous stream when the active track changes', () => {
+  const f = fixture();
+  const firstDry = [...f.boost.connections].find((node) => node !== f.input);
+  const firstOutput = [...firstDry.connections][0];
+  f.api.readSpectrum();
+  const firstAnalyser = f.context.analysers[0];
+  assert.ok(firstOutput.connections.has(firstAnalyser));
+  const next = new f.audio.constructor();
+  next.currentTime = 0;
+  next.playbackRate = 1;
+  f.references.add(new WeakRef(next));
+  f.context.createMediaElementSource(next);
+  f.audio.paused = true;
+  assert.ok(f.api.readSpectrum().active);
+  assert.equal(firstOutput.connections.has(firstAnalyser), false);
+  assert.equal(f.context.analysers.length, 2);
+  next.paused = true;
+  assert.equal(f.api.readSpectrum().active, false);
 });

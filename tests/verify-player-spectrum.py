@@ -1,0 +1,82 @@
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+from userscript_fixture import ROOT, browser_options, choose_option, userscript_source
+
+SimpleHTTPRequestHandler.extensions_map['.mjs'] = 'text/javascript'
+server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=str(ROOT)))
+Thread(target=server.serve_forever, daemon=True).start()
+try:
+    with sync_playwright() as runtime:
+        browser = runtime.chromium.launch(headless=True, args=['--mute-audio', '--autoplay-policy=no-user-gesture-required'], **browser_options())
+        page = browser.new_page(viewport={'width': 1510, 'height': 850})
+        page.set_default_timeout(12000)
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.add_init_script("""localStorage.setItem('soundcloud.tempo.uiRevamp','true');
+            localStorage.setItem('soundcloud.tempo.appearance','charcoal');
+            localStorage.setItem('soundcloud.tempo.bgShaders',JSON.stringify({visualizer:'bars'}));
+        """ + userscript_source())
+        page.goto(f'http://127.0.0.1:{server.server_port}/tests/fixtures/inline-fixture.html')
+        page.wait_for_selector('.tempo-player-spectrum', state='attached')
+        page.evaluate("""async () => {
+          document.querySelector('.playControls').classList.add('m-visible');
+          const {encodeWave}=await import('/tests/fixtures/test-capture.mjs');
+          const ctx = new AudioContext({sampleRate:48000});
+          window.spectrum = document.querySelector('.tempo-player-spectrum');
+          window.peak = () => {
+            const {width:w, height:h} = spectrum;
+            if (!w || !h) return -1;
+            const data = spectrum.getContext('2d').getImageData(0,0,w,h).data;
+            for (let i=3;i<data.length;i+=4) if (data[i]>30) return ((i>>2)%w)/w;
+            return -1;
+          };
+          const pcm = Float32Array.from({length:48000 * 12}, (_,i) =>
+            .65*Math.sin(2*Math.PI*(i<192000?92:7200)*i/48000));
+          const audio = window.tone = new Audio();
+          audio.src = URL.createObjectURL(new Blob([encodeWave([pcm,pcm],48000)],{type:'audio/wav'}));
+          ctx.createMediaElementSource(audio).connect(ctx.destination);
+          await ctx.resume(); await audio.play();
+        }""")
+        page.wait_for_function('peak()>=0 && peak()<0.25')
+        bass = page.evaluate('peak()')
+        assert page.evaluate('tone.playbackRate') == 1
+        page.evaluate('tone.currentTime = 6')
+        page.wait_for_function("peak()>.68")
+        treble = page.evaluate('peak()')
+        assert page.evaluate("spectrum === document.querySelector('.tempo-player-spectrum')")
+        page.locator('.settings-button').click()
+        page.locator('[data-settings-tab="appearance"]').click()
+        choose_option(page.locator('#player-visualizer'), 'ribbon')
+        page.locator('#shader-aurora').check()
+        page.locator('#shader-global-renderScale').fill('0.6')
+        page.locator('#shader-global-audioResponse').fill('0')
+        page.locator('#shader-global-visualHeight').fill('0.8')
+        page.locator('#shader-global-visualGain').scroll_into_view_if_needed()
+        page.screenshot(path=str(ROOT / 'test-results/visualizer-settings.png'))
+        assert page.evaluate("JSON.parse(localStorage.getItem('soundcloud.tempo.bgShaders')).visualizer") == 'ribbon'
+        assert page.evaluate("JSON.parse(localStorage.getItem('soundcloud.tempo.bgShaders')).renderScale") == .6
+        page.evaluate("window.background = document.querySelector('.soundcloud-tempo-oil canvas')")
+        page.evaluate("""() => {
+            tone.currentTime=1;
+            const link = document.querySelector('.playbackSoundBadge__titleLink');
+            link.href='https://soundcloud.com/test-artist/another-track';
+            link.textContent='Another track';
+        }""")
+        page.wait_for_function('peak()>=0 && peak()<0.25')
+        assert page.evaluate("background != null && background === document.querySelector('.soundcloud-tempo-oil canvas')")
+        page.evaluate("tone.pause()")
+        page.wait_for_function('peak()===-1')
+        page.emulate_media(reduced_motion='reduce')
+        page.wait_for_selector('.tempo-player-spectrum', state='detached')
+        page.emulate_media(reduced_motion='no-preference')
+        page.wait_for_selector('.tempo-player-spectrum', state='attached')
+        choose_option(page.locator('#player-visualizer'), 'off')
+        page.wait_for_selector('.tempo-player-spectrum', state='detached')
+        assert not errors, errors
+        print('PASS 1x bass/treble after seek, player modes, resolution, pause, reduced motion, stable canvas', bass, treble)
+        browser.close()
+finally:
+    server.shutdown()

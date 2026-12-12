@@ -37,7 +37,7 @@ export function createRailShortcuts(doc) {
       delete promotedMod.dataset.tempoNewTracksHero;
       if (promotedAnchor?.isConnected && promotedMod.isConnected) {
         promotedAnchor.parentNode.insertBefore(promotedMod, promotedAnchor);
-      } else if (promotedMod.parentNode === doc.body) promotedMod.remove();
+      } else if (promotedMod.isConnected) promotedMod.remove();
       promotedMod = null;
     }
     promotedAnchor?.remove();
@@ -60,7 +60,7 @@ export function createRailShortcuts(doc) {
     if (
       promotedMod?.isConnected &&
       main &&
-      promotedMod.parentNode === doc.body
+      promotedMod.parentNode === main
     ) {
       homeObserver?.disconnect();
       homeObserver = null;
@@ -83,7 +83,7 @@ export function createRailShortcuts(doc) {
     promotedAnchor = doc.createComment('tempo-new-tracks-anchor');
     mod.parentNode.insertBefore(promotedAnchor, mod);
     mod.dataset.tempoNewTracksHero = 'true';
-    doc.body.append(mod);
+    main.prepend(mod);
     promotedMod = mod;
     newTracks.attach(mod);
     homeObserver?.disconnect();

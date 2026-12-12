@@ -7,26 +7,27 @@ export function buildTrackViewsCss(host) {
     ${host} .profileHeaderInfo { gap:clamp(14px, 1.5vw, 24px) !important; }
     ${host} .profileHeaderInfo__avatar :is(.image, .sc-artwork) { width:clamp(112px, 9vw, 160px) !important; height:clamp(112px, 9vw, 160px) !important; }
     ${host} .profileHeaderInfo__userName { font-size:clamp(1.5rem, 2.2vw, 2rem) !important; overflow-wrap:anywhere; }
-    ${host} .userMain .dropbar:has(.userDropbar) {
+    ${host} .dropbar:has(.userDropbar) {
       top:8px !important; left:calc(var(--tempo-rail-w,224px) + 14px) !important; right:14px !important;
       width:auto !important; max-width:1624px !important; margin-inline:auto !important;
     }
-    ${host} .userMain .dropbar__content:has(.userDropbar) {
+    ${host} .dropbar__content:has(.userDropbar) {
       width:100% !important; box-sizing:border-box; border-radius:var(--tempo-r-lg);
-      background:var(--tempo-revamp-surface) !important; border:1px solid var(--tempo-revamp-hairline-strong);
+      background:var(--tempo-revamp-glass-bar, var(--tempo-revamp-surface)) !important; border:1px solid var(--tempo-revamp-hairline-strong);
+      backdrop-filter:var(--tempo-revamp-filter-bar, blur(16px)) !important;
     }
-    ${host} .userMain .userDropbar { width:auto !important; background:transparent !important; border:0 !important; }
+    ${host} .userDropbar { width:auto !important; background:transparent !important; border:0 !important; }
     ${host} .tempo-track-views { scroll-margin-top:90px; }
     ${host} .listDisplayToggle[data-tempo-track-toggle-hidden] { display:none !important; }
     ${host} .collectionSection .tempo-track-views { margin:0; }
     ${host} .tempo-track-views { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 16px; }
-    ${host} .tempo-track-views__choices { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--tempo-revamp-hairline, #777); border-radius:8px; background:var(--tempo-card-bg, #252525); }
+    ${host} .tempo-track-views__choices { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--tempo-revamp-hairline, #777); border-radius:8px; background:var(--tempo-revamp-glass-panel, var(--tempo-card-bg, #252525)); backdrop-filter:var(--tempo-revamp-filter-panel, blur(16px)); }
     ${host} .tempo-track-views button { border:0; border-radius:5px; padding:7px 10px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
     ${host} .tempo-track-views button[aria-pressed="true"] { background:var(--tempo-btn-bg, #555); color:var(--tempo-revamp-accent, #ff5500); font-weight:700; }
     ${host} .tempo-track-views :is(button,input):focus-visible { outline:2px solid var(--tempo-revamp-accent, #ff5500); outline-offset:2px; }
     ${host} .tempo-track-views__filter { flex:1 1 180px; min-width:0; }
     ${host} .tempo-track-views__filter > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-    ${host} .tempo-track-views__filter input { box-sizing:border-box; width:100%; min-width:0; padding:8px 10px; border:1px solid var(--tempo-revamp-hairline, #777); border-radius:6px; background:var(--tempo-card-bg, #252525); color:inherit; font:inherit; }
+    ${host} .tempo-track-views__filter input { box-sizing:border-box; width:100%; min-width:0; padding:8px 10px; border:1px solid var(--tempo-revamp-hairline, #777); border-radius:6px; background:var(--tempo-revamp-glass-panel, var(--tempo-card-bg, #252525)); backdrop-filter:var(--tempo-revamp-filter-panel, blur(16px)); color:inherit; font:inherit; }
     ${host} .tempo-track-views__status { flex-basis:100%; font-size:12px; }
     ${host} .tempo-track-views__status:empty { display:none; }
     ${host} .soundList__item[data-tempo-track-filtered="true"] { display:none !important; }
@@ -47,6 +48,8 @@ export function buildTrackViewsCss(host) {
     ${grid} :is(.sound__waveform,.commentForm) { display:none !important; }
     ${grid} .compactTrackList { max-height:144px; overflow:auto; max-width:100%; }
     ${grid} .soundTitle__titleContainer { display:grid !important; grid-template-columns:40px minmax(0,1fr); align-items:center; gap:10px; }
+    ${grid} .soundTitle__playButton { position:static !important; float:none !important; width:40px !important; height:40px !important; margin:0 !important; }
+    ${grid} .soundTitle__playButton .playButton.playButton { position:relative !important; display:flex !important; align-items:center !important; justify-content:center !important; width:40px !important; height:40px !important; margin:0 !important; padding:0 !important; }
     ${grid} .soundTitle__additionalContainer, ${grid} .sc-button-group button[aria-label] .sc-button-label { display:none !important; }
     ${grid} .soundTitle__usernameTitleContainer { min-width:0; margin:0 !important; min-height:56px; }
     ${grid} .soundTitle__secondary { font-size:12px !important; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -65,5 +68,6 @@ export function buildTrackViewsCss(host) {
     ${host} :is(.soundList[data-tempo-track-view="grid"], .soundList[data-tempo-track-view="compact"], .soundList[data-tempo-track-view="default"], .collectionSection[data-tempo-track-view="compact"] .soundList) .sound__footer { display:flex !important; flex-wrap:wrap !important; gap:4px 10px; align-items:center; }
     ${host} :is(.soundList[data-tempo-track-view="grid"], .soundList[data-tempo-track-view="compact"], .soundList[data-tempo-track-view="default"], .collectionSection[data-tempo-track-view="compact"] .soundList) :is(.sound__soundActions,.sound__footerRight) { float:none !important; position:static !important; max-width:100%; }
     @media (max-width:600px) { ${host} .tempo-track-views__filter { flex-basis:100%; } }
+    @media (max-width:560px) { ${host} .dropbar:has(.userDropbar) { left:12px !important; right:12px !important; } }
   `;
 }

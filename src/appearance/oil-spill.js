@@ -1,8 +1,6 @@
-// Unified 300fps-grade Multi-Shader WebGL Background Engine.
-// Runs ALL enabled shaders (Oil Spill, Prism Distortion, Liquid Ripples, Iridescent Silk,
-// Warp Depth) inside a SINGLE full-refresh WebGL draw call with ZERO scroll pausing,
-// individual per-shader intensity/size/speed controls, real cross-layer optical UV/RGB
-// refraction, and optional live Theme Color Sync.
+import { SHADER_IDS } from './bg-effects.js';
+
+// Composites the enabled background effects in one WebGL pass.
 
 const STYLE_ID = 'soundcloud-tempo-oil-style';
 const OIL_CSS = `
@@ -43,10 +41,13 @@ void main() {
 `;
 
 const FRAG_SRC = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 
 uniform vec2 u_res;
-uniform float u_time;
 uniform float u_bass;
 uniform float u_mid;
 uniform float u_treble;
@@ -61,12 +62,13 @@ uniform float u_prismCustom;
 uniform float u_isLight;
 uniform float u_syncTheme;
 
-// Each shader vec3 = (intensity 0..2, size 0.4..2.5, speed 0.2..3.0); intensity <= 0.001 = off
+// Each shader vec3 = (intensity 0..2, size 0.4..2.5, integrated phase); intensity <= 0.001 = off
 uniform vec3 u_oil;
 uniform vec3 u_prism;
 uniform vec3 u_ripple;
 uniform vec3 u_plasma;
 uniform vec3 u_vortex;
+uniform vec3 u_aurora;
 
 const mat2 R1 = mat2(0.80, 0.60, -0.60, 0.80);
 
@@ -126,23 +128,27 @@ vec3 rippleField(vec2 p, float t, float sz, float bass, float beat) {
 }
 
 // Evaluate base scene at a UV coordinate (called per-channel when Prism Distortion splits RGB!)
-vec3 evalBase(vec2 uv, float t, vec3 c1, vec3 c2, vec3 baseGround) {
+vec3 evalBase(vec2 uv, vec3 c1, vec3 c2, vec3 baseGround) {
   vec3 col = baseGround;
 
   // 1. Oil Spill — liquid mercury folds
   if (u_oil.x > 0.001) {
-    float ot = t * u_oil.z;
+    float ot = u_oil.z;
     vec2 op = uv / u_oil.y;
     float rDist = length(op);
     float shock = sin(rDist * 7.2 - ot * 3.8) * exp(-rDist * 1.3) * u_beat * 0.11;
     op += normalize(op + vec2(0.0001)) * shock;
 
-    float eps = 0.022;
     float h0 = oilField(op, ot, u_bass, u_mid, u_energy);
+#ifdef OIL_DERIVATIVES
+    vec2 grad = vec2(dFdx(h0), dFdy(h0)) * (min(u_res.x, u_res.y) * u_oil.y / 1.45);
+#else
+    float eps = 0.022;
     float hx = oilField(op + vec2(eps, 0.0), ot, u_bass, u_mid, u_energy);
     float hy = oilField(op + vec2(0.0, eps), ot, u_bass, u_mid, u_energy);
 
     vec2 grad = vec2(hx - h0, hy - h0) / eps;
+#endif
     float steep = 2.55 + u_bass * 1.15;
     vec3 N = normalize(vec3(-grad.x * steep, -grad.y * steep, 1.0));
     vec3 L1 = normalize(vec3(cos(ot * 0.18), sin(ot * 0.15), 0.35));
@@ -182,7 +188,7 @@ vec3 evalBase(vec2 uv, float t, vec3 c1, vec3 c2, vec3 baseGround) {
 
   // 2. Iridescent Silk — holographic contour interference mesh
   if (u_plasma.x > 0.001) {
-    float pt = t * u_plasma.z;
+    float pt = u_plasma.z;
     vec2 sp = uv * (1.75 / u_plasma.y);
     vec2 v = sp + vec2(sin(sp.y * 1.6 + pt * 0.55), cos(sp.x * 1.5 - pt * 0.48)) * (0.65 + u_mid * 0.35);
     float band = sin(v.x * 2.2 + cos(v.y * 2.0 + pt * 0.45) * 1.5) * cos(v.y * 1.9 - v.x * 0.8 - pt * 0.38);
@@ -195,14 +201,27 @@ vec3 evalBase(vec2 uv, float t, vec3 c1, vec3 c2, vec3 baseGround) {
     else col = mix(col, silkCol, clamp(amt * 0.55, 0.0, 0.42));
   }
 
+  if (u_aurora.x > 0.001) {
+    float at = u_aurora.z;
+    vec2 ap = uv / u_aurora.y;
+    float bend = sin(ap.y * 1.4 + at * 0.28) * (0.25 + u_bass * 0.22)
+      + sin(ap.y * 2.8 - at * 0.19) * (0.10 + u_mid * 0.12);
+    float curtains = 0.5 + 0.5 * cos((ap.x + bend) * 7.0 + sin(ap.y + at * 0.16));
+    float veil = smoothstep(0.35, 0.94, curtains) * exp(-abs(ap.y) * 0.55);
+    vec3 auroraColor = mix(c1, c2, 0.5 + 0.5 * sin(ap.x * 2.0 + at * 0.12));
+    float amount = veil * (0.16 + u_mid * 0.16 + u_bass * 0.12) * u_aurora.x;
+    if (u_isLight < 0.5) col += auroraColor * amount;
+    else col = mix(col, auroraColor, clamp(amount, 0.0, 0.38));
+  }
+
   // 3. Warp Depth — kinetic gravitational lens rings + stardust streaks
   if (u_vortex.x > 0.001) {
-    float vt = t * u_vortex.z;
+    float vt = u_vortex.z;
     vec2 vp = uv / u_vortex.y;
     float rad = length(vp) + 0.001;
     float ang = atan(vp.y, vp.x);
     float swirl = ang + 1.45 / (rad + 0.42) + vt * 0.32;
-    float depth = log(rad + 0.18) * 3.2 - vt * (1.15 + u_bass * 0.85);
+    float depth = log(rad + 0.18) * 3.2 - vt * 1.15;
     float rings = smoothstep(0.14, 0.0, abs(fract(depth) - 0.5)) * smoothstep(0.05, 0.35, rad);
     float spokes = pow(max(0.0, sin(swirl * 6.0 + sin(depth * 2.0))), 6.0) * smoothstep(0.08, 0.55, rad);
     float glow = (rings * 0.52 + spokes * 0.48) * exp(-rad * 0.65) * (0.42 + u_treble * 0.38 + u_bass * 0.32) * u_vortex.x;
@@ -217,7 +236,6 @@ vec3 evalBase(vec2 uv, float t, vec3 c1, vec3 c2, vec3 baseGround) {
 void main() {
   float minDim = max(1.0, min(u_res.x, u_res.y));
   vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / minDim * 1.45;
-  float t = u_time;
 
   vec3 c1 = u_accent;
   vec3 c2 = u_accent2;
@@ -227,7 +245,7 @@ void main() {
   // Apply Liquid Glass Ripple refraction offset BEFORE sampling underlying shaders!
   float rippleGlint = 0.0;
   if (u_ripple.x > 0.001) {
-    vec3 rip = rippleField(uv, t * u_ripple.z, u_ripple.y, u_bass, u_beat);
+    vec3 rip = rippleField(uv, u_ripple.z, u_ripple.y, u_bass, u_beat);
     uv += rip.xy * u_ripple.x;
     rippleGlint = rip.z * u_ripple.x;
   }
@@ -235,14 +253,14 @@ void main() {
   vec3 col;
   // Prism Distortion: optical chromatic dispersion warping underlying shaders + focal caustics!
   if (u_prism.x > 0.001) {
-    float pt = t * u_prism.z;
+    float pt = u_prism.z;
     vec2 disp = prismDisp(uv, pt, u_prism.y, u_bass) * u_prism.x;
     vec2 chroma = disp * 0.55;
-    bool hasBase = (u_oil.x > 0.001) || (u_plasma.x > 0.001) || (u_vortex.x > 0.001);
+    bool hasBase = (u_oil.x > 0.001) || (u_plasma.x > 0.001) || (u_vortex.x > 0.001) || (u_aurora.x > 0.001);
     if (hasBase) {
-      vec3 sPlus = evalBase(uv + disp + chroma, t, c1, c2, baseGround);
-      vec3 sMid = evalBase(uv + disp, t, c1, c2, baseGround);
-      vec3 sMinus = evalBase(uv + disp - chroma, t, c1, c2, baseGround);
+      vec3 sPlus = evalBase(uv + disp + chroma, c1, c2, baseGround);
+      vec3 sMid = evalBase(uv + disp, c1, c2, baseGround);
+      vec3 sMinus = evalBase(uv + disp - chroma, c1, c2, baseGround);
       // Classic RGB rainbow prism split when Sync OFF; theme dual-hue optical fringe split when Sync ON!
       vec3 rgbSplit = vec3(sPlus.r, sMid.g, sMinus.b);
       float lPlus = dot(sPlus - baseGround, vec3(0.299, 0.587, 0.114));
@@ -269,7 +287,7 @@ void main() {
     if (u_isLight < 0.5) col += prismTint * cAmt;
     else col = mix(col, mix(baseGround * 0.72, prismTint, 0.72), clamp(cAmt * 0.56, 0.0, 0.44));
   } else {
-    col = evalBase(uv, t, c1, c2, baseGround);
+    col = evalBase(uv, c1, c2, baseGround);
   }
 
   // Add crisp glass-surface specular glints from Liquid Ripples
@@ -292,16 +310,16 @@ function parseRgbString(raw, fallback) {
 function parseHexColor(raw, fallback) {
   const s = String(raw || '').trim();
   if (!s) return fallback;
-  if (s.startsWith('rgb')) return parseRgbString(s, fallback);
+  if (s.startsWith('rgb') || /^\d+\s*,/.test(s)) return parseRgbString(s, fallback);
   const h = s.replace('#', '');
-  if (h.length === 3) {
+  if (/^[0-9a-f]{3}$/i.test(h)) {
     return [
       parseInt(h[0] + h[0], 16),
       parseInt(h[1] + h[1], 16),
       parseInt(h[2] + h[2], 16),
     ];
   }
-  if (h.length >= 6) {
+  if (/^[0-9a-f]{6}$/i.test(h)) {
     return [
       parseInt(h.slice(0, 2), 16),
       parseInt(h.slice(2, 4), 16),
@@ -346,8 +364,8 @@ function createGlRenderer(canvas) {
     powerPreference: 'high-performance',
     preserveDrawingBuffer: false,
   };
-  const gl =
-    canvas.getContext('webgl2', opts) ||
+  const webgl2 = canvas.getContext('webgl2', opts);
+  const gl = webgl2 ||
     canvas.getContext('webgl', opts) ||
     canvas.getContext('experimental-webgl', opts);
   if (!gl) return null;
@@ -364,8 +382,14 @@ function createGlRenderer(canvas) {
     return sh;
   };
 
-  const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
-  const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+  // Screen-space derivatives avoid two extra oil-field evaluations per prism channel.
+  const derivatives = webgl2 || gl.getExtension('OES_standard_derivatives');
+  const version = webgl2 ? '#version 300 es\n' : '';
+  const extension = !webgl2 && derivatives ? '#extension GL_OES_standard_derivatives : enable\n' : '';
+  const vertex = webgl2 ? VERT_SRC.replace('attribute ', 'in ') : VERT_SRC;
+  const fragment = webgl2 ? FRAG_SRC.replace('void main()', 'out vec4 color; void main()').replace('gl_FragColor', 'color') : FRAG_SRC;
+  const vs = compile(gl.VERTEX_SHADER, version + vertex);
+  const fs = compile(gl.FRAGMENT_SHADER, version + extension + (derivatives ? '#define OIL_DERIVATIVES\n' : '') + fragment);
   if (!vs || !fs) {
     if (vs) gl.deleteShader(vs);
     if (fs) gl.deleteShader(fs);
@@ -398,7 +422,6 @@ function createGlRenderer(canvas) {
   const uni = {};
   for (const name of [
     'u_res',
-    'u_time',
     'u_bass',
     'u_mid',
     'u_treble',
@@ -417,18 +440,18 @@ function createGlRenderer(canvas) {
     'u_ripple',
     'u_plasma',
     'u_vortex',
+    'u_aurora',
   ]) {
     uni[name] = gl.getUniformLocation(prog, name);
   }
 
   return {
     kind: 'webgl',
-    resize(w, h) {
-      // 640px max side upscales silky-smooth via GPU bilinear filter while sustaining 300fps+ at <2% GPU.
+    resize(w, h, renderScale = 1) {
       const maxDim = Math.max(w, h, 1);
-      const scale = Math.min(0.46, 640 / maxDim);
-      const cw = Math.max(240, Math.round(w * scale));
-      const ch = Math.max(150, Math.round(h * scale));
+      const scale = Math.min(0.46, 640 / maxDim) * renderScale;
+      const cw = Math.max(1, Math.round(w * scale));
+      const ch = Math.max(1, Math.round(h * scale));
       if (canvas.width !== cw || canvas.height !== ch) {
         canvas.width = cw;
         canvas.height = ch;
@@ -439,7 +462,6 @@ function createGlRenderer(canvas) {
       if (gl.isContextLost()) return false;
       gl.useProgram(prog);
       gl.uniform2f(uni.u_res, canvas.width, canvas.height);
-      gl.uniform1f(uni.u_time, s.flowTime);
       gl.uniform1f(uni.u_bass, s.bass);
       gl.uniform1f(uni.u_mid, s.mid);
       gl.uniform1f(uni.u_treble, s.treble);
@@ -454,15 +476,12 @@ function createGlRenderer(canvas) {
       gl.uniform1f(uni.u_isLight, s.isLight ? 1 : 0);
       gl.uniform1f(uni.u_syncTheme, s.syncTheme ? 1 : 0);
 
-      const setLayer = (loc, layer) => {
-        if (!layer?.enabled) gl.uniform3f(loc, 0, 1, 1);
-        else gl.uniform3f(loc, layer.intensity / 100, layer.size, layer.speed);
-      };
-      setLayer(uni.u_oil, s.layers.oil);
-      setLayer(uni.u_prism, s.layers.prism);
-      setLayer(uni.u_ripple, s.layers.ripple);
-      setLayer(uni.u_plasma, s.layers.plasma);
-      setLayer(uni.u_vortex, s.layers.vortex);
+      for (const id of SHADER_IDS) {
+        const layer = s.layers[id];
+        const loc = uni['u_' + id];
+        if (!layer?.enabled) gl.uniform3f(loc, 0, 1, 0);
+        else gl.uniform3f(loc, layer.intensity / 100, layer.size, s.phases[id]);
+      }
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       return true;
@@ -487,10 +506,10 @@ function create2dRenderer(canvas) {
 
   return {
     kind: '2d',
-    resize(w, h) {
+    resize(w, h, renderScale = 1) {
       const ar = Math.max(0.5, Math.min(2.5, w / Math.max(1, h)));
-      const ch = 76;
-      const cw = Math.max(64, Math.min(144, Math.round(ch * ar)));
+      const ch = Math.max(1, Math.round(76 * renderScale));
+      const cw = Math.max(1, Math.round(Math.max(64, Math.min(144, 76 * ar)) * renderScale));
       if (canvas.width !== cw || canvas.height !== ch) {
         canvas.width = cw;
         canvas.height = ch;
@@ -502,7 +521,7 @@ function create2dRenderer(canvas) {
       if (!img || !buf32) return false;
       const cw = canvas.width;
       const ch = canvas.height;
-      const t = s.flowTime * (s.layers.oil?.speed || 1);
+      const t = s.phases[SHADER_IDS.find((id) => s.layers[id]?.enabled) || 'oil'];
       const sz = s.layers.oil?.size || 1;
       const gr = s.ground;
       const ac = s.syncTheme ? s.accent : [210, 215, 225];
@@ -563,6 +582,7 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
   }
 
   let palette = readThemeColors(doc);
+  let targetPalette = palette;
   let disposed = false;
   let canAnimate = Boolean(animate);
   let rafId = 0;
@@ -576,7 +596,7 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
     vortex: { enabled: false, intensity: 100, size: 1, speed: 1 },
   };
 
-  let flowTime = 1.8;
+  const phases = Object.fromEntries(SHADER_IDS.map((id) => [id, 1.8]));
   let sBass = 0;
   let sMid = 0;
   let sTreble = 0;
@@ -584,40 +604,53 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
   let avgBass = 0;
   let beat = 0;
 
+  function setting(value, min, max) {
+    const n = Number(value);
+    return value == null || !Number.isFinite(n) ? 1 : Math.max(min, Math.min(max, n));
+  }
+
   function resize() {
     if (disposed || !renderer) return;
     const w = Math.max(240, win.innerWidth || 1280);
     const h = Math.max(160, win.innerHeight || 720);
-    renderer.resize(w, h);
+    renderer.resize(w, h, setting(state.renderScale, 0.5, 1));
   }
 
   function stepAudio(dt) {
     let sample = null;
-    if (typeof readAudio === 'function') {
+    if (canAnimate && state.audioResponse !== 0 && typeof readAudio === 'function') {
       try {
         sample = readAudio();
       } catch {
         sample = null;
       }
     }
-    const rawBass = sample?.active ? Math.min(1, sample.bass || 0) : 0;
-    const rawMid = sample?.active ? Math.min(1, sample.mid || 0) : 0;
-    const rawTreble = sample?.active ? Math.min(1, sample.treble || 0) : 0;
-    const rawEnergy = sample?.active ? Math.min(1, sample.energy || 0) : 0;
+    const value = (v) => sample?.active && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
+    const rawBass = value(sample?.bass);
+    const rawMid = value(sample?.mid);
+    const rawTreble = value(sample?.treble);
+    const rawEnergy = value(sample?.energy);
 
-    const kAtt = Math.min(1, dt * 16);
-    const kDec = Math.min(1, dt * 4.5);
+    const kAtt = 1 - Math.exp(-dt * 7);
+    const kDec = 1 - Math.exp(-dt * 3);
     sBass += (rawBass - sBass) * (rawBass > sBass ? kAtt : kDec);
     sMid += (rawMid - sMid) * (rawMid > sMid ? kAtt * 0.85 : kDec);
     sTreble += (rawTreble - sTreble) * (rawTreble > sTreble ? kAtt : kDec * 1.2);
     sEnergy += (rawEnergy - sEnergy) * (rawEnergy > sEnergy ? kAtt : kDec);
 
     avgBass += (rawBass - avgBass) * Math.min(1, dt * 1.8);
-    const punch = Math.max(0, rawBass - avgBass * 1.18 - 0.08);
-    beat = Math.min(1, Math.max(beat * Math.exp(-dt * 4.8), punch * 2.4));
+    const punch = Math.min(1, Math.max(0, sBass - avgBass * 1.18 - 0.08) * 2.4);
+    beat += (punch - beat) * (1 - Math.exp(-dt * (punch > beat ? 7 : 4.8)));
 
-    const speed = 0.56 + sBass * 1.6 + sEnergy * 0.72 + beat * 0.9;
-    flowTime += dt * speed;
+    const response = setting(state.audioResponse, 0, 2);
+    const speed = 0.56 + response * (sBass * 1.6 + sEnergy * 0.72 + beat * 0.9);
+    // Changing bass or a speed slider must never rescale the time already played.
+    for (const id of SHADER_IDS) {
+      const layer = state[id];
+      if (!layer?.enabled) continue;
+      const boost = id === 'vortex' ? 1 + response * sBass * 0.74 : 1;
+      phases[id] += dt * speed * boost * layer.speed;
+    }
   }
 
   function drawFrame(now) {
@@ -625,17 +658,22 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
     const dt = lastTs ? Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000)) : 0.016;
     lastTs = now;
     stepAudio(dt);
+    const blend = canAnimate ? 1 - Math.exp(-dt * 3) : 1;
+    for (const key of ['ground', 'accent', 'accent2'])
+      for (let i = 0; i < 3; i++) palette[key][i] += (targetPalette[key][i] - palette[key][i]) * blend;
+    palette.isLight = targetPalette.isLight;
+    const response = setting(state.audioResponse, 0, 2);
     const pc = state.prismColors;
     const prismCustom = pc?.mode === 'custom';
     const prismA = prismCustom ? parseHexColor(pc.a, palette.accent) : palette.accent;
     const prismB = prismCustom ? parseHexColor(pc.b, palette.accent2) : palette.accent2;
     const ok = renderer.draw({
-      flowTime,
-      bass: sBass,
-      mid: sMid,
-      treble: sTreble,
-      energy: sEnergy,
-      beat,
+      phases,
+      bass: sBass * response,
+      mid: sMid * response,
+      treble: sTreble * response,
+      energy: sEnergy * response,
+      beat: beat * response,
       ground: palette.ground,
       accent: palette.accent,
       accent2: palette.accent2,
@@ -695,23 +733,35 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
     stop();
   }
 
+  function onContextRestored() {
+    if (disposed) return;
+    renderer = createGlRenderer(canvas);
+    if (!renderer) return;
+    resize();
+    drawFrame(win.performance?.now?.() ?? 0);
+    start();
+  }
+
   resize();
   drawFrame(win.performance?.now?.() ?? 0);
   if (canAnimate && !doc.hidden) start();
 
   canvas.addEventListener('webglcontextlost', onContextLost, false);
+  canvas.addEventListener('webglcontextrestored', onContextRestored, false);
   win.addEventListener('resize', onResize, { passive: true });
   doc.addEventListener('visibilitychange', onVisibility);
 
   return {
     setConfig(next) {
       if (disposed || !next) return;
+      const previousScale = setting(state.renderScale, 0.5, 1);
       state = next;
+      if (setting(state.renderScale, 0.5, 1) !== previousScale) resize();
       if (!canAnimate) drawFrame(win.performance?.now?.() ?? 0);
     },
     refreshTheme() {
       if (disposed) return;
-      palette = readThemeColors(doc);
+      targetPalette = readThemeColors(doc);
       if (!canAnimate) drawFrame(win.performance?.now?.() ?? 0);
     },
     setAnimate(next) {
@@ -725,6 +775,7 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
       disposed = true;
       stop();
       canvas.removeEventListener('webglcontextlost', onContextLost, false);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored, false);
       win.removeEventListener('resize', onResize);
       doc.removeEventListener('visibilitychange', onVisibility);
       renderer?.dispose();

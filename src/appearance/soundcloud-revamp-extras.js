@@ -8,6 +8,7 @@ import { buildStoryCss } from './story-player-style.js';
 // 5) Floating in-place glass lightbox redesign for New Tracks ("Latest from people you follow") preview
 
 export function buildRevampExtrasCss(ui, lightUi, host) {
+  const messages = `${host} :is(.l-container:not(:has(.l-messages)), .l-messages):has(.l-messages-left):has(.l-messages-main)`;
   return `
       /* 19. GLASSY THEMED ARTWORK (opt-in toggle: data-tempo-artwork-glass="true") */
       ${host}[data-tempo-artwork-glass="true"] :is(
@@ -188,23 +189,19 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
       }
 
       /* 22. FIXED & REDESIGNED /messages TWO-PANE GLASS MESSENGER */
-      ${host} .l-container:has(.l-messages-left):not(:has(> .l-messages-left)) {
-        display: block !important;
-      }
-      ${host} :is(.l-container, .l-messages):has(> .l-messages-left) {
+      ${messages} {
         display: grid !important;
         grid-template-columns: minmax(260px, 316px) minmax(0, 1fr) !important;
-        gap: 18px !important;
+        column-gap: 18px !important;
         align-items: start !important;
         width: 100% !important;
         max-width: 1180px !important;
         margin-inline: auto !important;
         box-sizing: border-box !important;
       }
-      ${host} .l-messages:has(> .l-messages-left) {
-        padding: 0 !important;
-        position: relative !important;
-      }
+      ${messages} > :is(.l-messages-left, :has(.l-messages-left)) { grid-column: 1 !important; grid-row: 1 / 3 !important; min-width: 0 !important; }
+      ${messages} > :is(.l-messages-main, :has(.l-messages-main)) { grid-column: 2 !important; grid-row: 2 !important; min-width: 0 !important; }
+      ${messages} > .l-messages-top { grid-column: 2 !important; grid-row: 1 !important; }
       ${host} .l-messages-left,
       ${host} .l-messages-main {
         position: relative !important;
@@ -223,8 +220,6 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
       }
       ${host} .l-container:has(> .l-messages-left) > .l-messages-left,
       ${host} .l-messages-left {
-        grid-column: 1 !important;
-        grid-row: 1 !important;
         position: sticky !important;
         top: 20px !important;
         height: max(180px, calc(100dvh - 220px)) !important;
@@ -236,31 +231,27 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
         overflow: hidden !important;
       }
       ${host} .l-messages-main {
-        grid-column: 2 !important;
-        grid-row: 1 !important;
         overflow: visible !important;
       }
       @media (max-width: 949px) {
-        ${host} :is(.l-container, .l-messages):has(> .l-messages-left) {
+        ${messages} {
           grid-template-columns: minmax(0, 1fr) !important;
           gap: 14px !important;
         }
+        ${messages} > :is(.l-messages-left, :has(.l-messages-left)) { grid-column: 1 !important; grid-row: 1 !important; }
+        ${messages} > :is(.l-messages-main, :has(.l-messages-main)) { grid-column: 1 !important; grid-row: 3 !important; }
+        ${messages} > .l-messages-top { grid-column: 1 !important; grid-row: 2 !important; }
         ${host} .l-container:has(> .l-messages-left) > .l-messages-left,
         ${host} .l-messages-left {
-          grid-column: 1 !important;
-          grid-row: 1 !important;
           position: relative !important;
           top: auto !important;
           height: 180px !important;
           max-height: none !important;
         }
-        ${host} .l-messages-main {
-          grid-column: 1 !important;
-          grid-row: 2 !important;
-        }
       }
       ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(.l-messages-left, .conversation) {
         background: linear-gradient(180deg, color-mix(in srgb, var(--tempo-revamp-surface) 62%, transparent), color-mix(in srgb, var(--tempo-revamp-surface) 48%, transparent)) !important;
+        backdrop-filter: var(--tempo-revamp-filter-panel, blur(16px)) !important;
         border-color: var(--tempo-revamp-hairline-strong) !important;
         box-shadow: inset 0 1px 0 var(--tempo-revamp-rim), 0 10px 28px rgb(0 0 0 / 28%) !important;
       }
@@ -279,16 +270,21 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
         box-sizing: border-box !important;
       }
       ${host} .conversation__stickyHeader {
+        position: sticky !important;
+        top: 0 !important;
+        width: auto !important;
         margin-inline: -20px !important;
         padding: 14px 20px !important;
         border-radius: var(--tempo-r-lg) var(--tempo-r-lg) 0 0 !important;
-        background: color-mix(in srgb, var(--tempo-revamp-surface) 82%, transparent) !important;
+        background: var(--tempo-revamp-glass-bar, var(--tempo-card-bg)) !important;
+        backdrop-filter: var(--tempo-revamp-filter-bar, blur(16px)) !important;
       }
       ${host} .conversation__actions {
         position: static !important;
         width: auto !important;
         height: auto !important;
         padding-top: 0 !important;
+        background: transparent !important;
       }
       ${host} .conversation__messages {
         width: 100% !important;

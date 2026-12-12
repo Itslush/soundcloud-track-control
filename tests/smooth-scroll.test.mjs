@@ -83,7 +83,7 @@ test('createSmoothScroll glides discrete mouse wheel ticks and stops cleanly wit
   assert.equal(win.listenerCount(), 0);
 });
 
-test('createSmoothScroll yields to forced-colors, zoom, horizontal scroll, and inner scrollers', () => {
+test('createSmoothScroll yields to accessibility settings, zoom, and horizontal gestures while gliding inner scrollers', () => {
   const forcedWin = makeMockWindow({ reducedMotion: true });
   const disposeForced = createSmoothScroll(forcedWin);
   let prevented = false;
@@ -141,8 +141,11 @@ test('createSmoothScroll yields to forced-colors, zoom, horizontal scroll, and i
   };
   const modalScroll = makeEvent({ target: inner });
   win.emit('wheel', modalScroll.event);
-  assert.equal(modalScroll.wasPrevented(), false);
-  assert.equal(win.pendingFrames(), 0);
+  assert.equal(modalScroll.wasPrevented(), true);
+  assert.equal(win.pendingFrames(), 1);
+  win.flushFrame(16);
+  assert.ok(inner.scrollTop > 0 && inner.scrollTop < 120);
+  assert.equal(win.scrollY, 0);
 
   dispose();
 });

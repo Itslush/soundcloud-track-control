@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.3
+
+- Added Bars and Ribbon to the player. Set gain, height and decay in Appearance. The visualizer uses the existing audio path and stays off until you choose a mode.
+- Kept shader motion continuous on seeks, track changes and speed adjustments. Added Aurora, adjustable resolution and audio response, a second layer of stars, and a faster lighting pass for Oil spill.
+- Returned the artists you follow to Home. Select someone to play their latest posts and reposts in a preview that opens from the player.
+- Added optional community presets in the experimental player. Try and undo edits, upvote favorites and publish a pitch, tempo or timeline edit with confirmation.
+- Fixed overlapping message panes, off-center play icons, and double selection in the sidebar. Updated glass styling on track, playlist and artist pages and extended smooth scrolling to nested lists.
+
 ## 1.4.2.1
 
 - Fixed stretched timestamps and comment pictures when a waveform changes width in the experimental interface.

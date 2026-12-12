@@ -14,7 +14,7 @@ if (field && pattern) {
   } catch {}
   let visible = false;
   const drift = createStarMotion((x, y) => {
-    pattern.setAttribute('patternTransform', `translate(${x} ${y})`);
+    pattern.setAttribute('patternTransform', `translate(${x % 960} ${y % 840})`);
   });
 
   function sync() {

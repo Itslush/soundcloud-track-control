@@ -1,11 +1,14 @@
 import { createMasterFx, isDefaultFx } from '../audio/master-fx.mjs';
+import { createSpectrumTap } from '../audio/spectrum-tap.mjs';
+
+export const EMPTY_SPECTRUM = Object.freeze({ bass: 0, mid: 0, treble: 0, energy: 0, active: false, bins: new Uint8Array(0), binHz: 0 });
 
 export function ensureMasterFx(state, currentFx, connect, disconnect) {
   if (!state || state.masterFx || state.source.context.state === 'closed')
     return state?.masterFx ?? null;
   const context = state.source.context;
   const fxOut = context.createGain();
-  const masterFx = createMasterFx(context, fxOut, currentFx);
+  const masterFx = createMasterFx(context, fxOut, currentFx, state.spectrumTap);
   const upstream = state.output;
   for (const sink of state.sinks) {
     try {
@@ -102,16 +105,16 @@ export function readAudioSpectrum({
       break;
     }
   }
-  if (!activeState) {
-    return { bass: 0, mid: 0, treble: 0, energy: 0, active: false };
+  for (const reference of references) {
+    const candidate = states.get(reference.deref());
+    if (!candidate || candidate === activeState) continue;
+    if (candidate.masterFx) candidate.masterFx.releaseSpectrum();
+    else candidate.spectrumTap?.releaseSpectrum();
   }
-  return (
-    ensureMasterFx(activeState, currentFx, connect, disconnect)?.readSpectrum?.() ?? {
-      bass: 0,
-      mid: 0,
-      treble: 0,
-      energy: 0,
-      active: false,
-    }
-  );
+  if (!activeState) return EMPTY_SPECTRUM;
+  if (activeState.masterFx) return activeState.masterFx.readSpectrum();
+  if (!activeState.spectrumTap) {
+    activeState.spectrumTap = createSpectrumTap(activeState.source.context, activeState.output);
+  }
+  return activeState.spectrumTap.readSpectrum();
 }

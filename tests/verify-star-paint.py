@@ -17,6 +17,7 @@ try:
         page.goto(f'http://127.0.0.1:{server.server_port}/tests/fixtures/inline-fixture.html')
         page.wait_for_selector('#soundcloud-tempo-control')
         page.wait_for_timeout(500)
+        page.screenshot(path=str(ROOT/'test-results/starfield-oled.png'))
         cdp=page.context.new_cdp_session(page)
         events=[]
         cdp.on('Tracing.dataCollected',lambda data:events.extend(data['value']))
@@ -31,12 +32,12 @@ try:
                 }''',motion)
                 page.wait_for_timeout(150)
                 assert page.evaluate("localStorage.getItem('soundcloud.tempo.starMotion')")==motion
-                before=page.evaluate("document.querySelector('.soundcloud-tempo-stars').style.transform")
+                before=page.locator('.soundcloud-tempo-stars').evaluate_all('(layers) => layers.map(layer => layer.style.transform)')
                 events.clear();complete.clear()
                 cdp.send('Tracing.start',{'categories':'devtools.timeline','transferMode':'ReportEvents'})
                 page.wait_for_timeout(1000)
-                after=page.evaluate("document.querySelector('.soundcloud-tempo-stars').style.transform")
-                assert (before!=after)==(motion=='on'), (motion,before,after)
+                after=page.locator('.soundcloud-tempo-stars').evaluate_all('(layers) => layers.map(layer => layer.style.transform)')
+                assert len(before) == 2 and all((a != b) == (motion == 'on') for a,b in zip(before, after)), (motion,before,after)
                 cdp.send('Tracing.end')
                 for _ in range(50):
                     if complete:break

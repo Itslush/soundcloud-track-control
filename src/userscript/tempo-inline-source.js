@@ -1,3 +1,4 @@
+import { createCommunityPresets } from '../timeline/community-presets.js';
 import { onPreviewPlaying } from '../appearance/story-player.js';
 import { createMixerShortcut } from '../soundcloud/mixer-shortcut.js';
 import { buildSliderTicks, clampRate, createInlineExtras, formatRate, migrateTrackStorage, parseTrackKey, readCrossfadeNextSettings, readKeepPitch, readKeepTempo, resolveNextTrackState } from './inline-extras.js';
@@ -20,6 +21,7 @@ import { showReleaseNotice } from '../soundcloud/tempo-updates.js';
 import { installFooterStyle } from '../soundcloud/footer-style.js';
 import { createPageArtwork } from '../soundcloud/page-artwork.js';
 import { createMediaGuards } from '../soundcloud/media-guards.js';
+import { observeHostMutations } from '../soundcloud/host-mutations.js';
 import { createMobilePlayer } from '../controls/tempo-mobile-player.js';
 import { createMobileAvailability } from '../controls/mobile-availability.js';
 import { createTempoControls } from '../controls/tempo-controls.js';
@@ -37,7 +39,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
     try { return localStorage.getItem(COPY_STORAGE) === 'true'; } catch { return false; }
   }
   const PITCH_STORAGE = 'soundcloud.tempo.preserveKey', WASM_STORAGE = 'soundcloud.tempo.useWasm';
-  let timeline = null, clipboardSharing = null, bufferedAudio = null, crossfade = null, extras = null, badgeAnimations = [], appearance = null;
+  let timeline = null, clipboardSharing = null, bufferedAudio = null, crossfade = null, extras = null, badgeAnimations = [], appearance = null, community = null;
   const trackVisuals = createTrackVisuals({ document, readTrack: () => currentTrackKey() });
   const MIN = 0.25, MAX = 4, SLIDER_MAX = 2, SLIDER_STEP = 0.025, SLIDER_STEPS = Math.round((SLIDER_MAX - MIN) / SLIDER_STEP);
   const TRACK_STORAGE = 'soundcloud.tempo.track.';
@@ -45,7 +47,10 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   const SAVED_STORAGE = 'soundcloud.tempo.applySaved', STYLE_STORAGE = 'soundcloud.tempo.controlStyle', SHOW_KEY_STORAGE = 'soundcloud.tempo.showKey', KEY_SHIFT_STORAGE = 'soundcloud.tempo.keyShift';
   const TRACK_LINK = '.playControls__soundBadge .playbackSoundBadge__titleLink';
   const { references, discover, isAudio, applyNative, installGuards, supportsPitch } = createMediaGuards({
-    onPlaying: onPreviewPlaying,
+    onPlaying(event) {
+      onPreviewPlaying(event);
+      appearance?.wakeSpectrum();
+    },
     apply,
     handleShortcut: (event) => extras?.handleShortcut(event) ?? false,
     readUI: () => ui,
@@ -197,6 +202,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
     }
     trackKey = next;
     timeline?.changeTrack(next);
+    community?.sync();
     extras?.deckTools?.syncTrack();
     appearance?.updateArtwork(findArtworkUrl(document), next || location.pathname);
     if (!next) {
@@ -504,6 +510,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
 
   function mount() {
     mobileAvailability.update();
+    appearance?.syncPlayer();
     const bar = document.querySelector('.playControls__elements');
     if (!bar) {
       return;
@@ -538,6 +545,15 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
       syncTheme();
       showReleaseNotice(ui, VERSION, WEBSITE);
     }
+    community ||= createCommunityPresets({
+      document, timeline, currentTrack: () => trackKey,
+      originalHref: () => {
+        const anchor = document.querySelector(TRACK_LINK);
+        return clipboardSharing?.originalLink(anchor) ?? anchor?.getAttribute('href');
+      },
+      enabledUi: () => Boolean(appearance?.uiRevamp()),
+    });
+    community.sync();
     if (!controlSetupShown) {
       controlSetupShown = true;
       try {
@@ -606,6 +622,13 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
       return ui.host;
     },
     parseTrack: parseTrackKey,
+    snapshotSession: () => ({ rate, keyShift, preserveKey }),
+    restoreSession: (snapshot) => {
+      if (!snapshot) return;
+      ({ rate, keyShift, preserveKey } = snapshot);
+      if (ui) ui.pitchToggle.checked = preserveKey;
+      crossfade?.settingsChanged();
+    },
     refresh: updateAll,
     normal: () => setRate(1),
     closeSettings,
@@ -637,6 +660,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
       appearance.updateArtwork(findArtworkUrl(document), trackKey || location.pathname);
       syncTheme();
       syncMixerTheme();
+      community?.sync();
     },
     onError() {
       if (ui)
@@ -644,7 +668,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
           'Theme applied for this tab. Could not save it.';
     },
     readAudio: () => wasmAudio?.readSpectrum?.() ?? null,
-    releaseAudio: () => wasmAudio?.releaseMeter?.(),
+    releaseAudio: () => wasmAudio?.releaseSpectrum?.(),
   });
   const mixerShortcut = createMixerShortcut({
     parseTrack: parseTrackKey,
@@ -899,6 +923,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   });
   window.addEventListener('pagehide', () => {
     crossfade.dispose();
+    community?.dispose();
     extras?.dispose();
   });
   installGuards();
@@ -906,45 +931,9 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
     copyLinksEnabled,
     shareLink: timeline.shareLink,
   });
-  const relevantNodes =
-    'a[href], audio, .image, .playControls, .playControls__elements, .playableTile, .sound, .queueItemView, .soundBadge, .trackItem, .compactTrackListItem';
-  const ownedNodes =
-    '#soundcloud-tempo-control, #soundcloud-tempo-artwork-indicator, .soundcloud-tempo-page-indicator, .tempo-dj-pills, #soundcloud-tempo-dj-style';
-
-  function relevantMutation(mutation) {
-    if (mutation.type === 'attributes') return true;
-    for (const node of [...mutation.addedNodes, ...mutation.removedNodes]) {
-      if (!(node instanceof Element)) continue;
-      if (node === ui?.host) {
-        if (!node.isConnected) return true;
-        continue;
-      }
-      if (node.matches(ownedNodes)) {
-        if (!node.isConnected && mutation.target.isConnected) return true;
-        continue;
-      }
-      if (node.matches(relevantNodes) || node.querySelector(relevantNodes))
-        return true;
-    }
-    return false;
-  }
-
-  new MutationObserver((mutations) => {
-    if (!mutations.some(relevantMutation)) return;
-    for (const mutation of mutations) {
-      for (const node of mutation.addedNodes) {
-        if (!(node instanceof Element)) continue;
-        if (isAudio(node)) apply(node);
-        else node.querySelectorAll('audio').forEach(apply);
-      }
-    }
-    pageArtwork.markDirty();
-    scheduleRefresh();
-  }).observe(document, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['href'],
+  observeHostMutations({
+    document, readControl: () => ui?.host, isAudio, apply,
+    markDirty: () => pageArtwork.markDirty(), scheduleRefresh,
   });
   window.addEventListener('storage', (event) => extras?.handleStorage(event));
   window.addEventListener('resize', syncTheme);

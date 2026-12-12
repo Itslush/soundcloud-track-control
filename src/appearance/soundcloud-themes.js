@@ -562,7 +562,7 @@ export function sampleCoverPalette(url, trackKey, onResolved) {
 export function buildAppearanceStylesheet(attribute) {
   const marks = [
     [38, 72, 'diamond', 0.7, 0],
-    [184, 126, 'ray', 1.15, 12],
+    [184, 126, 'ray', 1.55, 12],
     [346, 44, 'pair', 0.8, 30],
     [594, 118, 'diamond', 0.65, 0],
     [826, 64, 'ray', 0.8, 0],
@@ -570,7 +570,7 @@ export function buildAppearanceStylesheet(attribute) {
     [68, 318, 'ray', 0.7, 18],
     [262, 246, 'diamond', 0.8, 0],
     [458, 198, 'pair', 0.6, -24],
-    [718, 286, 'ray', 1.3, 0],
+    [718, 286, 'ray', 1.65, 0],
     [846, 398, 'diamond', 0.65, 0],
     [144, 480, 'pair', 0.7, 15],
     [364, 386, 'ray', 0.75, 40],
@@ -579,7 +579,7 @@ export function buildAppearanceStylesheet(attribute) {
     [282, 598, 'diamond', 0.65, 0],
     [462, 714, 'ray', 0.65, 24],
     [668, 580, 'pair', 0.8, -18],
-    [872, 678, 'ray', 1.2, 10],
+    [872, 678, 'ray', 1.5, 10],
     [170, 776, 'diamond', 0.8, 0],
     [610, 794, 'diamond', 0.6, 0],
     [776, 758, 'ray', 0.6, 45],
@@ -589,6 +589,12 @@ export function buildAppearanceStylesheet(attribute) {
   const coolMarks = marks.filter((_, i) => i % 3).map(renderMark).join('');
   const warmMarks = marks.filter((_, i) => !(i % 3)).map(renderMark).join('');
   const stars = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="840" viewBox="0 0 960 840"><defs><path id="ray" d="M0-4 .7-1 3.5 0 .7.8 0 4.5-.7.8-3.5 0-.7-1Z"/><path id="diamond" d="M0-1.8 1.1 0 0 1.8-1.1 0Z"/><g id="pair"><circle r=".85"/><path d="M4-3.5 4.65-2.5 4-1.5 3.35-2.5Z"/></g></defs><g fill="#c1ccdf" opacity=".32">${coolMarks}</g><g fill="#ece2d1" opacity=".27">${warmMarks}</g></svg>`;
+  const dust = Array.from({ length: 34 }, (_, i) => {
+    const x = (47 + i * 173 + i * i * 19) % 960;
+    const y = (73 + i * 257 + i * i * 11) % 840;
+    return `<circle cx="${x}" cy="${y}" r="${i % 7 === 0 ? 1.15 : 0.65}"/>`;
+  }).join('');
+  const distantStars = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="840" viewBox="0 0 960 840"><g fill="#c1ccdf" opacity=".24">${dust}</g></svg>`;
   const encodeSvg = (src) =>
     src
       .replaceAll('#', '%23')
@@ -707,6 +713,7 @@ export function buildAppearanceStylesheet(attribute) {
           & body { isolation: isolate; }
           .soundcloud-tempo-starfield { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
           .soundcloud-tempo-stars { position: absolute; inset: -32px; background-image: url("data:image/svg+xml,${encodeSvg(stars)}"); background-size: 960px 840px; background-repeat: repeat; background-position: 32px 32px; transform: translate3d(0,0,0); }
+          .soundcloud-tempo-stars--distant { background-image: url("data:image/svg+xml,${encodeSvg(distantStars)}"); }
           .l-container { background-color: transparent; }
           :is(.header,.header__inner,.playControls,.playControls__inner,.playControls__bg) { background-color: var(--tempo-page-surface) !important; border-color: var(--tempo-page-line); color: var(--tempo-page-ink); }
           .playControls { --button-secondary-background-color: var(--tempo-page-surface); --button-secondary-disabled-background-color: var(--tempo-page-surface); --button-secondary-active-background-color: var(--tempo-page-surface); --button-secondary-loading-background-color: var(--tempo-page-surface); }
@@ -724,9 +731,31 @@ export function buildAppearanceStylesheet(attribute) {
         ${lightThemeSelector(attribute)} .soundcloud-tempo-stars {
           background-image: url("data:image/svg+xml,${encodeSvg(stars.replaceAll('#c1ccdf', '#555').replaceAll('#ece2d1', '#666'))}");
         }
+        ${lightThemeSelector(attribute)} .soundcloud-tempo-stars--distant {
+          background-image: url("data:image/svg+xml,${encodeSvg(distantStars.replaceAll('#c1ccdf', '#555'))}");
+        }
       }
       @media (forced-colors: active) {
         html[${attribute}] .soundcloud-tempo-starfield { display: none; }
       }
     `.replace(/\n\s+/g, '\n');
+}
+
+const PALETTE_KEYS = {
+  'adaptive-accent': 'accent', 'adaptive-accent-rgb': 'accentRgb',
+  'adaptive-ground': 'ground', 'adaptive-ground-rgb': 'groundRgb',
+  'adaptive-surface': 'surface', 'adaptive-raised': 'raised',
+  'adaptive-raised-rgb': 'raisedRgb', 'adaptive-ink': 'ink',
+  'adaptive-ink-rgb': 'inkRgb', 'adaptive-muted': 'muted',
+  'adaptive-muted-rgb': 'mutedRgb', 'adaptive-line': 'line',
+  'ambient-rgb': 'accentRgb', 'ambient-rgb-2': 'accent2Rgb',
+};
+
+export function applyCoverPalette(target, palette) {
+  if (!target?.style) return;
+  for (const [suffix, key] of Object.entries(PALETTE_KEYS)) {
+    const value = palette?.[key] || (key === 'accent2Rgb' && palette?.accentRgb);
+    if (value) target.style.setProperty?.('--tempo-' + suffix, value);
+    else target.style.removeProperty?.('--tempo-' + suffix);
+  }
 }

@@ -102,6 +102,8 @@ with sync_playwright() as runtime:
     page.evaluate('window.mainTrack = new Audio(wav);mainTrack.muted = true; mainTrack.play()')
     page.wait_for_function('!mainTrack.paused && mainTrack.currentTime > 0')
     expect(page.locator('.tempo-nt-expand')).to_be_visible()
+    assert page.locator('.l-main > .sidebarModule').count() == 1
+    assert page.locator('.l-main').evaluate("e => e.firstElementChild.matches('.sidebarModule')")
     assert page.locator('.l-container').bounding_box()['width'] == 1680
     assert page.locator('.playControls').bounding_box()['width'] == 1624
     page.locator('.settings-button').click()
@@ -147,13 +149,13 @@ with sync_playwright() as runtime:
     page.locator('.story__navigation__right').click()
     expect(pause).to_be_visible()
     assert page.evaluate('sample.currentTime < 5')
+    page.screenshot(path=str(ROOT / 'test-results/story-attached-1124.png'))
     for width, height in [(1124,626), (1325,884), (800,500), (580,620)]:
         page.set_viewport_size({'width':width, 'height':height})
         page.wait_for_function('''() => {
             const bar = document.querySelector('.playControls').getBoundingClientRect();
-            const strip = document.querySelector('.sidebarModule').getBoundingClientRect();
             const player = document.querySelector('.artistShortcutsModal').getBoundingClientRect();
-            return Math.abs(bar.top - player.bottom - 6) <= 1 && Math.abs(player.top - strip.bottom - 6) <= 1;
+            return Math.abs(bar.top - player.bottom) <= 1;
         }''', timeout=2000)
         for selector in ['.artistShortcutsModalContent__closeButton', '.story__navigation__right', '.tempo-preview button', '.tempo-preview input', '.story__track__title']:
             box = page.locator(selector).bounding_box()
@@ -191,6 +193,13 @@ with sync_playwright() as runtime:
     page.evaluate('mainTrack.play()')
     expect(page.locator('.tempo-preview')).to_have_count(0)
     assert page.evaluate('!mainTrack.paused')
+    page.evaluate('''() => {
+      document.body.insertAdjacentHTML('afterbegin', '<div class="header__inner"><div class="header__left"><ul class="header__navMenu"><li><a href="/you/library" data-menu-name="library" class="selected">Library</a></li></ul></div><div class="header__middle"></div><div class="header__userNav"></div></div>');
+      history.pushState({}, '', '/you/likes'); window.dispatchEvent(new PopStateEvent('popstate'));
+    }''')
+    expect(page.locator('.tempo-rail-library__link[data-tempo-rail-item="likes"]')).to_have_class('tempo-rail-library__link is-active')
+    expect(page.locator('[data-menu-name=library]')).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
+    assert page.locator('.l-main > .sidebarModule').count() == 0
     assert not errors, errors
     browser.close()
 print('Preview playback, navigation, layout, viewed states and reopening passed')

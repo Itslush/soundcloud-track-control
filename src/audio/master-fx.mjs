@@ -1,3 +1,5 @@
+import { createSpectrumTap } from './spectrum-tap.mjs';
+
 export const FX_STORAGE = 'soundcloud.tempo.fx';
 export const PITCH_ENGINE_STORAGE = 'soundcloud.tempo.pitchEngine';
 
@@ -229,8 +231,10 @@ function disconnectSafely(node) {
   } catch {}
 }
 
-export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
+export function createMasterFx(context, destination, initialFx = DEFAULT_FX, existingTap) {
   const input = context.createGain();
+  const spectrumTap = existingTap || createSpectrumTap(context, input);
+  spectrumTap.retarget(input);
   let fx = normalizeFxSettings(initialFx);
   let bassNode = null;
   let midNode = null;
@@ -261,16 +265,10 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
   let echoWet = null;
   let echoSum = null;
   let clipper = null;
-  let analyser = null;
-  let meterData = null;
-  let freqData = null;
-  let meterActive = false;
   let routeMask = -1;
   let peakHold = 0;
   let clipped = false;
   let disposed = false;
-  let lastSpectrumAt = -Infinity;
-  const spectrumOut = { bass: 0, mid: 0, treble: 0, energy: 0, active: false };
 
   const setParam = (param, value) => {
     if (!param) return;
@@ -318,7 +316,6 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
       (activeSpace ? 64 : 0) |
       (activeEcho ? 128 : 0) |
       (activeClip ? 256 : 0) |
-      (meterActive && analyser ? 512 : 0) |
       (activeSpace && hasDelay && fx.spacePreDelay > 0 ? 1024 : 0);
 
     if (activeBass) {
@@ -446,6 +443,7 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
 
     if (nextMask === routeMask) return;
     routeMask = nextMask;
+    spectrumTap.invalidate();
 
     for (const node of [
       input,
@@ -477,7 +475,6 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
       echoWet,
       echoSum,
       clipper,
-      analyser,
     ]) {
       disconnectSafely(node);
     }
@@ -558,12 +555,8 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
       cursor = clipper;
     }
 
-    if (meterActive && analyser) {
-      cursor.connect(analyser);
-      analyser.connect(destination);
-    } else {
-      cursor.connect(destination);
-    }
+    cursor.connect(destination);
+    spectrumTap.retarget(cursor);
   }
 
   connectRoute();
@@ -580,23 +573,7 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
       if (disposed || typeof context.createAnalyser !== 'function') {
         return { peakDb: -96, peakHoldDb: -96, clipped: false };
       }
-      if (!analyser) {
-        analyser = context.createAnalyser();
-        analyser.fftSize = 1024;
-        meterData = new Float32Array(analyser.fftSize);
-      }
-      if (!meterActive) {
-        meterActive = true;
-        connectRoute();
-      }
-      let peak = 0;
-      if (typeof analyser.getFloatTimeDomainData === 'function') {
-        analyser.getFloatTimeDomainData(meterData);
-        for (let i = 0; i < meterData.length; i++) {
-          const sample = Math.abs(meterData[i]);
-          if (sample > peak) peak = sample;
-        }
-      }
+      const peak = spectrumTap.readPeak();
       if (peak > peakHold) peakHold = peak;
       if (peak >= 0.999) clipped = true;
       const toDb = (linear) =>
@@ -607,78 +584,16 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
         clipped,
       };
     },
-    readSpectrum() {
-      if (disposed || typeof context.createAnalyser !== 'function') {
-        spectrumOut.bass = 0;
-        spectrumOut.mid = 0;
-        spectrumOut.treble = 0;
-        spectrumOut.energy = 0;
-        spectrumOut.active = false;
-        return spectrumOut;
-      }
-      const now =
-        typeof performance !== 'undefined' && typeof performance.now === 'function'
-          ? performance.now()
-          : Date.now();
-      if (meterActive && now - lastSpectrumAt < 16) return spectrumOut;
-      if (!analyser) {
-        analyser = context.createAnalyser();
-        analyser.fftSize = 1024;
-        analyser.smoothingTimeConstant = 0.72;
-        meterData = new Float32Array(analyser.fftSize);
-      }
-      if (!freqData) {
-        freqData = new Uint8Array(analyser.frequencyBinCount || 512);
-      }
-      if (!meterActive) {
-        meterActive = true;
-        connectRoute();
-      }
-      if (typeof analyser.getByteFrequencyData !== 'function') {
-        spectrumOut.bass = 0;
-        spectrumOut.mid = 0;
-        spectrumOut.treble = 0;
-        spectrumOut.energy = 0;
-        spectrumOut.active = false;
-        return spectrumOut;
-      }
-      lastSpectrumAt = now;
-      analyser.getByteFrequencyData(freqData);
-      const len = freqData.length;
-      const bandAvg = (from, to) => {
-        const hi = Math.min(len, to);
-        if (hi <= from) return 0;
-        let sum = 0;
-        let peak = 0;
-        for (let i = from; i < hi; i++) {
-          const v = freqData[i] / 255;
-          sum += v;
-          if (v > peak) peak = v;
-        }
-        return Math.min(1, (sum / (hi - from)) * 0.65 + peak * 0.35);
-      };
-      const bass = bandAvg(1, 7);
-      const mid = bandAvg(7, 38);
-      const treble = bandAvg(38, 140);
-      const energy = Math.min(1, bass * 0.56 + mid * 0.3 + treble * 0.14);
-      spectrumOut.bass = bass;
-      spectrumOut.mid = mid;
-      spectrumOut.treble = treble;
-      spectrumOut.energy = energy;
-      spectrumOut.active = energy > 0.006;
-      return spectrumOut;
-    },
+    readSpectrum: () => spectrumTap.readSpectrum(),
+    releaseSpectrum: () => spectrumTap.releaseSpectrum(),
     resetPeakHold() {
       peakHold = 0;
       clipped = false;
     },
-    releaseMeter() {
-      if (!meterActive || disposed) return;
-      meterActive = false;
-      connectRoute();
-    },
+    releaseMeter() { spectrumTap.releaseMeter(); },
     dispose() {
       disposed = true;
+      spectrumTap.dispose();
       for (const node of [
         input,
         bassNode,
@@ -709,8 +624,7 @@ export function createMasterFx(context, destination, initialFx = DEFAULT_FX) {
         echoWet,
         echoSum,
         clipper,
-        analyser,
-      ]) {
+        ]) {
         disconnectSafely(node);
       }
     },

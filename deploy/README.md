@@ -51,3 +51,21 @@ separate coordinated migration, not during an ordinary code update.
 
 Never copy private SSH keys,
 GitHub credentials, or a developer's `.env` to the server.
+
+## Community presets
+
+The hostname includes `/etc/nginx/tempo-presets.conf` before the preview routes.
+Copy `deploy/tempo-presets.conf` there and install `deploy/tempo-presets.service`
+under `/etc/systemd/system`. The service uses Node 24 and its built-in SQLite.
+Install only `server/presets/app.mjs` and `src/timeline/tempo-profile.js` under
+`/opt/tempo-presets`, keeping their relative paths. Keep the installation
+read-only for the service user. The database and its WAL live in the private
+systemd state directory at `/var/lib/tempo-presets`. Back up with SQLite's
+backup API before schema changes. Never replace the state directory on upgrades.
+
+Run `systemctl daemon-reload` and `systemctl enable --now tempo-presets`.
+Check `http://127.0.0.1:4326/soundcloud-tempo-control/api/presets/status`,
+then `nginx -t` before a graceful nginx reload. Check the same path over
+public HTTPS and confirm that the original preview health check still passes.
+Removing the presets include from the hostname and reloading nginx disables
+public access without changing the existing preview or render services.

@@ -229,8 +229,8 @@ def live(browser):
         for mode, background in [('charcoal', 'rgb(17, 17, 17)'), ('oled', 'rgb(0, 0, 0)')]:
             page.evaluate('(mode) => appearanceProbe.setMode(mode)', mode)
             expect(page.locator('body')).to_have_css('background-color', background)
-            before = page.locator('.soundcloud-tempo-stars').evaluate('el => el.style.transform')
-            page.wait_for_function('before => document.querySelector(".soundcloud-tempo-stars").style.transform !== before', arg=before)
+            before = page.locator('.soundcloud-tempo-stars').evaluate_all('layers => layers.map(el => el.style.transform)')
+            page.wait_for_function('before => before.length === 2 && [...document.querySelectorAll(".soundcloud-tempo-stars")].every((el,i) => el.style.transform !== before[i])', arg=before)
             surface = 'rgb(32, 32, 32)' if mode == 'charcoal' else 'rgb(11, 11, 11)'
             expect(page.locator('.playControls__inner')).to_have_css('background-color', surface)
             expect(page.locator('.playControls__prev')).to_have_css('background-color', surface)

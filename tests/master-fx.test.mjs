@@ -88,7 +88,7 @@ function makeAudioContext(samples = [0.25, -0.5]) {
     createAnalyser: () => {
       const node = new MockNode('analyser');
       node.fftSize = 1024;
-      node.frequencyBinCount = 512;
+      Object.defineProperty(node, 'frequencyBinCount', { get: () => node.fftSize / 2 });
       node.getFloatTimeDomainData = (out) => {
         out.fill(0);
         for (let i = 0; i < samples.length && i < out.length; i++)
@@ -96,9 +96,12 @@ function makeAudioContext(samples = [0.25, -0.5]) {
       };
       node.getByteFrequencyData = (out) => {
         out.fill(0);
-        for (let i = 1; i < 7 && i < out.length; i++) out[i] = 204;
-        for (let i = 7; i < 38 && i < out.length; i++) out[i] = 102;
-        for (let i = 38; i < 140 && i < out.length; i++) out[i] = 51;
+        const hz = context.sampleRate / node.fftSize;
+        for (let i = 1; i < out.length; i++) {
+          if (i * hz < 250) out[i] = 204;
+          else if (i * hz < 2500) out[i] = 102;
+          else if (i * hz < 10000) out[i] = 51;
+        }
       };
       return node;
     },

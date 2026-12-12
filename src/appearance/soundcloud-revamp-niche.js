@@ -24,12 +24,12 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
       ${trackEmbed} body { padding-bottom: 112px !important; }
       ${trackEmbed} main { max-width: 1620px !important; margin-inline: auto !important; padding: 18px 28px 36px !important; box-sizing: border-box !important; background: transparent !important; }
       @media (max-width: 1099px) { ${trackEmbed} main { padding: 14px 16px 32px !important; } }
-      ${trackEmbed} section[aria-label="Track header"] { background: var(--tempo-card-bg) !important; color: var(--tempo-revamp-ink) !important; border: 1px solid var(--tempo-revamp-hairline) !important; border-radius: var(--tempo-r-lg) !important; box-shadow: none !important; overflow: hidden !important; }
+      ${trackEmbed} section[aria-label="Track header"] { background: var(--tempo-revamp-glass-panel) !important; -webkit-backdrop-filter: var(--tempo-revamp-filter-panel-css) !important; backdrop-filter: var(--tempo-revamp-filter-panel-css) !important; color: var(--tempo-revamp-ink) !important; border: 1px solid var(--tempo-revamp-hairline) !important; border-radius: var(--tempo-r-lg) !important; box-shadow: none !important; overflow: hidden !important; }
       ${trackEmbed}[data-tempo-ambient="true"] section[aria-label="Track header"] {
         background:
           radial-gradient(ellipse 65% 85% at 14% 24%, rgba(var(--tempo-ambient-rgb, var(--tempo-page-accent-rgb, 255,85,0)), var(--tempo-revamp-ambient-alpha)), transparent 64%),
           radial-gradient(ellipse 58% 80% at 86% 76%, rgba(var(--tempo-ambient-rgb-2, var(--tempo-ambient-rgb, var(--tempo-page-accent-rgb, 255,85,0))), var(--tempo-revamp-ambient-alpha-2)), transparent 68%),
-          var(--tempo-card-bg) !important;
+          var(--tempo-revamp-glass-panel) !important;
       }
       ${trackEmbed} section[aria-label="Track header"] h1 { color: var(--tempo-revamp-ink) !important; font-weight: 800 !important; letter-spacing: -0.025em !important; line-height: 1.15 !important; }
       ${trackEmbed} section[aria-label="Track header"] :is(a, p, span, time) { color: inherit; }
@@ -47,7 +47,30 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
       @media (hover: hover) and (pointer: fine) {
         ${trackEmbed} section[aria-label="Track header"] :is(.MuiIconButton-root, .MuiButton-outlined, .MuiToggleButton-root):not([aria-label*="Play" i]):not([aria-label*="Pause" i]):hover { background: var(--tempo-btn-bg-hover) !important; border-color: var(--tempo-revamp-border-input) !important; }
       }
-      ${trackEmbed} :is(.MuiPaper-root, .MuiCard-root, .MuiStack-root:has(> .MuiDivider-root)) { background-color: var(--tempo-card-bg) !important; background-image: none !important; color: var(--tempo-revamp-ink) !important; border: 1px solid var(--tempo-revamp-hairline) !important; border-radius: var(--tempo-r-md) !important; box-shadow: none !important; }
+      ${trackEmbed} :is(.MuiPaper-root, .MuiCard-root) {
+        background: var(--tempo-revamp-glass-panel) !important;
+        color: var(--tempo-revamp-ink) !important;
+        border: 1px solid var(--tempo-revamp-hairline) !important;
+        border-radius: var(--tempo-r-md) !important;
+        box-shadow: inset 0 1px 0 var(--tempo-revamp-rim) !important;
+        -webkit-backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+        backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+      }
+      ${trackEmbed} :is(.MuiPaper-root, .MuiCard-root):is(li, li *, [role="listitem"] *) {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+      ${trackEmbed} .MuiStack-root:has(> .MuiDivider-root) {
+        background: transparent !important; border: 0 !important; box-shadow: none !important;
+      }
+      ${trackEmbed}[data-tempo-glass-off] :is(section[aria-label="Track header"], .MuiPaper-root, .MuiCard-root) {
+        background: var(--tempo-card-bg) !important;
+        -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+      }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        ${trackEmbed} :is(section[aria-label="Track header"], .MuiPaper-root, .MuiCard-root),
+        ${trackEmbed}[data-tempo-ambient="true"] section[aria-label="Track header"] { background: var(--tempo-card-bg) !important; }
+      }
       ${trackEmbed} .MuiDivider-root { border-color: var(--tempo-revamp-hairline) !important; }
       ${trackEmbed} .MuiButton-root:not([aria-label*="Play" i]):not([aria-label*="Pause" i]) { border-radius: var(--tempo-r-sm) !important; box-shadow: none !important; font-weight: 600 !important; }
       ${trackEmbed} .MuiButton-outlined { background: var(--tempo-btn-bg) !important; color: var(--tempo-revamp-ink) !important; border: 1px solid var(--tempo-revamp-hairline-strong) !important; }
@@ -79,56 +102,6 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
       ${host} .l-container:has(.l-messages-left)::after {
         content: none !important;
         display: none !important;
-      }
-      @media (min-width: 900px) {
-        ${host} .l-container:has(.l-messages-left) {
-          display: grid !important;
-          grid-template-columns: 332px minmax(0, 1fr) !important;
-          gap: 20px !important;
-          align-items: start !important;
-        }
-        ${host} .l-container:has(.l-messages-left) > .l-messages-left,
-        ${host} .l-messages-left {
-          grid-column: 1 !important;
-          grid-row: 1 !important;
-          position: sticky !important;
-          top: 20px !important;
-          left: auto !important;
-          bottom: auto !important;
-          width: 100% !important;
-          height: calc(100dvh - 128px) !important;
-          border-radius: var(--tempo-r-lg) !important;
-          background: var(--tempo-card-bg) !important;
-          border: 1px solid var(--tempo-revamp-hairline) !important;
-          box-sizing: border-box !important;
-          padding: 14px !important;
-          overflow: hidden !important;
-        }
-        ${host} .l-messages-main {
-          grid-column: 2 !important;
-          grid-row: 1 !important;
-          padding-left: 0 !important;
-          min-width: 0 !important;
-          width: 100% !important;
-        }
-      }
-      @media (max-width: 1099px) and (min-width: 900px) {
-        ${host} .l-messages-left { top: 70px !important; height: calc(100dvh - 178px) !important; }
-      }
-      @media (max-width: 899px) {
-        ${host} .l-messages-left {
-          position: static !important;
-          width: 100% !important;
-          height: auto !important;
-          max-height: 360px !important;
-          margin-bottom: 16px !important;
-          border-radius: var(--tempo-r-lg) !important;
-          background: var(--tempo-card-bg) !important;
-          border: 1px solid var(--tempo-revamp-hairline) !important;
-          padding: 12px !important;
-          box-sizing: border-box !important;
-        }
-        ${host} .l-messages-main { padding-left: 0 !important; }
       }
       ${host} .inbox {
         position: relative !important;

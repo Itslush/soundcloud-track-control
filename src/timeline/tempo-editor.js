@@ -933,6 +933,9 @@ export function createTempoEditor(api) {
     wake,
     pitchMode: playback.pitchMode,
     shareLink: playback.shareLink,
+    currentProfile: playback.currentProfile,
+    trySuggestion: playback.trySuggestion,
+    undoSuggestion: playback.undoSuggestion,
     keyShift: playback.keyShift,
     clearKeyOverride: playback.clearKeyOverride,
     setKeyShift(value) {
