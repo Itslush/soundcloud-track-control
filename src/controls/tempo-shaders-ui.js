@@ -18,7 +18,7 @@ function fpsLabel(fps) {
 }
 
 const globals = [
-  ['renderScale', 'Resolution', 0.5, 1],
+  ['renderScale', 'Texture quality', 0.5, 2],
   ['audioResponse', 'Audio response', 0, 2],
   ['visualGain', 'Gain', 0.25, 2],
   ['visualHeight', 'Height', 0.2, 1],
@@ -36,7 +36,7 @@ function globalSliders(start, end) {
         label,
         min,
         max,
-        0.05,
+        field === 'renderScale' ? 0.1 : 0.05,
         defaults[field],
         formatParam(field, defaults[field]),
       ),
@@ -46,7 +46,8 @@ function globalSliders(start, end) {
 
 function formatParam(param, val) {
   if (param === 'intensity') return Math.round(val) + '%';
-  if (param === 'renderScale' || param === 'visualHeight')
+  if (param === 'renderScale') return Math.round(val * 50) + '%';
+  if (param === 'visualHeight')
     return Math.round(val * 100) + '%';
   return formatMultiplier(val);
 }
@@ -68,7 +69,7 @@ function miniSliderMarkup(id, param, label, min, max, step, value, formatted) {
         value="${value}"
         data-shader-id="${id}"
         data-shader-param="${param}"
-        title="Double-click to reset"
+        title="${param === 'renderScale' ? '100% draws at display resolution, up to 4096 pixels per side. Lower it for smoother motion. ' : ''}Double-click to reset"
         aria-label="${id === 'global' ? label : `${label} for ${id} shader`}"
       />
     </div>`;
@@ -121,7 +122,7 @@ export function shadersPanelMarkup() {
       <div id="visualizer-params" class="shader-params" hidden>${globalSliders(2)}</div>
       <div class="bg-shaders-bar">
         <span class="bg-layers-heading">Shaders</span>
-        <label class="fps-inline-label" title="Limits shader and player visualizer frames. Max follows the display refresh rate.">
+        <label class="fps-inline-label" title="Limits shader and player visualizer frames. Max follows the display refresh rate. Backgrounds ease to 30 FPS while scrolling.">
           <span>FPS cap</span>
           <select id="bg-fps-limit" aria-label="Shader and player visualizer FPS cap">
             ${fpsOptions}
@@ -192,6 +193,8 @@ export function initShadersUi({ root, appearance }) {
     if (!entry?.input) return;
     entry.input.value = String(value);
     if (entry.out) entry.out.value = formatParam(param, value);
+    if (param === 'renderScale')
+      entry.input.setAttribute('aria-valuetext', formatParam(param, value));
     syncTempoRange(entry.input);
   }
 
@@ -286,8 +289,7 @@ export function initShadersUi({ root, appearance }) {
         const val =
           param === 'intensity' ? Math.round(Number(raw)) : Number(raw);
         if (!Number.isFinite(val)) return;
-        if (entry.out) entry.out.value = formatParam(param, val);
-        syncTempoRange(input);
+        syncSlider(id, param, val);
         appearance?.setBgFx?.(
           id === 'global' ? { [param]: val } : { [id]: { [param]: val } },
         );

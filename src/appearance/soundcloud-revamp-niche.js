@@ -44,11 +44,6 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
       }
       ${trackEmbed} section[aria-label="Track header"] h1 { color: var(--tempo-revamp-ink) !important; font-weight: 800 !important; letter-spacing: -0.025em !important; line-height: 1.15 !important; }
       ${trackEmbed} section[aria-label="Track header"] :is(a, p, span, time) { color: inherit; }
-      ${trackEmbed} section[aria-label="Track header"] button:is([aria-label*="Play" i], [aria-label*="Pause" i]) { background: var(--tempo-revamp-accent) !important; color: var(--tempo-revamp-accent-fg) !important; border: 0 !important; box-shadow: 0 6px 18px rgb(0 0 0 / 24%) !important; transition: transform 140ms var(--tempo-ease-out), filter 140ms var(--tempo-ease-out) !important; }
-      ${trackEmbed} section[aria-label="Track header"] button:is([aria-label*="Play" i], [aria-label*="Pause" i]) svg { color: var(--tempo-revamp-accent-fg) !important; fill: currentColor !important; }
-      @media (hover: hover) and (pointer: fine) {
-        ${trackEmbed} section[aria-label="Track header"] button:is([aria-label*="Play" i], [aria-label*="Pause" i]):hover { transform: scale(1.05); filter: brightness(1.08); }
-      }
       ${trackEmbed} section[aria-label="Track header"] img:not([alt*="Avatar" i]):not([sizes="24px"]) { border-radius: var(--tempo-r-md) !important; outline: 1px solid oklch(1 0 0 / 0.12); outline-offset: -1px; box-shadow: 0 14px 36px rgb(0 0 0 / 34%); }
       ${lightTrackEmbed} section[aria-label="Track header"] img:not([alt*="Avatar" i]):not([sizes="24px"]) { outline-color: oklch(0 0 0 / 0.1); box-shadow: 0 12px 30px rgb(15 23 42 / 14%); }
       ${lightTrackEmbed} section[aria-label="Track header"] canvas { filter: invert(1) brightness(0.72) contrast(1.25); }
@@ -90,7 +85,6 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
       @media (hover: hover) and (pointer: fine) {
         ${trackEmbed} ul[aria-label="Comments"] > li:hover { background: var(--tempo-btn-bg) !important; }
       }
-      ${trackEmbed} :is([aria-label*="See all plays" i], [aria-label*="See all likes" i], [aria-label*="See all reposts" i], .MuiStack-root:has(> .MuiTypography-h2 + .MuiTypography-micro)) { border: 1px solid var(--tempo-revamp-hairline) !important; border-radius: var(--tempo-r-md) !important; font-variant-numeric: tabular-nums !important; }
       ${trackEmbed} .MuiTypography-h2 { font-variant-numeric: tabular-nums !important; letter-spacing: -0.02em !important; }
       ${trackEmbed}[data-tempo-hide-upsells="true"] :is(a[href*="/checkout"], a[href*="checkout.soundcloud"], a[href*="/pro"], [class*="upsell" i]) { display: none !important; }
 
@@ -372,11 +366,16 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         }
       }
 
-      /* Synchronized Liquid Glass surfaces when Oil Spill or layered background FX are active:
-         Fixed floating chrome (Dock, Rail, Popovers, Settings) keeps live optical SVG backdrop-filter.
-         Scrolling page cards sit over the already-smooth Oil Spill/Aurora canvas, so translucent
-         specular glass tints + top light rims achieve the same frosted-glass look with ZERO per-card
-         backdrop-filter GPU readbacks during scrolling! */
+      /* Static and animated backgrounds both show through the translucent
+         lists. Reserve live backdrop sampling for the dock, rail and popovers. */
+      ${host}:not([data-tempo-glass-off]) :is(
+        .sidebarModule, .mixedSelectionModule, .selectionModule, .listenEngagement,
+        .commentForm, .collectionSection, .playHistory, .infoStats, .searchOptions,
+        .soundList__item, .userStreamItem, .trackList__item, .systemPlaylistTile, .soundBadge
+      ) {
+        -webkit-backdrop-filter:none !important;
+        backdrop-filter:none !important;
+      }
       ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(
         .sidebarModule,
         .mixedSelectionModule,

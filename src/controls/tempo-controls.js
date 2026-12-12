@@ -62,6 +62,7 @@ export function createTempoControls({
       stepUp: get('.step-up'),
       stepDown: get('.step-down'),
       memory: get('.memory'),
+      copySong: get('.copy-song-link'),
       settingsButton: get('.settings-button'),
       error: get('.error'),
       unit: get('.unit'),
@@ -409,6 +410,30 @@ export function createTempoControls({
       if (event.target.matches("input[type='range']"))
         syncTempoRange(event.target);
     });
+    let copyTimer;
+    ui.copySong.addEventListener('click', async () => {
+      const track = actions.currentTrackKey();
+      if (!track) return;
+      const url = 'https://soundcloud.com' + track;
+      const link = services.timeline.shareLink(url);
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(link);
+        copied = true;
+      } catch {}
+      if (track !== actions.currentTrackKey()) return;
+      const message = copied
+        ? link === url ? 'Song link copied' : 'Song link copied with tempo'
+        : 'Could not copy. Allow clipboard access and try again.';
+      actions.announce(message);
+      ui.copySong.title = message;
+      ui.copySong.dataset.feedback = copied ? 'copied' : 'error';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        delete ui.copySong.dataset.feedback;
+        ui.copySong.title = 'Copy song link';
+      }, 1600);
+    });
     ui.copyToggle.checked = actions.copyLinksEnabled();
     ui.copyToggle.addEventListener('change', () => {
       try {
@@ -735,10 +760,10 @@ export function createTempoControls({
     ui.root.querySelector('.quick-key').hidden = !showKey;
     ui.root.querySelector('#show-key').checked = showKey;
     ui.root.querySelector('.controls').classList.toggle('hide-key', !showKey);
-    const keySpace = showKey ? 0 : 108;
-    ui.host.style.flexBasis = `${(style === 'slider' ? 404 : 300) - keySpace}px`;
-    ui.host.style.minWidth = `${(style === 'slider' ? 324 : 300) - keySpace}px`;
-    ui.host.style.setProperty('--tempo-compact-width', `${320 - keySpace}px`);
+    const keySpace = showKey ? 0 : 104;
+    ui.host.style.flexBasis = `${(style === 'slider' ? 436 : 314) - keySpace}px`;
+    ui.host.style.minWidth = `${(style === 'slider' ? 356 : 314) - keySpace}px`;
+    ui.host.style.setProperty('--tempo-compact-width', `${352 - keySpace}px`);
     ui.root.querySelector('.slider-wrap').dataset.style = style;
     ui.root.querySelector('#control-style').value = style;
     ui.slider.hidden = style === 'dial';
@@ -915,9 +940,11 @@ export function createTempoControls({
           ? 'saved'
           : 'modified';
     const memState = playback.storageFailure ? 'error' : state;
+    const noTrack = !playback.trackKey;
+    if (ui.copySong.disabled !== noTrack) ui.copySong.disabled = noTrack;
     if (ui.memory.dataset.state !== memState) ui.memory.dataset.state = memState;
     setAttr(ui.memory, 'aria-pressed', String(playback.savedRate !== null));
-    let label = !playback.trackKey
+    let label = noTrack
       ? 'Settings'
       : state === 'saved'
         ? 'Forget saved tempo'

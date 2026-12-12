@@ -9,7 +9,7 @@ import { buildRevampIconsCss } from './soundcloud-revamp-icons.js';
 import { buildRevampNicheAndMotionCss } from './soundcloud-revamp-niche.js';
 import { buildRevampExtrasCss } from './soundcloud-revamp-extras.js';
 
-export function buildRevampCss() {
+export function buildRevampCss(inFrame = false) {
   const ui = 'html[data-tempo-ui="modern"]';
   const host = `${ui}:not([data-tempo-embedded="true"])`;
   const lightUi = `${lightThemeSelector('data-tempo-appearance')}[data-tempo-ui="modern"]`;
@@ -703,7 +703,7 @@ export function buildRevampCss() {
       ${buildRevampNicheAndMotionCss(ui, lightUi, host)}
       ${buildRevampExtrasCss(ui, lightUi, host)}
       ${buildRevampIconsCss(ui)}
-      ${buildTrackDetailCss(ui, host)}
+      ${buildTrackDetailCss(ui, host, inFrame)}
       ${buildAccountCss(host)}
       ${buildPlaylistCss(host)}
       ${buildTrackViewsCss(host)}

@@ -23,7 +23,7 @@ import {
   updateOpticalGlassPrismColors,
 } from './optical-glass.js';
 import { installTooltips } from './tooltips.js';
-import { createSmoothScroll } from './smooth-scroll.js';
+import { forwardFrameScroll, syncScroll, watchFrameTheme } from './document-effects.js';
 import { createRailShortcuts } from './rail-shortcuts.js';
 import { syncThemeGrade } from './artwork-grade.js';
 import {
@@ -86,7 +86,7 @@ export function createTempoAppearance({
   let adaptivePalette = null;
   let lastArtworkSeed = '';
   let css;
-  let revampCss;
+  const revampCss = new Map();
   let disposed = false;
   const parseIntensity = (raw) => {
     if (raw === null || raw === undefined || raw === '') return 100;
@@ -175,6 +175,9 @@ export function createTempoAppearance({
   }
 
   function restore(entry) {
+    entry.themeGuard?.disconnect();
+    entry.themeGuard = undefined;
+    forwardFrameScroll(entry, primary, false);
     const { root, applied, previousAttribute } = entry;
     try {
       if (root && root.getAttribute(attribute) === applied) {
@@ -263,6 +266,8 @@ export function createTempoAppearance({
     restore(entry);
   }
 
+  const animateScroll = () => !forcedColors?.matches && animation.enabled('scroll');
+
   function renderDocument(entry, next) {
     const anyBg = hasAnyBgFx(bgFx);
     const needsBase = next !== 'native' || accent !== 'auto';
@@ -310,7 +315,9 @@ export function createTempoAppearance({
 
     if (uiRevamp && !entry.revampStyle) {
       const revampEl = doc.createElement('style');
-      revampEl.textContent = revampCss ||= buildRevampCss();
+      const inFrame = entry !== primary;
+      if (!revampCss.has(inFrame)) revampCss.set(inFrame, buildRevampCss(inFrame));
+      revampEl.textContent = revampCss.get(inFrame);
       (doc.head || target).append(revampEl);
       entry.revampStyle = revampEl;
     } else if (!uiRevamp && entry.revampStyle) {
@@ -362,13 +369,12 @@ export function createTempoAppearance({
       entry.oil.dispose();
       entry.oil = undefined;
     }
-    const wantSmooth = uiRevamp || ((oilSpill || anyBg || next !== 'native') && !entry.widget);
-    if (wantSmooth && !entry.smoothScroll && doc.defaultView) {
-      entry.smoothScroll = createSmoothScroll(doc.defaultView, () => animation.enabled('scroll'));
-    } else if (!wantSmooth && entry.smoothScroll) {
-      entry.smoothScroll();
-      entry.smoothScroll = undefined;
-    }
+    forwardFrameScroll(entry, primary, shareBackground);
+    if (entry !== primary) watchFrameTheme(entry, () => {
+      if (!disposed && sameOrigin(doc)) renderDocument(entry, selected);
+    });
+    entry.wantsScroll = uiRevamp || ((oilSpill || anyBg || next !== 'native') && !entry.widget);
+    syncScroll(entry, animateScroll());
     if (uiRevamp && !entry.tooltips) entry.tooltips = installTooltips(doc);
     else if (!uiRevamp && entry.tooltips) {
       entry.tooltips();
@@ -692,6 +698,7 @@ export function createTempoAppearance({
       entry.root?.setAttribute('data-tempo-effects-motion', canOil ? 'on' : 'off');
       entry.motion?.();
       entry.oil?.setAnimate(canOil);
+      if (entry.root) syncScroll(entry, animateScroll());
     }
     onChange?.(selected);
   }
@@ -981,7 +988,7 @@ export function createTempoAppearance({
         }
       }
       css = undefined;
-      revampCss = undefined;
+      revampCss.clear();
       if (failures.length)
         throw new AggregateError(failures, 'Could not restore the appearance');
     },

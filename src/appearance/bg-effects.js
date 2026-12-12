@@ -80,7 +80,7 @@ export function normalizeLayer(raw, fallbackEnabled = false) {
 
 function tuning(raw) {
   return {
-    renderScale: clampNum(raw?.renderScale, 0.5, 1, 1, 2),
+    renderScale: clampNum(raw?.renderScale, 0.5, 2, 1, 2),
     audioResponse: clampNum(raw?.audioResponse, 0, 2, 1, 2),
     visualizer: ['bars', 'ribbon'].includes(raw?.visualizer)
       ? raw.visualizer

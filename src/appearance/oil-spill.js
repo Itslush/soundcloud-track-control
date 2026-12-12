@@ -20,6 +20,7 @@ const OIL_CSS = `
   width: 100%;
   height: 100%;
   display: block;
+  image-rendering: auto !important;
 }
 html[data-tempo-oil-spill="true"] body,
 html[data-tempo-bg-fx="true"] body {
@@ -449,7 +450,10 @@ function createGlRenderer(canvas) {
     prepare,
     resize(w, h, renderScale = 1) {
       const maxDim = Math.max(w, h, 1);
-      const scale = Math.min(0.46, 640 / maxDim) * renderScale;
+      // The persisted 1x setting is the balanced preset. 2x renders at
+      // display density, without the previous 640 px ceiling.
+      const density = canvas.ownerDocument.defaultView?.devicePixelRatio || 1;
+      const scale = Math.min(density * renderScale * 0.5, 4096 / maxDim);
       const cw = Math.max(1, Math.round(w * scale));
       const ch = Math.max(1, Math.round(h * scale));
       if (canvas.width !== cw || canvas.height !== ch) {
@@ -617,7 +621,7 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
     if (disposed || preparing || !renderer) return;
     const w = Math.max(240, win.innerWidth || 1280);
     const h = Math.max(160, win.innerHeight || 720);
-    renderer.resize(w, h, setting(state.renderScale, 0.5, 1));
+    renderer.resize(w, h, setting(state.renderScale, 0.5, 2));
   }
 
   function stepAudio(dt) {
@@ -691,11 +695,19 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
     });
   }
 
+  // Give compositing priority to the moving document. Keep the texture,
+  // playback, and spectrum at their configured settings throughout the scroll.
+  let scrollingUntil = 0;
+  function onScroll() {
+    scrollingUntil = win.performance.now() + 140;
+  }
+
   const canDraw = createFrameLimit();
   function tick(now) {
     rafId = 0;
     if (disposed || doc.hidden || !canAnimate) return;
-    if (canDraw(now, state.fpsLimit)) drawFrame(now);
+    const limit = now < scrollingUntil ? 30 : state.fpsLimit;
+    if (canDraw(now, limit)) drawFrame(now);
     rafId = win.requestAnimationFrame(tick);
   }
 
@@ -768,6 +780,7 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
     canvas.removeEventListener('webglcontextrestored', onContextRestored, false);
     win.removeEventListener('resize', onResize);
     doc.removeEventListener('visibilitychange', onVisibility);
+    doc.removeEventListener('scroll', onScroll, true);
     renderer?.dispose();
     renderer = null;
     root.remove();
@@ -780,13 +793,15 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
   if (disposed) return null;
   win.addEventListener('resize', onResize, { passive: true });
   doc.addEventListener('visibilitychange', onVisibility);
+  doc.addEventListener('scroll', onScroll, { capture: true, passive: true });
 
   return {
+    onScroll,
     setConfig(next) {
       if (disposed || !next) return;
-      const previousScale = setting(state.renderScale, 0.5, 1);
+      const previousScale = setting(state.renderScale, 0.5, 2);
       state = next;
-      if (setting(state.renderScale, 0.5, 1) !== previousScale) resize();
+      if (setting(state.renderScale, 0.5, 2) !== previousScale) resize();
       if (!canAnimate) drawFrame(win.performance?.now?.() ?? 0);
     },
     refreshTheme() {

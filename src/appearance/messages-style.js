@@ -1,5 +1,9 @@
 export function buildMessagesCss(host) {
   const panes = `${host} :is(:has(> .l-messages-left):has(> .l-messages-main), .l-container:has(> * > .l-messages-left):has(> * > .l-messages-main):not(:has(> * > .l-messages-left ~ .l-messages-main)))`;
+  // The host can wrap each column separately. Keep the two wrapper tests
+  // independent of the grid selector so a clock tick doesn't restyle the app.
+  const left = `${panes} > .l-messages-left, ${host} .l-container > :has(> .l-messages-left):not(:has(> .l-messages-main))`;
+  const right = `${panes} > .l-messages-main, ${host} .l-container > :has(> .l-messages-main):not(:has(> .l-messages-left))`;
   const header = `${host} .conversation .conversationActions`;
   const composer = `${host} .conversation .conversation__form .composeMessage`;
   const icon = (path) =>
@@ -21,8 +25,8 @@ export function buildMessagesCss(host) {
       box-sizing: border-box !important;
     }
     ${panes}::before, ${panes}::after { display:none !important; }
-    ${panes} > :is(.l-messages-left, :has(.l-messages-left)) { grid-area:1 / 1 / 3 !important; min-width:0; }
-    ${panes} > :is(.l-messages-main, :has(.l-messages-main)) { grid-area:2 / 2 !important; min-width:0; }
+    ${left} { grid-area:1 / 1 / 3 !important; min-width:0; }
+    ${right} { grid-area:2 / 2 !important; min-width:0; }
     ${panes} > .l-messages-top { grid-area:1 / 2 !important; }
     ${host} :is(.l-messages-left,.l-messages-main,.conversation,.conversation__messages,.conversation__form,.conversation__actions) {
       position:relative !important; inset:auto !important; float:none !important;
@@ -227,8 +231,8 @@ export function buildMessagesCss(host) {
     }
     @media (max-width:949px) {
       ${panes} { grid-template-columns:minmax(0,1fr) !important; grid-template-rows:auto auto 1fr !important; gap:8px !important; }
-      ${panes} > :is(.l-messages-left, :has(.l-messages-left)) { grid-area:1 / 1 !important; }
-      ${panes} > :is(.l-messages-main, :has(.l-messages-main)) { grid-area:3 / 1 !important; }
+      ${left} { grid-area:1 / 1 !important; }
+      ${right} { grid-area:3 / 1 !important; }
       ${panes} > .l-messages-top { grid-area:2 / 1 !important; }
       ${host} .l-messages-left.l-messages-left { position:relative !important; top:auto !important; height:176px !important; }
       ${host} .conversationMessage .sound__artwork { width:64px !important; height:64px !important; margin-right:8px !important; }

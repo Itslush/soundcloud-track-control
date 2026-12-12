@@ -2,8 +2,9 @@ export function createTempoEmbeddedPages(api) {
   const frames = new Map();
   const widgetFrames = new Map();
   const headerSelector = 'section[aria-label="Track header"]';
+  const pendingControl = `${headerSelector} .MuiSkeleton-root`;
   const badgeSelector = '.soundcloud-tempo-page-indicator';
-  const relevantSelector = `a[href], img, ${headerSelector}`;
+  const relevantSelector = `a[href], img, h1, ${headerSelector}`;
 
   function isSameOriginWidget(value) {
     try {
@@ -28,7 +29,11 @@ export function createTempoEmbeddedPages(api) {
       if (!isSameOriginWidget(frame.src)) return null;
       const doc = frame.contentDocument;
       const view = doc?.defaultView;
-      if (!view || !doc.documentElement || !isSameOriginWidget(view.location.href))
+      if (
+        !view ||
+        !doc.documentElement ||
+        !isSameOriginWidget(view.location.href)
+      )
         return null;
       return doc;
     } catch {
@@ -193,14 +198,19 @@ export function createTempoEmbeddedPages(api) {
   }
 
   function relevantMutation(mutation) {
-    if (mutation.type === 'attributes') return true;
+    const { target } = mutation;
+    if (mutation.type === 'attributes')
+      return mutation.attributeName === 'aria-label'
+        ? target.tagName === 'SECTION'
+        : target.matches('a, img, source');
+    // Cover fallback matching uses the title. Waveform and clock updates
+    // inside the same header must not rescan all artwork on both pages.
     if (
-      mutation.target.nodeType === 1 &&
-      mutation.target.closest(headerSelector)
+      target.nodeType === 1 &&
+      target.closest('h1') &&
+      target.closest(headerSelector)
     )
-      return [...mutation.addedNodes, ...mutation.removedNodes].some(
-        (node) => node.nodeType !== 1 || !node.matches(badgeSelector),
-      );
+      return true;
     return [...mutation.addedNodes, ...mutation.removedNodes].some(
       (node) =>
         node.nodeType === 1 &&
@@ -214,7 +224,7 @@ export function createTempoEmbeddedPages(api) {
     cancelIntent(entry);
     entry.observer.disconnect();
     for (const cleanup of entry.cleanup) cleanup();
-    entry.style.remove();
+    entry.style?.remove();
     entry.doc
       .querySelectorAll(badgeSelector)
       .forEach((badge) => badge.remove());
@@ -225,14 +235,56 @@ export function createTempoEmbeddedPages(api) {
       );
   }
 
-  function attach(frame, value) {
-    const entry = {
-      frame,
-      ...value,
-      cleanup: [],
-      copyUntil: 0,
-      contextLink: null,
+  function watchLoading(entry) {
+    // A slow response can recover on its own. Offer one manual retry without
+    // resetting the parent player or replacing SoundCloud's loading controls.
+    const { doc } = entry;
+    let retry;
+    const timer = setTimeout(() => {
+      if (!current(entry) || !doc.querySelector(pendingControl)) return;
+      retry = doc.createElement('button');
+      retry.type = 'button';
+      retry.textContent = 'Retry track details';
+      retry.style.cssText = `
+        position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:1400;
+        padding:9px 16px;border-radius:20px;cursor:pointer;font:600 13px system-ui;
+        border:1px solid var(--tempo-revamp-hairline-strong,#777);
+        color:var(--tempo-revamp-ink,#fff);background:var(--tempo-revamp-surface,#181818);
+        box-shadow:0 4px 20px #0003;`;
+      retry.onclick = () => {
+        if (current(entry) && doc.querySelector(pendingControl))
+          entry.view.location.reload();
+      };
+      doc.body?.append(retry);
+    }, 15000);
+    return () => {
+      clearTimeout(timer);
+      retry?.remove();
     };
+  }
+
+  function decorate(entry) {
+    const { doc } = entry;
+    if (doc.readyState === 'loading') return false;
+    // Styling the document is independent of injecting controls into it.
+    // The waveform and stats should match even while other requests wait.
+    if (!entry.themed) {
+      entry.themed = true;
+      const releaseAppearance = api.appearance?.(doc);
+      if (releaseAppearance) entry.cleanup.push(releaseAppearance);
+    }
+    // WebI can mount the cover before its server-rendered controls hydrate.
+    // Leave that tree untouched until the native header has replaced its
+    // placeholders. Independent loaders in comments or fans never gate it.
+    entry.blocker = doc.querySelector(pendingControl);
+    if (entry.blocker) {
+      if (!entry.stopLoading) {
+        entry.stopLoading = watchLoading(entry);
+        entry.cleanup.push(entry.stopLoading);
+      }
+      return false;
+    }
+    entry.stopLoading?.();
     const style = entry.doc.createElement('style');
     style.dataset.soundcloudTempoEmbedded = '';
     style.textContent = `
@@ -242,20 +294,57 @@ export function createTempoEmbeddedPages(api) {
     `;
     (entry.doc.head || entry.doc.documentElement).append(style);
     entry.style = style;
-    const releaseAppearance = api.appearance?.(entry.doc);
-    if (releaseAppearance) entry.cleanup.push(releaseAppearance);
     const releaseDj = api.djMode?.(entry.doc);
     if (releaseDj) entry.cleanup.push(releaseDj);
-    entry.observer = new MutationObserver((mutations) => {
+    return true;
+  }
+
+  function attach(frame, value) {
+    const entry = {
+      frame,
+      ...value,
+      cleanup: [],
+      copyUntil: 0,
+      contextLink: null,
+    };
+    const observeArtwork = () =>
+      entry.observer.observe(entry.doc, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: [
+          'href',
+          'src',
+          'srcset',
+          'alt',
+          'sizes',
+          'aria-label',
+        ],
+      });
+    const ready = () => {
+      if (entry.blocker?.isConnected && entry.blocker.matches(pendingControl))
+        return;
       if (!current(entry)) return sync();
-      if (mutations.some(relevantMutation)) api.changed();
+      if (!entry.style && decorate(entry)) {
+        observeArtwork();
+        api.changed();
+      }
+    };
+    entry.observer = new MutationObserver((mutations) => {
+      if (!entry.style) return ready();
+      if (!mutations.some(relevantMutation)) return;
+      if (!current(entry)) return sync();
+      api.changed();
     });
-    entry.observer.observe(entry.doc, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['href', 'src', 'srcset', 'alt', 'sizes', 'aria-label'],
-    });
+    if (decorate(entry)) observeArtwork();
+    else {
+      entry.observer.observe(entry.doc, {
+        childList: true,
+        subtree: true,
+        attributeFilter: ['class'],
+      });
+      listen(entry, entry.doc, 'DOMContentLoaded', ready);
+    }
     installCopy(entry);
     for (const type of ['pointerover', 'focusin'])
       listen(entry, entry.doc, type, api.mixerPointer, true);
@@ -269,7 +358,8 @@ export function createTempoEmbeddedPages(api) {
       entry.doc,
       'load',
       (event) => {
-        if (event.target instanceof entry.view.HTMLImageElement) api.changed();
+        if (entry.style && event.target instanceof entry.view.HTMLImageElement)
+          api.changed();
       },
       true,
     );
@@ -361,7 +451,7 @@ export function createTempoEmbeddedPages(api) {
   return {
     documents: () =>
       [...frames.values()].flatMap(({ entry }) =>
-        entry && current(entry) ? [entry.doc] : [],
+        entry?.style && current(entry) ? [entry.doc] : [],
       ),
     key: (doc) => {
       for (const { entry } of frames.values())

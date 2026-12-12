@@ -140,7 +140,11 @@ with sync_playwright() as p:
     page.locator('[data-settings-tab="appearance"]').click()
     page.keyboard.press('Escape')
     def star_positions():
-        positions = page.locator('.soundcloud-tempo-stars').evaluate_all('layers => layers.map(el => getComputedStyle(el).transform)')
+        positions = page.locator('.soundcloud-tempo-stars').evaluate_all('''async layers => {
+          // A compositor pause takes effect on the next animation frame.
+          await Promise.all(layers.flatMap(el => el.getAnimations().map(animation => animation.ready)));
+          return layers.map(el => getComputedStyle(el).transform);
+        }''')
         assert len(positions) == 2, positions
         return positions
 

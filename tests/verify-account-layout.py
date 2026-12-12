@@ -196,6 +196,11 @@ with sync_playwright() as runtime:
     song = """<!doctype html><style>
       .MuiStack-root{display:flex;flex-direction:column}
       .row{flex-direction:row}.cover{width:240px;background:#a44}
+      aside{width:336px;font:14px Arial,sans-serif}
+      aside .MuiBox-root{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+      aside .MuiBox-root .MuiStack-root{padding:16px;border-radius:8px;background:#101010;align-items:center}
+      aside .MuiLink-root:hover .MuiStack-root{background:#242424}
+      aside .MuiTypography-micro{text-transform:uppercase}
       </style><main><div class="MuiStack-root">
       <section aria-label="Track header"><div class="MuiStack-root"><div class="MuiStack-root row">
         <div class="MuiStack-root"><h1>Afterglow</h1><div class="MuiBox-root"><canvas></canvas></div></div>
@@ -203,7 +208,17 @@ with sync_playwright() as runtime:
       </div></div></section>
       <div class="MuiStack-root row">
         <div class="MuiStack-root"><div class="MuiStack-root" id="details"><h2>Details</h2>Midnight</div></div>
-        <div><aside aria-label="Track sidebar"><div class="MuiStack-root">Luna</div></aside></div>
+        <div><aside aria-label="Track sidebar"><div class="MuiStack-root"><div class="MuiStack-root">
+          <div class="MuiBox-root">
+            <div class="MuiStack-root"><span class="MuiTypography-h2">63.3K</span><span class="MuiTypography-micro">Plays</span></div>
+            <a class="MuiLink-root" href="/test-artist/first-track/likes" aria-label="See all likes">
+              <div class="MuiStack-root"><span class="MuiTypography-h2">1,094</span><span class="MuiTypography-micro">Likes</span></div>
+            </a>
+            <a class="MuiLink-root" href="/test-artist/first-track/reposts" aria-label="See all reposts">
+              <div class="MuiStack-root"><span class="MuiTypography-h2">17</span><span class="MuiTypography-micro">Reposts</span></div>
+            </a>
+          </div>
+        </div></div></aside></div>
       </div></div></main>
       <style>
         .MuiTooltip-tooltip{background:black;border-radius:2px;color:white}
@@ -237,6 +252,25 @@ with sync_playwright() as runtime:
     expect(frame.locator('html')).to_have_attribute('data-tempo-embedded','true')
     assert frame.locator('.cover').bounding_box()['x'] < frame.locator('h1').bounding_box()['x']
     assert frame.locator('#details').evaluate("e => getComputedStyle(e).borderRadius==='18px'")
+    stats = frame.locator('aside[aria-label="Track sidebar"] .MuiBox-root')
+    expect(stats).to_have_css('gap', '0px')
+    assert stats.evaluate("""el => {
+        const cells = [...el.children].map(c => c.getBoundingClientRect());
+        return getComputedStyle(el).backgroundImage.includes('gradient') &&
+            cells.length === 3 && cells.every(c => c.y === cells[0].y && Math.abs(c.width - cells[0].width) < 1);
+    }""")
+    transparent = 'rgba(0, 0, 0, 0)'
+    for metric in stats.locator('.MuiStack-root').all():
+        expect(metric).to_have_css('background-color', transparent)
+        expect(metric).to_have_css('box-shadow', 'none')
+        expect(metric.locator('.MuiTypography-micro')).to_have_css('text-transform', 'none')
+    likes = stats.get_by_role('link', name='See all likes')
+    expect(likes).to_have_css('background-color', transparent)
+    likes.hover()
+    expect(likes).not_to_have_css('background-color', transparent)
+    expect(likes.locator('.MuiStack-root')).to_have_css('background-color', transparent)
+    expect(stats.get_by_role('link', name='See all reposts')).to_have_css('background-color', transparent)
+    stats.screenshot(path=str(ROOT / 'test-results/stats34.png'))
     card = frame.locator('#person')
     expect(card).to_have_css('border-radius','16px')
     expect(frame.locator('#plain')).to_have_css('border-radius','2px')

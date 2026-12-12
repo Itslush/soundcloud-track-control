@@ -1,8 +1,14 @@
-export function buildTrackDetailCss(ui, host) {
+// Both hosts use the same four-pixel rhythm and 70/30 peak-to-reflection ratio.
+const waveformMask = `
+  mask-image: repeating-linear-gradient(to right, #000 0 2px, transparent 2px 4px),
+    linear-gradient(to bottom, #000 0%, #000c 69%, #0003 70%, transparent 100%);
+  mask-composite: intersect;
+`;
+
+export function buildTrackDetailCss(ui, host, inFrame) {
   const track = `${host} .fullListenHero:not(:has(.fullHero__tracksSummary))`;
   const embedded = `${ui}[data-tempo-embedded="true"]:not([data-tempo-widget="true"])`;
   const hero = `${embedded} section[aria-label="Track header"]`;
-  const bars = `${ui}:not([data-tempo-widget="true"]) section[aria-label="Track header"] svg:has(> defs > [id^="waveform-progress-"])`;
   const content = `${embedded} main > .MuiStack-root > .MuiStack-root:has(aside[aria-label="Track sidebar"])`;
   const coverRow = `${hero} > .MuiStack-root:only-child > .MuiStack-root:has(> .MuiBox-root:last-child):has(canvas)`;
   return `
@@ -42,24 +48,11 @@ export function buildTrackDetailCss(ui, host) {
     ${host} .waveform .commentPopover .commentPopover__username:is(:hover,:focus-visible) { text-decoration:underline; }
     ${host} :is(.fullHero__waveform, .sound__waveform) .waveform__scene > canvas.sceneLayer:first-child,
     ${embedded} section[aria-label="Track header"] canvas:first-of-type:not([class*="comment" i]) {
-      mask-image: repeating-linear-gradient(to right, #000 0 2px, transparent 2px 4px),
-        linear-gradient(to bottom, #000 0%, #000c 69%, #0003 70%, transparent 100%);
-      mask-composite: intersect;
+      ${waveformMask}
     }
     ${host}[data-tempo-optics="svg"] :is(.fullHero__waveform, .sound__waveform) .waveform__scene > canvas.sceneLayer:first-child,
     ${embedded}[data-tempo-optics="svg"] section[aria-label="Track header"] canvas:first-of-type:not([class*="comment" i]) {
       filter: url(#tempo-wave-bars) !important;
-    }
-    /* WebI draws the peaks and reflection on either side of the SVG's midpoint.
-       Keep the native clip paths and fractional bar at the playback position. */
-    ${bars} {
-      mask-image:linear-gradient(to bottom,#000,#000d 49.5%,#0004 50%,transparent);
-    }
-    ${bars} g[fill] {
-      fill:var(--tempo-revamp-ink); fill-opacity:.64;
-    }
-    ${bars} g[clip-path*="-played"], ${bars} g > rect[fill] {
-      fill:var(--tempo-revamp-accent); fill-opacity:1;
     }
     ${track} .soundTitle__title { text-wrap: balance; }
     ${track} .fullHero__tag { margin-top: 8px !important; }
@@ -72,9 +65,13 @@ export function buildTrackDetailCss(ui, host) {
       border-radius:20px !important; padding:clamp(16px,2vw,28px) !important;
       background-image:radial-gradient(ellipse at 9% 12%,color-mix(in srgb,var(--tempo-revamp-accent) 15%,transparent),transparent 65%) !important;
     }
-    ${hero} :is(h1,.MuiTypography-h1), ${track} .fullHero__title :is(h1,.soundTitle__title, .soundTitle__title > span) {
+    ${hero} :is(h1,.MuiTypography-h1), ${track} .fullHero__title :is(h1,.soundTitle__title) {
       font-size:clamp(24px,3vw,48px) !important; font-weight:780 !important;
       line-height:1.08 !important; letter-spacing:-.03em !important; overflow-wrap:anywhere; text-wrap:pretty;
+    }
+    ${host} .fullHero__title .soundTitle__title span {
+      font-size:inherit !important; font-weight:inherit !important; line-height:inherit !important;
+      letter-spacing:inherit; white-space:inherit; text-wrap:inherit;
     }
     ${hero} :is(canvas, svg) { max-width:100%; }
     ${hero} :is(.MuiOutlinedInput-root, .MuiInputBase-root) { border-radius:14px !important; }
@@ -100,13 +97,127 @@ export function buildTrackDetailCss(ui, host) {
       background:transparent !important; border:0 !important; box-shadow:none !important;
     }
     ${content} aside[aria-label="Track sidebar"] { gap:4px !important; min-width:0; }
-    ${content} aside[aria-label="Track sidebar"] > .MuiStack-root:nth-child(2) > :is(.MuiStack-root,.MuiBox-root,a,button) {
-      background:transparent !important; border:0 !important; min-width:0; box-shadow:none !important;
-    }
+    ${inFrame ? buildFrameDetails(embedded, hero, content) : ''}
     ${content} h2, ${host} .l-listen-wrapper .commentsList__header {
       color:var(--tempo-revamp-ink) !important; background:none !important; font-size:17px !important;
       text-transform:none !important; line-height:1.35 !important; letter-spacing:-.015em !important;
       font-weight:700 !important; margin:0 !important; padding:0 !important;
+    }
+    @media (min-width:900px) {
+      ${coverRow} { flex-direction:row-reverse !important; gap:clamp(20px,2.4vw,36px) !important; align-items:center !important; }
+      ${coverRow} > .MuiStack-root:first-child { flex:1; min-width:0; gap:20px !important; }
+      ${coverRow} > .MuiBox-root:last-child {
+        width:clamp(236px,25vw,360px) !important; height:auto !important; aspect-ratio:1; flex:none !important;
+        margin:0 !important; border-radius:16px; overflow:hidden;
+      }
+      ${coverRow} > .MuiBox-root:last-child img { width:100% !important; height:100% !important; object-fit:cover; }
+      ${track} .fullHero__foreground {
+        grid-template-columns:clamp(192px,20vw,316px) minmax(0,1fr) auto !important;
+        grid-template-rows:auto minmax(100px,1fr) !important;
+      }
+      ${track} .fullHero__artwork {
+        grid-column:1 !important; grid-row:1 / 3 !important; aspect-ratio:1; align-self:center;
+        width:100% !important; height:auto !important; overflow:hidden; border-radius:16px;
+      }
+      ${track} .fullHero__artwork :is(.listenArtworkWrapper,.listenArtworkWrapper__artwork,.image,.sc-artwork) {
+        width:100% !important; height:100% !important;
+      }
+      ${track} .fullHero__title { grid-column:2 !important; grid-row:1 !important; min-width:0 !important; }
+      ${track} .fullHero__title .soundTitle__usernameHeroContainer { margin-top:10px !important; }
+      ${track} .fullHero__info { grid-column:3 !important; grid-row:1 !important; }
+      ${track} .fullHero__playerArea { grid-column:2 / 4 !important; grid-row:2 !important; align-self:center !important; }
+    }
+    @media (max-width: 899px) {
+      ${track} .fullHero__foreground { padding: 20px !important; }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      ${track} { background: var(--tempo-card-bg) !important; }
+    }
+    ${track} .fullHero__playerArea { padding: 12px !important; }
+      ${embedded} section[aria-label="Track header"] { padding: 16px !important; }
+    }
+    @media (min-width: 561px) and (max-width: 899px) {
+      ${track} .fullHero__foreground {
+        display: grid !important; position: relative !important; box-sizing: border-box !important;
+        grid-template-columns: minmax(0, 1fr) 140px !important;
+        grid-template-rows: auto auto !important; gap: 16px !important; height: auto !important;
+      }
+      ${track} .fullHero__artwork { position: static !important; width: 140px !important; height: 140px !important; grid-column: 2 !important; grid-row: 1 !important; }
+      ${track} .fullHero__artwork :is(.listenArtworkWrapper, .listenArtworkWrapper__artwork, .image, .sc-artwork, .image__full) { width: 100% !important; height: 100% !important; }
+      ${track} .fullHero__title { position: static !important; grid-column: 1 !important; grid-row: 1 !important; width: auto !important; min-width: 0 !important; }
+      ${track} .fullHero__info { position: static !important; grid-column: 1 !important; grid-row: 2 !important; width: auto !important; text-align: left !important; }
+      ${track} .fullHero__playerArea { position: static !important; grid-column: 1 / 3 !important; grid-row: 3 !important; width: 100% !important; box-sizing: border-box !important; }
+    }
+    @media (max-width: 980px) {
+      ${host} .l-listen-wrapper .l-fluid-fixed { grid-template-columns: minmax(0, 1fr) !important; }
+      ${host} .l-listen-wrapper :is(.l-about-main, .l-about-rows, .l-about-row, .l-about-top) { width: 100% !important; box-sizing: border-box !important; }
+      ${host} .l-listen-wrapper :is(.listenEngagement, .listenDetails) { width: 100% !important; }
+    }
+  `;
+}
+
+// Rules for the embedded document must stay out of the parent selector
+// index. Otherwise replacing the elapsed-time spans also invalidates the
+// page's icons, comment rows and profile panels on every second of playback.
+function buildFrameDetails(embedded, hero, content) {
+  const slider = `${embedded} [role="slider"]:has(> svg > defs > [id^="waveform-progress-"])`;
+  const bars = `${slider} > svg`;
+  const metrics = `${embedded} aside .MuiBox-root:has(> :nth-child(3):last-child):has(.MuiTypography-h2 + .MuiTypography-micro)`;
+  return `
+    /* Keep the native midpoint and pointer coordinates. 5/7 of the slot
+       puts the mask's 70% line at 50% of the original slider height. */
+    ${bars} {
+      height:71.42857% !important;
+      ${waveformMask}
+    }
+    ${bars} > g > g {
+      transform-box:view-box;
+      transform-origin:top;
+      transform:scaleY(1.4);
+    }
+    ${bars} > g > g[fill]:nth-child(n+3) {
+      transform-origin:bottom;
+      transform:scaleY(.6);
+    }
+    /* Close WebI's old 1 px gaps before applying the common mask.
+       Leave the two clip rectangles and the fractional progress bar intact. */
+    ${bars} > g > g[fill] > rect { width:3px; }
+    ${bars} g[fill] { fill:var(--tempo-revamp-ink) !important; fill-opacity:.72; }
+    ${bars} g[clip-path*="-played"], ${bars} g > rect[fill] {
+      fill:var(--tempo-revamp-accent) !important; fill-opacity:1;
+    }
+    ${slider} > [role="presentation"]:first-of-type {
+      background-color:var(--tempo-revamp-hairline) !important;
+    }
+    ${slider} > [role="presentation"] + [role="presentation"] {
+      background-color:var(--tempo-revamp-accent) !important;
+    }
+    ${metrics} {
+      display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+      gap:0 !important; padding:4px; border-radius:14px;
+      background:linear-gradient(115deg,color-mix(in srgb,var(--tempo-revamp-accent) 9%,transparent),color-mix(in srgb,var(--tempo-revamp-ink) 4%,transparent));
+      border:1px solid var(--tempo-revamp-hairline);
+    }
+    ${metrics} > *, ${metrics} > a > .MuiStack-root {
+      min-width:0; margin:0 !important; border:0 !important; box-shadow:none !important;
+      border-radius:10px !important; background:transparent !important;
+      font-variant-numeric:tabular-nums; text-decoration:none !important;
+    }
+    ${metrics} > * { position:relative; }
+    ${metrics} > * + *::before {
+      content:""; position:absolute; inset:24% auto 24% 0; width:1px;
+      background:var(--tempo-revamp-hairline-strong); pointer-events:none;
+    }
+    ${metrics} .MuiStack-root { padding:9px 2px !important; align-items:center; gap:4px; }
+    ${metrics} .MuiTypography-h2 {
+      color:var(--tempo-revamp-ink) !important; font-size:clamp(16px,1.5vw,20px) !important;
+      line-height:1.15; font-weight:710;
+    }
+    ${metrics} .MuiTypography-micro {
+      color:var(--tempo-revamp-muted) !important; font-size:11px !important;
+      letter-spacing:.015em !important; text-transform:none !important; line-height:1.25;
+    }
+    ${metrics} > a:is(:hover,:focus-visible) {
+      background:color-mix(in srgb,var(--tempo-revamp-accent) 14%,transparent) !important;
     }
     ${content} ul[aria-label="Comments"] > li { padding-block:14px !important; border-bottom:1px solid var(--tempo-revamp-hairline); }
     ${content} ul[aria-label="Comments"] > li:last-child { border-bottom:0; }
@@ -148,59 +259,10 @@ export function buildTrackDetailCss(ui, host) {
       & .MuiButton-outlined:hover { background:var(--tempo-btn-bg-hover) !important; }
       & .MuiButton-contained:hover { filter:brightness(1.09); }
     }
-    @media (min-width:900px) {
-      ${coverRow} { flex-direction:row-reverse !important; gap:clamp(20px,2.4vw,36px) !important; align-items:center !important; }
-      ${coverRow} > .MuiStack-root:first-child { flex:1; min-width:0; gap:20px !important; }
-      ${coverRow} > .MuiBox-root:last-child {
-        width:clamp(236px,25vw,360px) !important; height:auto !important; aspect-ratio:1; flex:none !important;
-        margin:0 !important; border-radius:16px; overflow:hidden;
-      }
-      ${coverRow} > .MuiBox-root:last-child img { width:100% !important; height:100% !important; object-fit:cover; }
-      ${track} .fullHero__foreground {
-        grid-template-columns:clamp(192px,20vw,316px) minmax(0,1fr) auto !important;
-        grid-template-rows:auto minmax(100px,1fr) !important;
-      }
-      ${track} .fullHero__artwork {
-        grid-column:1 !important; grid-row:1 / 3 !important; aspect-ratio:1; align-self:center;
-        width:100% !important; height:auto !important; overflow:hidden; border-radius:16px;
-      }
-      ${track} .fullHero__artwork :is(.listenArtworkWrapper,.listenArtworkWrapper__artwork,.image,.sc-artwork) {
-        width:100% !important; height:100% !important;
-      }
-      ${track} .fullHero__title { grid-column:2 !important; grid-row:1 !important; min-width:0 !important; }
-      ${track} .fullHero__title .soundTitle__usernameHeroContainer { margin-top:10px !important; }
-      ${track} .fullHero__info { grid-column:3 !important; grid-row:1 !important; }
-      ${track} .fullHero__playerArea { grid-column:2 / 4 !important; grid-row:2 !important; align-self:center !important; }
-    }
     @media (max-width:899px) {
       ${content} { flex-direction:column !important; }
       ${content} > *, ${content} aside[aria-label="Track sidebar"] { width:100% !important; max-width:100% !important; }
       ${hero} h1 { font-size:22px !important; }
-    }
-    @media (max-width: 899px) {
-      ${track} .fullHero__foreground { padding: 20px !important; }
-      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      ${track} { background: var(--tempo-card-bg) !important; }
-    }
-    ${track} .fullHero__playerArea { padding: 12px !important; }
-      ${embedded} section[aria-label="Track header"] { padding: 16px !important; }
-    }
-    @media (min-width: 561px) and (max-width: 899px) {
-      ${track} .fullHero__foreground {
-        display: grid !important; position: relative !important; box-sizing: border-box !important;
-        grid-template-columns: minmax(0, 1fr) 140px !important;
-        grid-template-rows: auto auto !important; gap: 16px !important; height: auto !important;
-      }
-      ${track} .fullHero__artwork { position: static !important; width: 140px !important; height: 140px !important; grid-column: 2 !important; grid-row: 1 !important; }
-      ${track} .fullHero__artwork :is(.listenArtworkWrapper, .listenArtworkWrapper__artwork, .image, .sc-artwork, .image__full) { width: 100% !important; height: 100% !important; }
-      ${track} .fullHero__title { position: static !important; grid-column: 1 !important; grid-row: 1 !important; width: auto !important; min-width: 0 !important; }
-      ${track} .fullHero__info { position: static !important; grid-column: 1 !important; grid-row: 2 !important; width: auto !important; text-align: left !important; }
-      ${track} .fullHero__playerArea { position: static !important; grid-column: 1 / 3 !important; grid-row: 3 !important; width: 100% !important; box-sizing: border-box !important; }
-    }
-    @media (max-width: 980px) {
-      ${host} .l-listen-wrapper .l-fluid-fixed { grid-template-columns: minmax(0, 1fr) !important; }
-      ${host} .l-listen-wrapper :is(.l-about-main, .l-about-rows, .l-about-row, .l-about-top) { width: 100% !important; box-sizing: border-box !important; }
-      ${host} .l-listen-wrapper :is(.listenEngagement, .listenDetails) { width: 100% !important; }
     }
   `;
 }

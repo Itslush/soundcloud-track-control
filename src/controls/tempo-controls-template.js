@@ -94,6 +94,11 @@ export function controlsTemplate({
           aria-controls="tempo-settings"
           aria-expanded="false"
           >${memoryButtonSvg()}</button>
+        <button class="copy-song-link" type="button" aria-label="Copy song link" title="Copy song link">
+          ${iconMarkup(LUCIDE.Link2)}
+          ${iconMarkup(LUCIDE.Check, { cls: 'check' })}
+          ${iconMarkup(LUCIDE.TriangleAlert, { cls: 'warning' })}
+        </button>
         <button
           class="settings-button"
           type="button"

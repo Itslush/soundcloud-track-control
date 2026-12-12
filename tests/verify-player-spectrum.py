@@ -133,7 +133,12 @@ try:
         choose_option(page.locator('#bg-fps-limit'), '30')
         assert page.evaluate("localStorage.getItem('soundcloud.tempo.bgFpsLimit')") == '30'
         page.locator('#shader-aurora').check()
-        page.locator('#shader-global-renderScale').fill('0.6')
+        quality = page.get_by_role('slider', name='Texture quality')
+        quality.fill('2')
+        assert quality.get_attribute('aria-valuetext') == '100%'
+        assert page.evaluate("JSON.parse(localStorage.getItem('soundcloud.tempo.bgShaders')).renderScale") == 2
+        quality.fill('0.6')
+        assert quality.get_attribute('aria-valuetext') == '30%'
         page.locator('#shader-global-audioResponse').fill('0')
         page.locator('#shader-global-visualHeight').fill('0.8')
         page.locator('#shader-global-visualGain').scroll_into_view_if_needed()

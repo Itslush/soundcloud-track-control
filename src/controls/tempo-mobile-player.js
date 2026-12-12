@@ -51,7 +51,8 @@ const style = `
 .touch-caption strong,.touch-caption span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .touch-caption strong { font-size:14px; }
 .touch-caption span { font-size:12px; }
-:host([data-touch-player]) .touch-caption { grid-column:2 / -1; }
+:host([data-touch-player]) .touch-caption { grid-column:2 / -2; }
+:host([data-touch-player]) .copy-song-link { grid-column:5; grid-row:1; justify-self:end; }
 :host([data-touch-player]) .touch-caption strong { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 :host([data-touch-player]) .touch-play { grid-column:3; grid-row:2; }
 :host([data-touch-player]) .touch-next { grid-column:4; grid-row:2; }
@@ -170,6 +171,8 @@ export function createMobilePlayer({
   const volume = adjustments.querySelector('#touch-volume');
   const play = transport.querySelector('.touch-play'),
     expand = transport.querySelector('.touch-expand');
+  const copySong = root.querySelector('.copy-song-link');
+  const memory = root.querySelector('.memory');
   let frame,
     disposed = false,
     touch = false;
@@ -386,6 +389,10 @@ export function createMobilePlayer({
       window.navigator.maxTouchPoints,
       window.screen.height,
     );
+    if (copySong && touch !== geometry.touch) {
+      if (geometry.touch) transport.querySelector('.touch-caption').after(copySong);
+      else memory.after(copySong);
+    }
     touch = geometry.touch;
     pageLayout.update(geometry, touch ? host.offsetHeight : 0);
     host.toggleAttribute('data-touch-player', touch);
@@ -481,6 +488,7 @@ export function createMobilePlayer({
       host.removeAttribute('data-touch-player');
       host.removeAttribute('data-touch-expanded');
       sheet.remove();
+      if (copySong && touch) memory.after(copySong);
       transport.remove();
       adjustments.remove();
     },

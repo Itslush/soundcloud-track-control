@@ -2,6 +2,7 @@ import Bookmark from '../../node_modules/lucide/dist/esm/icons/bookmark.mjs';
 import Check from '../../node_modules/lucide/dist/esm/icons/check.mjs';
 import ChevronDown from '../../node_modules/lucide/dist/esm/icons/chevron-down.mjs';
 import ChevronUp from '../../node_modules/lucide/dist/esm/icons/chevron-up.mjs';
+import Link2 from '../../node_modules/lucide/dist/esm/icons/link-2.mjs';
 import Minus from '../../node_modules/lucide/dist/esm/icons/minus.mjs';
 import Pause from '../../node_modules/lucide/dist/esm/icons/pause.mjs';
 import Pin from '../../node_modules/lucide/dist/esm/icons/pin.mjs';
@@ -68,6 +69,7 @@ export const LUCIDE = {
   Check,
   ChevronDown,
   ChevronUp,
+  Link2,
   Minus,
   Pause,
   Pin,

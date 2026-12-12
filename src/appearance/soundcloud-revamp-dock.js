@@ -318,7 +318,7 @@ export function buildRevampDockCss(lightUi, host) {
           column-gap: 6px !important;
           row-gap: 10px !important;
           min-height: 0 !important;
-          padding: 14px 16px !important;
+          padding: 14px clamp(10px, 50vw - 150px, 16px) !important;
         }
         ${host} .playControls__elements.playControls__elements > .playControls__soundBadge { grid-column: 1 / -1 !important; grid-row: 1 !important; padding-right: 0 !important; }
         ${host} .playbackSoundBadge__avatar { width: 52px !important; height: 52px !important; border-radius: 10px !important; }

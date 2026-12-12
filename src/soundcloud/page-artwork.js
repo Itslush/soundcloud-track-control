@@ -2,6 +2,7 @@ import { artworkFilter } from '../appearance/artwork-filter.js';
 
 const trackCardSelector =
   '.playableTile, .sound, .queueItemView, .soundBadge, .trackItem, .compactTrackListItem';
+const heroSelector = '.listenArtworkWrapper, .fullHero__artwork';
 const trackCardTitleSelector =
   'a.playableTile__mainHeading, .playableTile__mainHeading a, a.soundTitle__title, a.queueItemView__title, .queueItemView__title a, a.soundBadge__titleLink, a.trackItem__trackTitle, a.compactTrackListItem__trackTitle, .compactTrackListItem__content a[href]';
 const trackCardArtworkSelector =
@@ -30,6 +31,9 @@ export function createPageArtwork({
   const tracks = new Map();
   const savedRates = new Map();
   const changedTracks = new Set();
+  const addedRoots = new Set();
+  let pagePath;
+  let pruneDetached = false;
   let lastPlayback;
   let artworkDirty = true;
   let artworkFrame = 0;
@@ -70,8 +74,13 @@ export function createPageArtwork({
     }
   }
 
-  function collectArtworkTargets(page, targets, heroTargets) {
-    for (const link of page.querySelectorAll('a[href]')) {
+  function includingRoot(root, selector) {
+    const children = root.querySelectorAll(selector);
+    return root.matches?.(selector) ? [root, ...children] : children;
+  }
+
+  function collectCards(page, targets) {
+    for (const link of includingRoot(page, 'a[href]')) {
       if (link.closest('.playControls')) {
         continue;
       }
@@ -92,7 +101,7 @@ export function createPageArtwork({
       targets.set(artwork, key);
     }
     const playlistTrackKeys = new Set();
-    for (const card of page.querySelectorAll(trackCardSelector)) {
+    for (const card of includingRoot(page, trackCardSelector)) {
       const key = cardTrack(card, parseTrackKey);
       if (key && card.matches('.trackItem')) {
         playlistTrackKeys.add(key);
@@ -102,6 +111,11 @@ export function createPageArtwork({
         targets.set(artwork, key);
       }
     }
+    return playlistTrackKeys;
+  }
+
+  function collectArtworkTargets(page, targets, heroTargets) {
+    const playlistTrackKeys = collectCards(page, targets);
     const pageKey =
       page === document
         ? parseTrackKey(location.href)
@@ -178,21 +192,7 @@ export function createPageArtwork({
     }
   }
 
-  function collectPageArtwork() {
-    const targets = new Map();
-    const heroTargets = new Map();
-    for (const page of [document, ...(readEmbeddedPages()?.documents() || [])])
-      collectArtworkTargets(page, targets, heroTargets);
-    for (const [artwork, entry] of pageArtwork) {
-      if (targets.get(artwork) !== entry.key) {
-        clearHue(entry);
-        entry.badge?.remove();
-        if (entry.positioned) {
-          artwork.classList.remove('soundcloud-tempo-page-position');
-        }
-        pageArtwork.delete(artwork);
-      }
-    }
+  function addArtwork(targets) {
     for (const [artwork, key] of targets) {
       if (!pageArtwork.has(artwork)) {
         artwork.classList.remove('soundcloud-tempo-page-position');
@@ -201,9 +201,39 @@ export function createPageArtwork({
             ':scope > .soundcloud-tempo-page-indicator, :scope > .soundcloud-tempo-page-hue',
           )
           .forEach((badge) => badge.remove());
-        pageArtwork.set(artwork, { key, badge: null, positioned: false });
+        const entry = { key, badge: null, positioned: false };
+        pageArtwork.set(artwork, entry);
+        if (!tracks.has(key)) tracks.set(key, new Map());
+        tracks.get(key).set(artwork, entry);
+        changedTracks.add(key);
       }
     }
+  }
+
+  function removeArtwork(artwork, entry) {
+    clearHue(entry);
+    entry.badge?.remove();
+    if (entry.positioned) artwork.classList.remove('soundcloud-tempo-page-position');
+    pageArtwork.delete(artwork);
+    const covers = tracks.get(entry.key);
+    covers.delete(artwork);
+    if (!covers.size) {
+      tracks.delete(entry.key);
+      savedRates.delete(entry.key);
+    }
+  }
+
+  function collectPageArtwork() {
+    pagePath = location.pathname;
+    const targets = new Map();
+    const heroTargets = new Map();
+    for (const page of [document, ...(readEmbeddedPages()?.documents() || [])])
+      collectArtworkTargets(page, targets, heroTargets);
+    for (const [artwork, entry] of pageArtwork) {
+      if (targets.get(artwork) !== entry.key) removeArtwork(artwork, entry);
+      else entry.small = undefined;
+    }
+    addArtwork(targets);
     for (const [artwork, entry] of playlistHeroes) {
       if (!heroTargets.has(artwork)) {
         clearHue(entry);
@@ -218,13 +248,42 @@ export function createPageArtwork({
       if (existing) existing.keys = keys;
       else playlistHeroes.set(artwork, { keys, positioned: false });
     }
-    tracks.clear();
     savedRates.clear();
-    for (const [artwork, entry] of pageArtwork) {
-      entry.small = undefined;
-      if (!tracks.has(entry.key)) tracks.set(entry.key, new Map());
-      tracks.get(entry.key).set(artwork, entry);
+  }
+
+  // Independent list rows can be indexed locally. Changes to existing cards or
+  // playlist membership need the full pass to re-resolve links and hero art.
+  function markDirty(records) {
+    if (artworkDirty) return;
+    if (!records || document.hidden || location.pathname !== pagePath) {
+      artworkDirty = true;
+      addedRoots.clear();
+      return;
     }
+    const shared = `${heroSelector}, .trackItem`;
+    for (const { target, type, addedNodes, removedNodes } of records) {
+      if (target.closest?.('.playControls__timeline')) continue;
+      if (type === 'attributes' || target.closest?.(`a, ${trackCardSelector}, ${heroSelector}`))
+        return markDirty();
+      for (const node of [...addedNodes, ...removedNodes]) {
+        if (node.nodeType !== 1) continue;
+        if (node.matches(shared) || node.querySelector(shared)) return markDirty();
+        if (node.isConnected) addedRoots.add(node);
+        else pruneDetached = true;
+      }
+    }
+  }
+
+  function collectChangedRows() {
+    if (pruneDetached) {
+      for (const [artwork, entry] of pageArtwork)
+        if (!artwork.isConnected) removeArtwork(artwork, entry);
+    }
+    if (!addedRoots.size) return;
+    const targets = new Map();
+    for (const root of addedRoots)
+      if (root.isConnected) collectCards(root, targets);
+    addArtwork(targets);
   }
 
   function renderPageArtwork(full) {
@@ -261,6 +320,26 @@ export function createPageArtwork({
       preserve,
       failed: Boolean(failure),
     };
+    // Measure visible badges before adding any of them to the DOM.
+    const activeKey = !failure && rate !== 1 ? trackKey : '';
+    for (const [artwork, entry] of targets) {
+      if (!artwork.isConnected) {
+        removeArtwork(artwork, entry);
+        continue;
+      }
+      if (!savedRates.has(entry.key))
+        savedRates.set(entry.key, readSavedRate(entry.key));
+      const value = entry.key === activeKey ? rate : savedRates.get(entry.key);
+      if (value === null || value === 1) continue;
+      if (entry.small === undefined) {
+        const width = artwork.getBoundingClientRect().width;
+        entry.small = String(width > 0 && width <= 48);
+      }
+      if (!entry.badge?.isConnected && !entry.positioned)
+        entry.positioned =
+          artwork.ownerDocument.defaultView.getComputedStyle(artwork)
+            .position === 'static';
+    }
     const activeHue =
       trackKey && !failure ? artworkFilter(rate, shift, preserve) : '';
     if (full || playbackChanged) {
@@ -273,20 +352,13 @@ export function createPageArtwork({
       }
     }
     for (const [artwork, entry] of targets) {
-      if (!artwork.isConnected) {
-        pageArtwork.delete(artwork);
-        tracks.get(entry.key)?.delete(artwork);
-        continue;
-      }
+      if (!artwork.isConnected) continue;
       applyHue(artwork, entry, entry.key === trackKey ? activeHue : '');
-      if (!savedRates.has(entry.key)) {
-        savedRates.set(entry.key, readSavedRate(entry.key));
-      }
       const stored = savedRates.get(entry.key);
-      const active = entry.key === trackKey && rate !== 1 && !failure;
+      const active = entry.key === activeKey;
       const value = active ? rate : stored;
       if (value === null || value === 1) {
-        if (entry.badge) {
+        if (entry.badge && !entry.badge.hidden) {
           entry.badge.hidden = true;
         }
         continue;
@@ -349,9 +421,6 @@ export function createPageArtwork({
           </style>
           ${tempoLogo()}
         `;
-        entry.positioned ||=
-          artwork.ownerDocument.defaultView.getComputedStyle(artwork)
-            .position === 'static';
         if (entry.positioned) {
           artwork.classList.add('soundcloud-tempo-page-position');
         }
@@ -366,10 +435,6 @@ export function createPageArtwork({
       }
       if (entry.badge.dataset.active !== String(active)) {
         entry.badge.dataset.active = String(active);
-      }
-      if (entry.small === undefined) {
-        const width = artwork.getBoundingClientRect().width;
-        entry.small = String(width > 0 && width <= 48);
       }
       if (entry.badge.dataset.small !== entry.small) {
         entry.badge.dataset.small = entry.small;
@@ -389,7 +454,9 @@ export function createPageArtwork({
       if (full) {
         artworkDirty = false;
         collectPageArtwork();
-      }
+      } else collectChangedRows();
+      addedRoots.clear();
+      pruneDetached = false;
       renderPageArtwork(full);
     });
   }
@@ -419,8 +486,6 @@ export function createPageArtwork({
   return {
     schedule: schedulePageArtwork,
     refreshSaved,
-    markDirty() {
-      artworkDirty = true;
-    },
+    markDirty,
   };
 }

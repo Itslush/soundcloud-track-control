@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.3.4
+
+- Restored Copy song link in the player, including the small-screen layout and Latest previews. Play and pause buttons across SoundCloud now use the player's icons.
+- Matched the song waveform to the artist page. Track stats share one themed panel, and the theme recovers when SoundCloud replaces its page styles. If the track controls are still loading after 15 seconds, Retry track details reloads the song view and keeps the player running.
+- Adjust Texture quality in Appearance from 25% to 100% of display resolution with WebGL, up to 4096 pixels per side. The default is 50%. Backgrounds ease to 30 FPS while scrolling and return to your chosen limit afterward.
+- Kept precision scrolling native and cut the work needed to load new covers in long lists. Simplified the Latest heading and kept Show all visible at smaller widths.
+- Reduced stutter during playback and scrolling. Updating the player clock used to make Edge recalculate styles across the page every second. The track, playlist and Messages layouts now limit that work to a smaller part of the page.
+
 ## 1.4.3.3
 
 - Scroll comments behind the floating player and bring the final reply fully above it. Artist cards in comments now follow your theme. Site & language sits just above the sidebar divider.

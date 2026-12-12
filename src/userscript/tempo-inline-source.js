@@ -951,7 +951,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   });
   observeHostMutations({
     document, readControl: () => ui?.host, isAudio, apply,
-    markDirty: () => pageArtwork.markDirty(), scheduleRefresh,
+    markDirty: pageArtwork.markDirty, scheduleRefresh,
   });
   window.addEventListener('storage', (event) => extras?.handleStorage(event));
   window.addEventListener('resize', syncTheme);

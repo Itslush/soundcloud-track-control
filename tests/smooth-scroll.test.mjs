@@ -83,6 +83,26 @@ test('createSmoothScroll glides discrete mouse wheel ticks and stops cleanly wit
   assert.equal(win.listenerCount(), 0);
 });
 
+test('precision gestures keep native momentum and cancel outstanding wheel easing', () => {
+  const win = makeMockWindow();
+  const dispose = createSmoothScroll(win);
+  const event = (deltaY, timeStamp) => {
+    let prevented = false;
+    win.emit('wheel', {
+      target:win.document.body, deltaY, deltaMode:0, timeStamp, deltaX:0,
+      preventDefault() { prevented = true; },
+    });
+    return prevented;
+  };
+  assert.equal(event(120,1),true);
+  win.flushFrame(16);
+  assert.equal(event(9.5,20),false);
+  assert.equal(win.pendingFrames(),0);
+  assert.equal(event(55,32),false);
+  assert.equal(event(120,160),true);
+  dispose();
+});
+
 test('createSmoothScroll yields to accessibility settings, zoom, and horizontal gestures while gliding inner scrollers', () => {
   const forcedWin = makeMockWindow({ reducedMotion: true });
   const disposeForced = createSmoothScroll(forcedWin);

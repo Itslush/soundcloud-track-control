@@ -13,7 +13,12 @@ export function observeHostMutations({ document, readControl, isAudio, apply, ma
         continue;
       }
       if (node.matches(ownedNodes)) {
-        if (!node.isConnected && mutation.target.isConnected) return true;
+        if (!node.isConnected && mutation.target.isConnected) {
+          // A cloned cover's inert badge may have already been replaced.
+          if (node.classList?.contains('soundcloud-tempo-page-indicator') &&
+              mutation.target.querySelector(':scope > .soundcloud-tempo-page-indicator')) continue;
+          return true;
+        }
         continue;
       }
       if (node.matches(relevantNodes) || node.querySelector(relevantNodes)) return true;
@@ -29,7 +34,7 @@ export function observeHostMutations({ document, readControl, isAudio, apply, ma
         else node.querySelectorAll('audio').forEach(apply);
       }
     }
-    markDirty();
+    markDirty(mutations);
     scheduleRefresh();
   }).observe(document, {
     childList: true,

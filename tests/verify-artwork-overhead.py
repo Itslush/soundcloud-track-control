@@ -7,7 +7,7 @@ from userscript_fixture import ROOT, browser_options
 
 source = subprocess.check_output(
     [os.environ.get('NODE', 'node'), '-p',
-     "require('./tests/module-fixture.cjs')(['soundcloud/page-artwork.js'])"],
+     "require('./tests/module-fixture.cjs')(['soundcloud/page-artwork.js','soundcloud/host-mutations.js'])"],
     cwd=ROOT, text=True, encoding='utf-8',
 )
 
@@ -110,7 +110,38 @@ with sync_playwright() as p:
           check(Object.values(counters).every(value => value === 0), snapshot());
           saved.set(key(10), .9); artwork.refreshSaved(); await flush();
           check(badge(10).title === 'Saved tempo 0.9×', badge(10).title);
-          return {count, initial, tempoUpdates, savedUpdate, resized};
+          observeHostMutations({
+            document, readControl: () => null, isAudio: () => false, apply: () => {},
+            markDirty: artwork.markDirty, scheduleRefresh: artwork.schedule,
+          });
+          const settle = async () => { await Promise.resolve(); await flush(); };
+          reset();
+          const duplicate = main.firstElementChild.cloneNode(true);
+          const fresh = document.createElement('div');
+          fresh.className = 'playableTile';
+          fresh.innerHTML = `<a class="playableTile__mainHeading" href="${key(count)}">New</a>
+            <div class="playableTile__artwork"><div class="image" data-test-artwork style="width:32px"></div></div>`;
+          const nested = main.firstElementChild.cloneNode(true);
+          const batch = document.createElement('section');
+          batch.append(nested);
+          saved.set(key(count), .75);
+          main.append(duplicate, fresh, batch);
+          await settle();
+          const appended = snapshot();
+          check(appended.documentScans === 0 && appended.savedReads === 1 && appended.geometryReads === 3, appended);
+          const marker = '.soundcloud-tempo-page-indicator';
+          check(duplicate.querySelectorAll(marker).length === 1 && nested.querySelector(marker).shadowRoot, 'Duplicate badge');
+          const freshBadge = fresh.querySelector(marker);
+          check(freshBadge.title === 'Saved tempo 0.75×' && freshBadge.dataset.small === 'true', 'New card');
+          reset();
+          fresh.remove(); batch.remove(); await settle();
+          check(!fresh.contains(freshBadge) && !nested.querySelector(marker), 'Detached cards retained their badges');
+          check(Object.values(counters).every(value => value === 0), snapshot());
+          duplicate.setAttribute('href', key(1)); await settle();
+          check(duplicate.querySelector(marker).dataset.active === 'true', 'Recycled link did not update');
+          duplicate.setAttribute('href', '/artist/sets/example'); await settle();
+          check(!duplicate.querySelector(marker), 'Recycled link kept a stale badge');
+          return {count, initial, tempoUpdates, savedUpdate, resized, appended};
         }''', count)
         assert errors == [], errors
         results.append(report)

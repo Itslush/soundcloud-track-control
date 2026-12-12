@@ -24,7 +24,7 @@ export const controlsStyle = `
 
         .controls {
           display: grid;
-          grid-template-columns: 56px 18px minmax(0, 1fr) 100px 28px 28px;
+          grid-template-columns: 56px 18px minmax(0, 1fr) 100px repeat(3, 28px);
           align-items: center;
           gap: 4px;
           width: 100%;
@@ -34,7 +34,7 @@ export const controlsStyle = `
           contain: style;
         }
 
-        .controls.hide-key { grid-template-columns: 56px 18px minmax(0, 1fr) 28px 28px; }
+        .controls.hide-key { grid-template-columns: 56px 18px minmax(0, 1fr) repeat(3, 28px); }
 
         button,
         input,
@@ -93,10 +93,11 @@ export const controlsStyle = `
           transform: translateY(var(--tempo-rail-offset, 0px));
         }
         .controls:has(.slider-wrap:not([data-style='slider'])) {
-          grid-template-columns: 56px 18px 32px 100px 28px 28px;
+          grid-template-columns: 56px 18px 32px 100px repeat(3, 28px);
+          justify-content: end;
         }
         .controls.hide-key:has(.slider-wrap:not([data-style='slider'])) {
-          grid-template-columns: 56px 18px 32px 28px 28px;
+          grid-template-columns: 56px 18px 32px repeat(3, 28px);
         }
         .quick-key {
           position: relative;
@@ -123,11 +124,11 @@ export const controlsStyle = `
           background: color-mix(in srgb, var(--tempo-fg) 14%, transparent);
           pointer-events: none;
         }
-        @media (max-width: 340px) {
-          .controls { grid-template-columns: 48px 18px minmax(24px, 1fr) 92px 26px 26px; gap: 2px; }
-          .controls:has(.slider-wrap:not([data-style='slider'])) { grid-template-columns: 48px 18px 32px 92px 26px 26px; }
-          .controls.hide-key { grid-template-columns: 48px 18px minmax(24px, 1fr) 26px 26px; }
-          .controls.hide-key:has(.slider-wrap:not([data-style='slider'])) { grid-template-columns: 48px 18px 32px 26px 26px; }
+        @media (max-width: 375px) {
+          .controls { grid-template-columns: 48px 18px minmax(32px, 1fr) 92px repeat(3, 24px); gap: 2px; }
+          .controls:has(.slider-wrap:not([data-style='slider'])) { grid-template-columns: 48px 18px 32px 92px repeat(3, 24px); }
+          .controls.hide-key { grid-template-columns: 48px 18px minmax(32px, 1fr) repeat(3, 24px); }
+          .controls.hide-key:has(.slider-wrap:not([data-style='slider'])) { grid-template-columns: 48px 18px 32px repeat(3, 24px); }
           .field { padding: 0 3px 0 2px; }
           .field #rate-number { width: 32px; padding: 0; }
           .quick-key { grid-template-columns: 35px 13px 20px; gap: 3px; padding: 0 0 0 2px; }
@@ -817,19 +818,18 @@ export const controlsStyle = `
         }
 
         @media (max-width: 960px) {
-          .controls { gap: 4px; }
           :host {
             flex-basis: var(--tempo-compact-width, 292px) !important;
             min-width: var(--tempo-compact-width, 292px) !important;
           }
         }
 
-        @media (max-width: 340px) {
+        @media (max-width: 408px) {
           :host { min-width: 0 !important; flex-basis: 100% !important; }
-          .controls { gap: 2px; }
+        }
+        @media (max-width: 375px) {
           .steppers { margin-left: -2px; }
           #vertical-toggle { width: 26px; height: 26px; margin: 3px auto; }
-          .memory, .settings-button { width: 26px; height: 26px; }
         }
 
         input::selection {
@@ -848,8 +848,8 @@ export const controlsStyle = `
 .quick-key .tempo-number-arrows button:hover:not(:disabled){color:var(--tempo-accent);background:color-mix(in srgb,var(--tempo-fg) 8%,transparent)}
 .quick-key .tempo-number-arrows svg{stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .quick-key .key-unit{grid-column:2;grid-row:1;text-align:center}
-@media (max-width: 340px){.quick-key .tempo-number input{width:35px;padding:0 2px 0 3px}.quick-key .tempo-number-arrows{width:20px}}
-.field:hover:not(:focus-within),.field:has(+ .steppers:hover):not(:focus-within),.field:hover:not(:focus-within) + .steppers:not(:focus-within),.steppers:hover:not(:focus-within),.quick-key:hover:not(:focus-within),#vertical-toggle:hover,.memory:hover,.settings-button:hover{border-color:color-mix(in srgb,var(--tempo-fg) 30%,transparent)}
+@media (max-width: 375px){.quick-key .tempo-number input{width:35px;padding:0 2px 0 3px}.quick-key .tempo-number-arrows{width:20px}}
+.field:hover:not(:focus-within),.field:has(+ .steppers:hover):not(:focus-within),.field:hover:not(:focus-within) + .steppers:not(:focus-within),.steppers:hover:not(:focus-within),.quick-key:hover:not(:focus-within),#vertical-toggle:hover,.controls > button:hover{border-color:color-mix(in srgb,var(--tempo-fg) 30%,transparent)}
 .field:focus-within,.field:has(+ .steppers:focus-within){border-color:var(--tempo-accent)}
 .field:focus-within + .steppers,.steppers:focus-within{border-color:var(--tempo-accent);border-left-color:color-mix(in srgb,var(--tempo-accent) 45%,transparent)}
 .quick-key:focus-within{border-color:var(--tempo-accent)}
@@ -864,8 +864,7 @@ export const controlsStyle = `
 .quick-key{white-space:nowrap}
 
 
-        .memory,
-        .settings-button {
+        .controls > button {
           display: grid;
           place-items: center;
           width: 28px;
@@ -875,17 +874,15 @@ export const controlsStyle = `
           border-radius: 7px;
           background: transparent;
         }
-        @media (max-width: 340px) {
-          .memory, .settings-button { width: 26px; height: 26px; }
+        @media (max-width: 375px) {
+          .controls > button { width: 24px; height: 26px; }
         }
 
-        .memory:hover,
-        .settings-button:hover {
+        .controls > button:hover:not(:disabled) {
           background: color-mix(in srgb, var(--tempo-fg) 8%, transparent);
         }
 
-        .memory svg,
-        .settings-button svg {
+        .controls > button svg {
           width: 15px;
           height: 15px;
           fill: none;
@@ -895,6 +892,12 @@ export const controlsStyle = `
           stroke-linejoin: round;
         }
 
+        .copy-song-link :is(.check, .warning),
+        .copy-song-link[data-feedback] svg:first-child { display: none; }
+        .copy-song-link[data-feedback='copied'] .check,
+        .copy-song-link[data-feedback='error'] .warning { display: block; }
+
+        .copy-song-link[data-feedback],
         .memory[aria-pressed='true'] {
           color: var(--tempo-accent-ink, var(--tempo-accent));
         }
@@ -924,7 +927,7 @@ export const controlsStyle = `
           display: none;
         }
 
-        .memory:disabled {
+        .controls > button:disabled {
           opacity: 0.4;
           cursor: not-allowed;
         }

@@ -56,8 +56,8 @@ window.webpackJsonp.push = function(packet) {
 html = fixture.replace('</main>', markup + '</main>')
 embedded = """
 <section aria-label="Track header">
-  <div role="slider" aria-valuenow="5" onclick="this.setAttribute('aria-valuenow','15')">
-    <svg width="200" height="100" aria-hidden="true">
+  <div role="slider" style="height:130px;width:200px" aria-valuenow="5" onclick="this.setAttribute('aria-valuenow','15')">
+    <svg viewBox="0 0 200 100" preserveAspectRatio="none" style="width:100%;height:100%" aria-hidden="true">
       <defs>
         <clipPath id="waveform-progress-1-played"><rect width="50" height="100"/></clipPath>
         <clipPath id="waveform-progress-1-unplayed"><rect x="50" width="150" height="100"/></clipPath>
@@ -65,11 +65,12 @@ embedded = """
       <g>
         <g fill="#ccc" clip-path="url(#waveform-progress-1-unplayed)"><rect x="120" y="12" width="2" height="38"/></g>
         <g fill="#fff" clip-path="url(#waveform-progress-1-played)"><rect x="4" y="12" width="2" height="38"/></g>
+        <g fill="#333"><rect x="4" y="50" width="2" height="38"/></g>
         <g opacity=".4"><rect x="48" y="12" width="2" height="38" fill="#fff"/></g>
       </g>
     </svg>
-    <time>0:05</time>
   </div>
+  <time>0:05</time>
   <button aria-label="Comment"><svg width="24" height="24"><g fill="#abc"><rect width="24" height="24"/></g></svg></button>
 </section>
 """
@@ -118,12 +119,24 @@ with sync_playwright() as pw:
     expect(slider.locator('g[opacity] rect')).to_have_css('fill', 'rgb(228, 132, 217)')
     expect(slider.locator('g[clip-path*="-unplayed"]')).to_have_css('fill', 'rgb(18, 52, 86)')
     expect(frame.locator('button svg g')).to_have_css('fill', 'rgb(170, 187, 204)')
-    assert slider.locator('svg').evaluate('e => getComputedStyle(e).maskImage !== "none"')
+    mask = page.locator('.waveform__scene canvas').first.evaluate('e => getComputedStyle(e).maskImage')
+    assert mask != 'none'
+    assert slider.locator('svg').evaluate('e => getComputedStyle(e).maskImage') == mask
+    assert abs(slider.locator('svg').bounding_box()['height'] * .7 - 65) < .1
+    assert played.locator('rect').bounding_box()['width'] == 3
+    assert slider.locator('defs rect').first.get_attribute('width') == '50'
+    # SoundCloud hydration can discard root attributes after the frame is ready.
+    body.evaluate("""e => {
+      e.ownerDocument.documentElement.removeAttribute('data-tempo-ui');
+      e.ownerDocument.documentElement.removeAttribute('data-tempo-embedded');
+    }""")
+    expect(body).to_have_count(1)
+    assert slider.locator('svg').evaluate('e => getComputedStyle(e).maskImage') == mask
     body.evaluate("e => e.style.setProperty('--tempo-revamp-accent', '#ff7700', 'important')")
     expect(played).to_have_css('fill', 'rgb(255, 119, 0)')
     slider.click(position={'x':120, 'y':28})
     expect(slider).to_have_attribute('aria-valuenow', '15')
-    expect(slider.locator('time')).to_have_text('0:05')
+    expect(frame.locator('time')).to_have_text('0:05')
     page.locator('#track').evaluate('e => e.remove()')
     page.evaluate("""() => {
       const key = 'soundcloud.tempo.uiRevamp';

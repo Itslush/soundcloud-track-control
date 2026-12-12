@@ -9,6 +9,7 @@ export function createSmoothScroll(win = window, allowed) {
   const states = new Map();
   let rafId = 0;
   let lastTime = 0;
+  let preciseUntil = 0;
 
   function stop() {
     if (rafId) win.cancelAnimationFrame(rafId);
@@ -24,7 +25,7 @@ export function createSmoothScroll(win = window, allowed) {
       ? Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
       : 1 / 60;
     lastTime = now;
-    const alpha = 1 - Math.exp(-12 * dt);
+    const alpha = 1 - Math.exp(-16 * dt);
     for (const [element, state] of states) {
       if (element !== win && element.isConnected === false) {
         states.delete(element);
@@ -124,7 +125,9 @@ export function createSmoothScroll(win = window, allowed) {
         );
     let state = states.get(element);
     const current = element === win ? win.scrollY || 0 : element.scrollTop;
-    if (!state || Math.abs(current - state.current) > 1.5) {
+    // Reverse from the visible position, without fighting leftover momentum.
+    if (!state || Math.abs(current - state.current) > 1.5 ||
+        (state.target - current) * dy < 0) {
       state = { current, target: current };
       states.set(element, state);
     }
@@ -149,6 +152,16 @@ export function createSmoothScroll(win = window, allowed) {
     if (event.deltaMode === 1) dy *= 36;
     else if (event.deltaMode === 2) dy *= win.innerHeight * 0.85;
     if (!dy || Math.abs(event.deltaX) >= Math.abs(dy)) return;
+    // Precision devices already supply momentum in a stream of pixel deltas.
+    // Let the browser composite those gestures without a second easing curve.
+    if (event.deltaMode === 0) {
+      const now = event.timeStamp || 0;
+      if (Math.abs(dy) < 40 || !Number.isInteger(dy) || now < preciseUntil) {
+        preciseUntil = now + 90;
+        if (rafId) stop();
+        return;
+      }
+    }
     const path = pathFor(event);
     if (
       path.some(

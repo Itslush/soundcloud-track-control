@@ -631,19 +631,6 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         color: var(--tempo-revamp-muted) !important;
         padding: 0 !important;
       }
-      ${host} :is(.fullHero__playButton .sc-button-play, .soundTitle__playButton .sc-button-play, .systemPlaylistHero__titleButton .sc-button-play) {
-        background: var(--tempo-revamp-accent) !important;
-        color: var(--tempo-revamp-accent-fg) !important;
-        border-radius: 999px !important;
-        box-shadow: 0 4px 14px rgb(0 0 0 / 28%) !important;
-        transition: transform 140ms var(--tempo-revamp-ease), opacity 140ms var(--tempo-revamp-ease);
-      }
-      ${host} :is(.fullHero__playButton .sc-button-play, .soundTitle__playButton .sc-button-play, .systemPlaylistHero__titleButton .sc-button-play) svg :is(path, rect, polygon) {
-        fill: var(--tempo-revamp-accent-fg) !important;
-      }
-      @media (hover: hover) and (pointer: fine) {
-        ${host} :is(.fullHero__playButton .sc-button-play, .soundTitle__playButton .sc-button-play, .systemPlaylistHero__titleButton .sc-button-play):hover { transform: scale(1.05); }
-      }
       ${lightUi} :is(.fullHero__waveform, .sound__waveform) .waveform__layer canvas:first-child { filter: invert(1) brightness(0.72) contrast(1.25); }
       ${lightUi} .visualSound__wrapper .sound__waveform .waveform__layer canvas { filter: none; }
       ${host} :is(.fullHero__tag, .sc-tag, .sc-tag-small) {

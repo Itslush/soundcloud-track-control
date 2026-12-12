@@ -54,7 +54,7 @@ try:
           if (draws.length || callbacks.size !== 1) throw new Error('Drew before link completion');
           complete = true;
           run(72);
-          if (draws.length !== 1 || callbacks.size || canvas.width !== 320) throw new Error('Static shader never appeared');
+          if (draws.length !== 1 || callbacks.size || canvas.width !== 360) throw new Error('Static shader never appeared');
           instance.setAnimate(true);
           instance.setConfig(config);
           let before = run(100), beforeSize = [canvas.width,canvas.height];
@@ -78,6 +78,16 @@ try:
             for (let frame=0;frame<360;frame++) run(190000+limit*10000+frame*1000/360);
             if (draws.length-start !== (limit||360)) throw new Error('fps '+limit+' drew '+(draws.length-start));
           }
+          instance.setConfig({...config,renderScale:2});
+          if (canvas.width !== 1440 || canvas.height !== 900) throw new Error('Display quality unavailable');
+          const startDraws = draws.length;
+          const startTime = performance.now();
+          document.dispatchEvent(new Event('scroll'));
+          for(let i=0;i<16;i++) run(startTime + i*8);
+          if (draws.length-startDraws !== 4) throw new Error('Scroll frame budget missed');
+          const resumeDraws = draws.length;
+          for(let i=0;i<16;i++) run(startTime + 250 + i*8);
+          if (draws.length-resumeDraws !== 16 || canvas.width !== 1440) throw new Error('Scroll quality or resume lost');
           const sameCanvas = canvas === document.querySelector('.soundcloud-tempo-oil canvas');
           canvas.dispatchEvent(new Event('webglcontextlost', {cancelable:true}));
           instance.setAnimate(true);
@@ -97,7 +107,7 @@ try:
           return {before,afterSeek,afterTheme,afterConfig,afterResponse,beforeSize,smallSize,sameCanvas,stopped,restored,remaining:callbacks.size};
         }''')
         assert result['sameCanvas'] and result['stopped'] and result['restored'] and result['remaining'] == 0
-        assert result['beforeSize'] == [640, 400] and result['smallSize'] == [320, 200], result
+        assert result['beforeSize'] == [720, 450] and result['smallSize'] == [360, 225], result
         assert .4 < result['afterSeek']['u_bass'] < .46, result['afterSeek']
         assert 0 < result['afterTheme']['u_accent'][2] < .1, result['afterTheme']['u_accent']
         assert result['afterConfig']['u_bass'] == 0 and result['afterConfig']['u_beat'] == 0
