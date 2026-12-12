@@ -16,6 +16,28 @@ const allowedKeys = (object, keys) =>
   !Array.isArray(object) &&
   Object.keys(object).every((key) => keys.includes(key));
 const hash = (value) => createHash('sha256').update(value).digest('hex');
+const avatarUrl =
+  /^https:\/\/i[0-9]+\.sndcdn\.com\/avatars-[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/;
+
+// The byline is self-attributed. Only the hashed voter token controls a preset.
+function publicAuthor(value) {
+  if (!allowedKeys(value, ['handle', 'name', 'avatar'])) return null;
+  const { handle, name, avatar } = value;
+  if (
+    typeof handle !== 'string' ||
+    !/^[A-Za-z0-9_-]{1,64}$/.test(handle) ||
+    typeof name !== 'string' ||
+    !name.trim() ||
+    name.length > 80 ||
+    /[<>\p{Cc}\p{Cs}\p{Bidi_Control}]/u.test(name) ||
+    (avatar !== undefined &&
+      (typeof avatar !== 'string' ||
+        avatar.length > 300 ||
+        !avatarUrl.test(avatar)))
+  )
+    return null;
+  return { handle, name: name.trim(), avatar };
+}
 
 function cleanProfile(value) {
   if (
@@ -90,16 +112,24 @@ export function createPresetHandler({
   mkdirSync(stateDirectory, { recursive: true });
   const db = new DatabaseSync(path.join(stateDirectory, 'presets.sqlite'));
   db.exec(`PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;
-    CREATE TABLE IF NOT EXISTS presets (id INTEGER PRIMARY KEY AUTOINCREMENT, track TEXT NOT NULL, owner TEXT NOT NULL, profile TEXT NOT NULL, canonical TEXT NOT NULL, UNIQUE(track, owner), UNIQUE(track, canonical));
+    CREATE TABLE IF NOT EXISTS presets (id INTEGER PRIMARY KEY AUTOINCREMENT, track TEXT NOT NULL, owner TEXT NOT NULL, profile TEXT NOT NULL, canonical TEXT NOT NULL, author TEXT, UNIQUE(track, owner), UNIQUE(track, canonical));
     CREATE INDEX IF NOT EXISTS presets_track ON presets(track);
     CREATE TABLE IF NOT EXISTS votes (preset INTEGER NOT NULL REFERENCES presets(id) ON DELETE CASCADE, voter TEXT NOT NULL, PRIMARY KEY(preset, voter));`);
+  if (
+    !db
+      .prepare(
+        "SELECT 1 FROM pragma_table_info('presets') WHERE name = 'author'",
+      )
+      .get()
+  )
+    db.exec('ALTER TABLE presets ADD COLUMN author TEXT');
   const limits = new Map();
   const count = (sql, ...args) => db.prepare(sql).get(...args).n;
 
   function list(track, voter) {
     const rows = db
       .prepare(
-        `SELECT p.id, p.profile, p.owner = ? AS mine,
+        `SELECT p.id, p.profile, p.author, p.owner = ? AS mine,
       (SELECT count(*) FROM votes WHERE preset = p.id) AS votes,
       EXISTS(SELECT 1 FROM votes WHERE preset = p.id AND voter = ?) AS voted
       FROM presets p WHERE p.track = ? ORDER BY votes DESC, p.id DESC LIMIT 8`,
@@ -108,7 +138,7 @@ export function createPresetHandler({
     if (voter && !rows.some((row) => row.mine)) {
       const own = db
         .prepare(
-          `SELECT p.id, p.profile, 1 AS mine,
+          `SELECT p.id, p.profile, p.author, 1 AS mine,
         (SELECT count(*) FROM votes WHERE preset = p.id) AS votes,
         EXISTS(SELECT 1 FROM votes WHERE preset = p.id AND voter = ?) AS voted
         FROM presets p WHERE p.track = ? AND p.owner = ?`,
@@ -117,9 +147,11 @@ export function createPresetHandler({
       if (own) rows.push(own);
     }
     return {
+      authors: true,
       items: rows.map((row) => ({
         id: row.id,
         profile: JSON.parse(row.profile),
+        ...(row.author && { author: JSON.parse(row.author) }),
         votes: row.votes,
         voted: Boolean(row.voted),
         mine: Boolean(row.mine),
@@ -168,7 +200,7 @@ export function createPresetHandler({
       return res.end();
     }
     if (req.method === 'GET' && req.url === base + 'status')
-      return send(200, { ok: true });
+      return send(200, { ok: true, authors: true });
     const track = req.url?.startsWith(base) ? req.url.slice(base.length) : '';
     if (!hex.test(track)) return send(404, { error: 'Not found' });
     if (req.method !== 'POST')
@@ -191,7 +223,8 @@ export function createPresetHandler({
     }
     const keys = {
       list: ['action', 'voter'],
-      publish: ['action', 'voter', 'profile'],
+      publish: ['action', 'voter', 'profile', 'author'],
+      credit: ['action', 'voter', 'id', 'author'],
       vote: ['action', 'voter', 'id', 'up'],
       remove: ['action', 'voter', 'id'],
     };
@@ -213,6 +246,15 @@ export function createPresetHandler({
       return send(429, { error: 'Too many requests' });
     }
     try {
+      let byline = null;
+      if (
+        (input.action === 'publish' && input.author !== undefined) ||
+        (input.action === 'credit' && input.author !== null)
+      ) {
+        const author = publicAuthor(input.author);
+        if (author === null) return send(400, { error: 'Invalid author' });
+        byline = JSON.stringify(author);
+      }
       if (input.action === 'publish') {
         let profile;
         try {
@@ -236,9 +278,9 @@ export function createPresetHandler({
         )
           return send(503, { error: 'Preset storage is full' });
         db.prepare(
-          'INSERT INTO presets (track, owner, profile, canonical) VALUES (?, ?, ?, ?)',
-        ).run(track, voter, JSON.stringify(profile), canonical);
-      } else if (input.action === 'vote' || input.action === 'remove') {
+          'INSERT INTO presets (track, owner, profile, canonical, author) VALUES (?, ?, ?, ?, ?)',
+        ).run(track, voter, JSON.stringify(profile), canonical, byline);
+      } else if (input.action !== 'list') {
         if (
           !Number.isSafeInteger(input.id) ||
           input.id < 1 ||
@@ -249,9 +291,13 @@ export function createPresetHandler({
           .prepare('SELECT owner FROM presets WHERE track = ? AND id = ?')
           .get(track, input.id);
         if (!row) return send(404, { error: 'Preset not found' });
-        if (input.action === 'remove') {
-          if (row.owner !== voter)
-            return send(403, { error: 'Not your preset' });
+        if (input.action !== 'vote' && row.owner !== voter)
+          return send(403, { error: 'Not your preset' });
+        if (input.action === 'credit') {
+          db.prepare(
+            'UPDATE presets SET author = ? WHERE track = ? AND id = ? AND owner = ?',
+          ).run(byline, track, input.id, voter);
+        } else if (input.action === 'remove') {
           db.prepare('DELETE FROM presets WHERE id = ?').run(input.id);
         } else if (input.up) {
           if (

@@ -53,6 +53,16 @@ export function buildAccountCss(host) {
       order:-1; cursor:pointer; font:inherit; border:0; background:none; text-align:left; flex:1 0 100% !important;
       width:100% !important; min-height:30px;
     }
+    ${host} .header__right:has(> .tempo-site-links) {
+      border-top:0 !important; padding-top:0 !important;
+    }
+    ${host} .header__right > .tempo-site-links {
+      position:relative; margin-bottom:13px;
+    }
+    ${host} .header__right > .tempo-site-links::after {
+      content:''; position:absolute; inset:auto 0 -7px; height:1px;
+      background:var(--tempo-revamp-hairline); pointer-events:none;
+    }
     ${host} .l-footer[data-tempo-links]:not(:popover-open) { display:none !important; }
     ${host} .l-footer[data-tempo-links]:popover-open {
       display:flex !important; flex-wrap:wrap; gap:0;

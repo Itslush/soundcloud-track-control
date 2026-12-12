@@ -24,7 +24,13 @@ rows = ''.join(f"""<li class="systemPlaylistTrackList__item"><div class="trackIt
 <div class="trackItem__additional">240</div></div></li>""" for i in range(8))
 playlist = f"""<div class="l-hero-fluid-fixed"><div class="l-hero-banner"><div class="systemPlaylistHero fullHero">
 <div class="fullHero__foreground"><div class="fullHero__artwork"><div class="image"></div></div>
-<div class="fullHero__title"><button class="fullHero__titleButton">Play</button><div class="fullHero__titleText"><h1 class="fullHero__titleTextLineBig"><span class="fullHero__titleTextText">Your yearly playback</span></h1>Made for you</div></div>
+<div class="fullHero__title"><button class="fullHero__titleButton">Play</button><div class="fullHero__titleText">
+<h1 class="fullHero__titleTextLineBig m-private-label-container"><span class="fullHero__titleTextTitle">
+<span class="fullHero__titleTextText">Your 2026 Playback</span>
+<span class="sc-label sc-label-large sc-label-private"><div style="width:16px;height:16px;margin-right:4px">
+<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<rect x="3" y="7" width="10" height="8" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg></div>Private</span>
+</span></h1>Made for you</div></div>
 <div class="fullHero__info"></div><div class="fullHero__tracksSummary"><div class="genericTrackCount"><span>8 tracks</span><span>29 min</span></div></div></div></div></div>
 <div class="l-hero-content"><div class="l-main"><div class="systemPlaylistDetails">
 <div class="systemPlaylistDetails__controls"><button>Share</button>2026</div>
@@ -35,6 +41,7 @@ ul{list-style:none;padding:0;margin:0}a,button{color:inherit;text-decoration:non
 button{border:none;background:#37373a;padding:7px 12px;border-radius:8px;cursor:pointer}
 .image{display:block;width:100%;aspect-ratio:1;background:linear-gradient(120deg,#41378a,#dc799e)}
 .playableTile__artwork{aspect-ratio:1}.dropdownMenu{width:155px}
+.fullHero__titleTextTitle .sc-label{position:relative;bottom:4px;background:#333;padding:4px;text-transform:uppercase}
 </style>"""
 html = '<!doctype html>' + style + header + '<main class="l-container l-content">' + tiles + footer + '</main>'
 
@@ -119,6 +126,13 @@ with sync_playwright() as runtime:
     button = page.locator('.tempo-site-links')
     expect(button).to_be_visible()
     assert button.evaluate("el=>el.parentElement.matches('.header__right') && el.nextElementSibling.matches('.header__forArtistsButton')")
+    assert button.evaluate("""el => {
+        const rule = getComputedStyle(el, '::after');
+        const y = el.getBoundingClientRect().bottom - parseFloat(rule.bottom);
+        return getComputedStyle(el.parentElement).borderTopWidth === '0px' &&
+            rule.height === '1px' && y > el.getBoundingClientRect().bottom &&
+            y < el.nextElementSibling.getBoundingClientRect().top;
+    }""")
     for selector in ['.userBadgeListItem','.playableTile']:
         tile = page.locator(selector).first
         tile.hover()
@@ -148,6 +162,11 @@ with sync_playwright() as runtime:
     expect(page.locator('.tempo-playlist-tools')).to_be_visible()
     for width in [1706,1124,760]:
         page.set_viewport_size({'width':width,'height':850})
+        privacy = box('.sc-label-private')
+        title = box('.fullHero__titleTextText')
+        assert privacy['y'] + privacy['height'] + 3 <= title['y'], (privacy, title)
+        assert abs(privacy['x'] - title['x']) < 1 and box('.sc-label-private svg')['width'] >= 12
+        expect(page.locator('.sc-label-private')).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
         for mode in ['default','compact','grid']:
             page.locator(f'[data-view="{mode}"]').click()
             page.wait_for_timeout(200)
@@ -185,7 +204,31 @@ with sync_playwright() as runtime:
       <div class="MuiStack-root row">
         <div class="MuiStack-root"><div class="MuiStack-root" id="details"><h2>Details</h2>Midnight</div></div>
         <div><aside aria-label="Track sidebar"><div class="MuiStack-root">Luna</div></aside></div>
-      </div></div></main>"""
+      </div></div></main>
+      <style>
+        .MuiTooltip-tooltip{background:black;border-radius:2px;color:white}
+        .MuiTooltip-arrow{color:black}
+        .MuiTooltip-arrow:before{content:'';background:currentColor}
+        .MuiButton-root{width:100%}
+      </style>
+      <div class="MuiTooltip-popper" data-popper-placement="top">
+        <div id="person" class="MuiTooltip-tooltip">
+          <div class="MuiStack-root" style="min-width:350px;padding:16px 8px">
+            <div class="MuiStack-root row">
+              <a href="/example" style="display:contents"><div style="width:64px;height:64px;background:#888"></div></a>
+              <div class="MuiStack-root">
+                <div class="MuiStack-root row"><div class="MuiBox-root"><span class="MuiTypography-h3">Luna</span></div></div>
+                <span class="MuiTypography-caption">33 Followers &middot; 16 tracks</span>
+              </div>
+            </div>
+            <div class="MuiStack-root row">
+              <button class="MuiButton-root MuiButton-contained">Follow</button>
+              <button class="MuiButton-root MuiButton-outlined" onclick="this.dataset.clicked='yes'">Message</button>
+            </div>
+          </div><span class="MuiTooltip-arrow"></span>
+        </div>
+      </div>
+      <div class="MuiTooltip-tooltip" id="plain">Play</div>"""
     page.route(url,lambda r:r.fulfill(body=song,content_type='text/html'))
     page.evaluate("""url=>{history.pushState(null,'','/test-artist/first-track');
       document.querySelector('main').innerHTML='<iframe name="song" class="webiIframe" width="1160" height="650" src="'+url+'"></iframe>';
@@ -194,6 +237,22 @@ with sync_playwright() as runtime:
     expect(frame.locator('html')).to_have_attribute('data-tempo-embedded','true')
     assert frame.locator('.cover').bounding_box()['x'] < frame.locator('h1').bounding_box()['x']
     assert frame.locator('#details').evaluate("e => getComputedStyle(e).borderRadius==='18px'")
+    card = frame.locator('#person')
+    expect(card).to_have_css('border-radius','16px')
+    expect(frame.locator('#plain')).to_have_css('border-radius','2px')
+    assert card.evaluate('e => getComputedStyle(e).backdropFilter.includes("blur")')
+    assert card.locator('.MuiTooltip-arrow').evaluate('e => getComputedStyle(e,"::before").backgroundColor !== "rgb(0, 0, 0)"')
+    follow, message = card.locator('button').all()
+    a,b = follow.bounding_box(),message.bounding_box()
+    assert a['width'] == b['width'] and a['height'] == b['height'] and a['x']+a['width'] < b['x']
+    message.click()
+    expect(message).to_have_attribute('data-clicked','yes')
+    frame.locator('html').evaluate('e=>e.setAttribute("data-tempo-glass-off","")')
+    expect(card).to_have_css('backdrop-filter','none')
+    page.locator('iframe[name=song]').evaluate("e=>e.width=300")
+    assert card.evaluate('e=>e.offsetWidth <= innerWidth && e.scrollWidth <= e.clientWidth')
+    card.locator('button').first.evaluate('e=>e.parentElement.remove()')
+    expect(card).to_have_css('border-radius','16px')
     page.locator('iframe[name=song]').evaluate("e=>e.width=720")
     expect(frame.locator('main > div > .row')).to_have_css('flex-direction','column')
     page.evaluate("s=>document.querySelector('main').innerHTML=s",footer)

@@ -3,16 +3,6 @@ import { iconMarkup, LUCIDE, memoryButtonSvg } from './tempo-ui-icons.js';
 import { themesPanelMarkup } from './tempo-themes-ui.js';
 import { shadersPanelMarkup } from './tempo-shaders-ui.js';
 
-function dialTicks() {
-  return Array.from({ length: 17 }, (_, index) => {
-    const angle = (((index / 16) * 270 - 135) * Math.PI) / 180;
-    const inner = index % 4 === 0 ? 12 : 14;
-    const point = (radius) =>
-      `${(16 + Math.sin(angle) * radius).toFixed(2)} ${(16 - Math.cos(angle) * radius).toFixed(2)}`;
-    return `M${point(inner)}L${point(16)}`;
-  }).join('');
-}
-
 function faderTicks() {
   return Array.from({ length: 16 }, (_, index) => {
     const y = (6 + (index / 15) * 132).toFixed(2);
@@ -62,7 +52,15 @@ export function controlsTemplate({
           </button>
         </div>
         <div class="slider-wrap"
-          ><button id="rate-dial" type="button" role="slider" aria-label="Playback speed dial" aria-valuemin="${MIN}" aria-valuemax="${MAX}" aria-valuenow="1" aria-describedby="dial-help" title="Drag up or down · Shift for fine adjustment · Double-click to reset" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path class="dial-track" d="M6.1 25.9a14 14 0 1 1 19.8 0"/><path class="dial-fill" pathLength="100" d="M6.1 25.9a14 14 0 1 1 19.8 0"/><path class="dial-ticks" d="${dialTicks()}"/><circle cx="16" cy="16" r="9"/><path class="dial-zero" d="M16 0v4"/></svg><span aria-hidden="true"></span></button>
+          ><button id="rate-dial" type="button" role="slider" aria-label="Playback speed dial" aria-orientation="vertical"
+            aria-valuemin="${MIN}" aria-valuemax="${MAX}" aria-valuenow="1" aria-describedby="dial-help" hidden>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path class="dial-track" d="M6.45 25.55a13.5 13.5 0 1 1 19.1 0"/>
+              <path class="dial-fill" pathLength="100" d="M16 2.5a13.5 13.5 0 0 1 9.55 23.05"/>
+              <path class="dial-zero" d="M16 1.5v2"/>
+              <path class="dial-hand" d="M16 9v5"/>
+            </svg>
+          </button>
           <button id="vertical-toggle" type="button" popovertarget="tempo-fader" aria-label="Open vertical tempo slider" title="Tempo slider" hidden>${iconMarkup(LUCIDE.SlidersVertical, { size: 16, strokeWidth: 1.8 })}</button>
           <div id="tempo-fader"><output class="fader-value" aria-hidden="true">1×</output><div class="fader-rail"><input
             id="rate-slider"
@@ -107,7 +105,7 @@ export function controlsTemplate({
         >${iconMarkup(LUCIDE.Settings, { size: 15, strokeWidth: 1.85 })}</button>
         <span class="sr-only" id="number-help">${MIN} to ${MAX}×. Double-click to reset.</span>
         <span class="sr-only" id="slider-help">Arrow keys use your default tempo increment. Double-click to reset.</span>
-        <span class="sr-only" id="dial-help">Drag up to speed up, down to slow down. Hold Shift for fine adjustment. Double-click to reset to 1×. Arrow keys use your default tempo increment.</span>
+        <span class="sr-only" id="dial-help">Drag, scroll or use the arrow keys to adjust by your tempo increment. Hold Shift for fine steps. Page Up and Page Down move ten steps. Double-click to reset to 1×.</span>
         <span
           class="sr-only status"
           role="status"
@@ -768,6 +766,12 @@ export function controlsTemplate({
           >
             <div class="appearance-grid">
               <div class="appearance-col">
+                <div class="settings-subsection" data-motion-options>
+                  <h3 class="settings-section-title">Motion</h3>
+                  <label class="check-label"><input id="smooth-scroll" type="checkbox" />Smooth scrolling</label>
+                  <label class="check-label"><input id="visual-motion" title="Also animates Latest previews" type="checkbox" />Animate shaders and visualizer</label>
+                  <small id="motion-note" hidden></small>
+                </div>
                 <label class="check-label"
                   ><input id="show-key" type="checkbox" checked />Show semitone
                   adjustment in player</label
@@ -824,11 +828,6 @@ export function controlsTemplate({
                       promos</label
                     >
                   </div>
-                </div>
-                <div class="settings-subsection" data-motion-options>
-                  <label class="check-label"><input id="smooth-scroll" type="checkbox" />Smooth scrolling</label>
-                  <label class="check-label"><input id="visual-motion" type="checkbox" />Animate shaders and visualizer</label>
-                  <small id="motion-note" hidden></small>
                 </div>
                 <div class="star-motion-group">
                   <label class="check-label star-motion-label"

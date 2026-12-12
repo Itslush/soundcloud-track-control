@@ -1,5 +1,5 @@
 import { motionPreferences } from './motion-preferences.js';
-import { createStarMotion } from './star-motion.js';
+import { createStarLayers } from './star-motion.js';
 import { createPlayerSpectrum } from './player-spectrum.js';
 import { createOilSpill } from './oil-spill.js';
 import {
@@ -22,6 +22,7 @@ import {
   updateOpticalGlassIntensity,
   updateOpticalGlassPrismColors,
 } from './optical-glass.js';
+import { installTooltips } from './tooltips.js';
 import { createSmoothScroll } from './smooth-scroll.js';
 import { createRailShortcuts } from './rail-shortcuts.js';
 import { syncThemeGrade } from './artwork-grade.js';
@@ -56,6 +57,7 @@ export function createTempoAppearance({
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const forcedColors = window.matchMedia?.('(forced-colors: active)');
   const animation = motionPreferences(reducedMotion, refreshMotion, persistKey);
+  const animateEffects = () => !forcedColors?.matches && animation.enabled('effects');
   let speed = 1.5;
   const motionModes = new Set(['system', 'on', 'off']);
   let motion = 'system';
@@ -190,6 +192,7 @@ export function createTempoAppearance({
           'data-tempo-avatar-color',
           'data-tempo-oil-spill',
           'data-tempo-bg-fx',
+          'data-tempo-effects-motion',
           'data-tempo-light-theme',
           'data-tempo-ui',
           'data-tempo-optics',
@@ -222,6 +225,8 @@ export function createTempoAppearance({
       syncThemeGrade(entry.document, false);
       entry.oil?.dispose();
       entry.oil = undefined;
+      entry.tooltips?.();
+      entry.tooltips = undefined;
       entry.smoothScroll?.();
       entry.smoothScroll = undefined;
       entry.railShortcuts?.();
@@ -340,8 +345,11 @@ export function createTempoAppearance({
       entry.optics.remove();
       entry.optics = undefined;
     }
-    const canAnimateBg = !forcedColors?.matches && animation.enabled('effects');
-    if (anyBg && !entry.widget && doc.body) {
+    const canAnimateBg = animateEffects();
+    target.setAttribute('data-tempo-effects-motion', canAnimateBg ? 'on' : 'off');
+    // The full-page track iframe already sits over the host's animated background.
+    const shareBackground = uiRevamp && entry !== primary && anyBg;
+    if (anyBg && !entry.widget && !shareBackground && doc.body) {
       const cfg = { ...cloneBgFx(bgFx), prismColors: { ...prismColors } };
       if (!entry.oil) {
         entry.oil = createOilSpill(doc, { animate: canAnimateBg, readAudio, config: cfg });
@@ -350,7 +358,7 @@ export function createTempoAppearance({
         entry.oil.setAnimate(canAnimateBg);
         entry.oil.refreshTheme();
       }
-    } else if ((!anyBg || entry.widget) && entry.oil) {
+    } else if (entry.oil) {
       entry.oil.dispose();
       entry.oil = undefined;
     }
@@ -361,6 +369,11 @@ export function createTempoAppearance({
       entry.smoothScroll();
       entry.smoothScroll = undefined;
     }
+    if (uiRevamp && !entry.tooltips) entry.tooltips = installTooltips(doc);
+    else if (!uiRevamp && entry.tooltips) {
+      entry.tooltips();
+      entry.tooltips = undefined;
+    }
     if (uiRevamp && entry === primary && !entry.railShortcuts) {
       entry.railShortcuts = createRailShortcuts(doc);
     } else if (!uiRevamp && entry.railShortcuts) {
@@ -369,7 +382,7 @@ export function createTempoAppearance({
     }
     if (entry.motion) entry.motion();
 
-    if ((next === 'native' && !oilSpill && !anyBg) || entry.widget) {
+    if (shareBackground || (next === 'native' && !oilSpill && !anyBg) || entry.widget) {
       entry.drift?.(0);
       entry.drift = undefined;
       entry.field?.remove();
@@ -412,18 +425,7 @@ export function createTempoAppearance({
       field.append(distant);
       doc.body.prepend(field);
       entry.field = field;
-      const paintStars = (layer, x, y) => {
-        const baseX = Math.floor(x / 32) * 32;
-        const baseY = Math.floor(y / 32) * 32;
-        const position = `${baseX + 32}px ${baseY + 32}px`;
-        if (layer.style.backgroundPosition !== position)
-          layer.style.backgroundPosition = position;
-        layer.style.transform = `translate3d(${x - baseX}px, ${y - baseY}px, 0)`;
-      };
-      entry.drift = createStarMotion((x, y) => {
-        paintStars(stars, x, y);
-        paintStars(distant, x * 0.4, y * 0.4);
-      }, doc.defaultView);
+      entry.drift = createStarLayers(stars, distant, doc.defaultView);
       entry.motion = () => {
         const active = !doc.hidden && moving() && !forcedColors?.matches;
         stars.style.willChange = distant.style.willChange = active ? 'transform' : 'auto';
@@ -435,8 +437,7 @@ export function createTempoAppearance({
   }
 
   function syncPlayer(refresh = false) {
-    const enabled = !disposed && bgFx.visualizer !== 'off' &&
-      !forcedColors?.matches && animation.enabled('effects');
+    const enabled = !disposed && bgFx.visualizer !== 'off' && animateEffects();
     if (!enabled && !spectrum) return;
     if (enabled && !refresh && spectrum?.canvas.isConnected) return;
     const parent = enabled && document.querySelector?.('.playControls');
@@ -450,7 +451,7 @@ export function createTempoAppearance({
 
   function syncAudioEffects() {
     syncPlayer(true);
-    if (!spectrum && (!hasAnyBgFx(bgFx) || !bgFx.audioResponse || forcedColors?.matches || !animation.enabled('effects')))
+    if (!spectrum && (!hasAnyBgFx(bgFx) || !bgFx.audioResponse || !animateEffects()))
       releaseAudio?.();
   }
 
@@ -686,8 +687,9 @@ export function createTempoAppearance({
 
   function refreshMotion() {
     syncAudioEffects();
-    const canOil = !forcedColors?.matches && animation.enabled('effects');
+    const canOil = animateEffects();
     for (const entry of documents.values()) {
+      entry.root?.setAttribute('data-tempo-effects-motion', canOil ? 'on' : 'off');
       entry.motion?.();
       entry.oil?.setAnimate(canOil);
     }

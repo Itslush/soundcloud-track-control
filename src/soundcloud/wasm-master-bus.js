@@ -96,15 +96,27 @@ export function readDspSnapshot(
 
 // Plain media may never be routed through SoundCloud's Web Audio graph.
 // Only analyse a local copy. Never replace the output or request microphone access.
-export function createMediaSpectrum() {
+function createMediaSpectrum() {
   let element, stream, context, tap;
   function release() {
     element?.removeEventListener('emptied', release);
     element?.removeEventListener('pause', release);
+    stream?.removeEventListener('addtrack', attach);
     tap?.dispose();
     stream?.getTracks().forEach((track) => track.stop());
     context?.close().catch(() => {});
     element = stream = context = tap = null;
+  }
+  function attach() {
+    if (!stream?.getAudioTracks().length) return;
+    stream.removeEventListener('addtrack', attach);
+    try {
+      context = new AudioContext();
+      tap = createSpectrumTap(context, context.createMediaStreamSource(stream));
+      context.resume().catch(() => {});
+    } catch {
+      // Capture can be refused for protected or cross-origin media.
+    }
   }
   function read(audio) {
     if (element !== audio) {
@@ -115,13 +127,9 @@ export function createMediaSpectrum() {
       audio.addEventListener('pause', release);
       try {
         stream = (audio.captureStream || audio.mozCaptureStream)?.call(audio);
-        if (!stream?.getAudioTracks().length) return EMPTY_SPECTRUM;
-        context = new AudioContext();
-        tap = createSpectrumTap(
-          context,
-          context.createMediaStreamSource(stream),
-        );
-        context.resume().catch(() => {});
+        // play() can precede metadata. The stream may gain its first track later.
+        stream?.addEventListener('addtrack', attach);
+        attach();
       } catch {
         // A protected or cross-origin stream can refuse capture.
       }
@@ -131,37 +139,41 @@ export function createMediaSpectrum() {
   return { read, release };
 }
 
-export function readAudioSpectrum({ references, states, fallback, latest }) {
+export function createAudioSpectrum(references, states) {
+  const fallback = createMediaSpectrum();
+  let active;
   const playing = (audio) => audio && !audio.paused && !audio.ended;
-  const recent = latest?.deref();
-  let activeState = null,
-    plain = null;
-  for (const reference of references) {
-    const audio = reference.deref();
-    if (!playing(audio)) continue;
-    const candidate = states.get(audio);
-    if (!candidate) plain = audio;
-    else if (candidate.source.context.state !== 'closed')
-      activeState = candidate;
-    if (audio === recent) {
-      if (!candidate) activeState = null;
-      break;
+  function select(recent) {
+    if (playing(recent) && states.get(recent)?.source.context.state !== 'closed')
+      return recent;
+    let routed, plain;
+    for (const reference of references) {
+      const audio = reference.deref();
+      if (!playing(audio)) continue;
+      const candidate = states.get(audio);
+      if (!candidate) plain = audio;
+      else if (candidate.source.context.state !== 'closed') routed = audio;
     }
+    return routed ?? plain;
   }
-  for (const reference of references) {
-    const candidate = states.get(reference.deref());
-    if (!candidate || candidate === activeState) continue;
-    if (candidate.masterFx) candidate.masterFx.releaseSpectrum();
-    else candidate.spectrumTap?.releaseSpectrum();
+  function release() {
+    fallback.release();
+    if (active?.masterFx) active.masterFx.releaseSpectrum();
+    else active?.spectrumTap?.releaseSpectrum();
+    active = undefined;
   }
-  if (!activeState) return fallback.read(plain);
-  fallback.read(null);
-  if (activeState.masterFx) return activeState.masterFx.readSpectrum();
-  if (!activeState.spectrumTap) {
-    activeState.spectrumTap = createSpectrumTap(
-      activeState.source.context,
-      activeState.output,
-    );
+  function read(latest, openingOutput) {
+    const opening = openingOutput?.source.context.state === 'running' ? openingOutput : null;
+    const audio = opening ? null : select(latest?.deref());
+    const next = opening ?? states.get(audio);
+    if (next !== active) {
+      release();
+      active = next;
+    }
+    if (!active) return fallback.read(audio);
+    if (active.masterFx) return active.masterFx.readSpectrum();
+    active.spectrumTap ??= createSpectrumTap(active.source.context, active.output);
+    return active.spectrumTap.readSpectrum();
   }
-  return activeState.spectrumTap.readSpectrum();
+  return { read, release };
 }

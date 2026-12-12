@@ -27,6 +27,9 @@ def verify(page):
             assert a['x'] >= h['x'] + 8 and a['y'] >= h['y'] + 8 and a['right'] <= h['right'] and a['bottom'] <= h['bottom'], result
             assert abs(img['x'] - a['x']) < 2 and abs(img['y'] - a['y']) < 2, result
             assert result['scroll'] <= result['viewport'], result
+            title = page.locator('.fullHero__title .soundTitle__title').first.bounding_box()
+            artist = page.locator('.fullHero__title .soundTitle__usernameHeroContainer').first.bounding_box()
+            assert title['y'] + title['height'] + 4 <= artist['y'], (title, artist)
             if width <= 1000:
                 main = next(c[1] for c in result['columns'] if c[0] == 'l-about-main')
                 sidebar = next(c[1] for c in result['columns'] if c[0] == 'l-sidebar-right')

@@ -2,6 +2,7 @@ import { tempoExtrasStyle } from './tempo-extras-style.js';
 import { tempoThemesStyle } from './tempo-themes-style.js';
 import { tempoFieldStyle } from './tempo-fields.js';
 import { tempoLiquidGlassStyle } from './tempo-liquid-glass.js';
+import { tempoDialStyle } from './tempo-dial.js';
 import { tempoRangeStyle } from './tempo-range.js';
 
 export const controlsStyle = `
@@ -128,7 +129,7 @@ export const controlsStyle = `
           .controls.hide-key { grid-template-columns: 48px 18px minmax(24px, 1fr) 26px 26px; }
           .controls.hide-key:has(.slider-wrap:not([data-style='slider'])) { grid-template-columns: 48px 18px 32px 26px 26px; }
           .field { padding: 0 3px 0 2px; }
-          .field #rate-number { width: 32px; padding: 0 2px 0 3px; }
+          .field #rate-number { width: 32px; padding: 0; }
           .quick-key { grid-template-columns: 35px 13px 20px; gap: 3px; padding: 0 0 0 2px; }
         }
         .fader-value, .fader-reset, .fader-normal, .fader-limit, .fader-level, .fader-ticks { display: none; }
@@ -211,41 +212,7 @@ export const controlsStyle = `
           opacity: 0.9;
         }
 
-        #rate-dial {
-          display: block;
-          position: relative;
-          width: 32px;
-          height: 32px;
-          margin: auto;
-          padding: 0;
-          border: 0;
-          border-radius: 50%;
-          background: transparent;
-          touch-action: none;
-          cursor: ns-resize;
-          user-select: none;
-        }
-        #rate-dial svg { position: absolute; inset: 0; width: 32px; height: 32px; overflow: visible; }
-        #rate-dial svg path { fill: none; stroke-width: 1.5; stroke-linecap: round; }
-        .dial-track { stroke: var(--tempo-track); }
-        #rate-dial svg .dial-ticks { stroke: var(--tempo-track); stroke-width: 1; }
-        .dial-fill { stroke: var(--tempo-accent); stroke-dasharray: 100; stroke-dashoffset: var(--dial-unfilled, 50); }
-        .dial-zero { stroke: var(--tempo-fg); }
-        #rate-dial circle { fill: color-mix(in srgb, var(--tempo-fg) 10%, var(--tempo-surface)); }
-        #rate-dial:hover circle, #rate-dial:active circle { fill: color-mix(in srgb, var(--tempo-fg) 18%, var(--tempo-surface)); }
-        #rate-dial span {
-          position: absolute;
-          inset: 8px;
-          transform: rotate(var(--dial-angle, 0deg));
-        }
-        #rate-dial span::before {
-          content: '';
-          display: block;
-          width: 2px;
-          height: 6px;
-          margin: 0 auto;
-          background: var(--tempo-accent);
-        }
+        ${tempoDialStyle}
         #rate-dial[hidden], #rate-slider[hidden], #vertical-toggle[hidden] { display: none; }
         #vertical-toggle {
           display: grid;

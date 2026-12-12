@@ -27,17 +27,18 @@ export function buildRevampDockCss(lightUi, host) {
         filter: none !important;
         opacity: 1 !important;
         isolation: auto !important;
-        /* The nested background only samples the transparent player wrappers in Chromium. */
-        -webkit-backdrop-filter: var(--tempo-revamp-filter-bar-css) !important;
-        backdrop-filter: var(--tempo-revamp-filter-bar) !important;
-        z-index: 90 !important;
         --button-secondary-background-color: transparent;
         --button-secondary-disabled-background-color: transparent;
         --button-secondary-active-background-color: transparent;
         --button-secondary-loading-background-color: transparent;
       }
+      ${host} :is(.playControls.playControls, .tempo-preview-surface) {
+        -webkit-backdrop-filter: var(--tempo-revamp-filter-bar-css) !important;
+        backdrop-filter: var(--tempo-revamp-filter-bar) !important;
+        z-index: 90 !important;
+      }
       ${host} .playControls.playControls:not(.m-visible),
-      ${host}:is([data-tempo-solid-player="true"], [data-tempo-glass-off]) .playControls.playControls {
+      ${host}:is([data-tempo-solid-player="true"], [data-tempo-glass-off]) :is(.playControls.playControls, .tempo-preview-surface) {
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;
       }
@@ -52,7 +53,20 @@ export function buildRevampDockCss(lightUi, host) {
         }
         ${host} .playControls.playControls.m-visible { bottom: 10px !important; }
       }
+      /* Leave the strongest part of the spectrum below the labels and seek bar. */
+      @media (min-height: 431px) and (min-width: 561px) {
+        ${host} .playControls.playControls:has(.tempo-player-spectrum) {
+          --tempo-spectrum-space: 8px;
+        }
+      }
+      ${host} .playControls .tempo-player-spectrum {
+        z-index: 0 !important;
+        pointer-events: none !important;
+      }
+      /* SoundCloud can remove the tint element after the player hydrates. */
+      ${host} .playControls:not(:has(.playControls__bg))::before,
       ${host} .playControls__bg.playControls__bg {
+        content: "";
         display: block !important;
         visibility: visible !important;
         opacity: 1 !important;
@@ -71,13 +85,14 @@ export function buildRevampDockCss(lightUi, host) {
         pointer-events: none;
         z-index: 0 !important;
       }
+      ${host}:is([data-tempo-solid-player="true"], [data-tempo-glass-off]) .playControls:not(:has(.playControls__bg))::before,
       ${host}:is([data-tempo-solid-player="true"], [data-tempo-glass-off]) .playControls__bg.playControls__bg {
         background: var(--tempo-revamp-surface) !important;
         border-color: var(--tempo-revamp-hairline-strong) !important;
       }
       ${host} :is(.playControls__inner.playControls__inner, .playControls__wrapper.playControls__wrapper) {
         position: relative !important;
-        z-index: 1;
+        z-index: 1 !important;
         width: 100% !important;
         max-width: none !important;
         min-width: 0 !important;
@@ -98,7 +113,7 @@ export function buildRevampDockCss(lightUi, host) {
       ${host} .playControls__elements.playControls__elements,
       ${host} .playControls__elements.soundcloud-tempo-footer {
         position: relative !important;
-        z-index: 2;
+        z-index: 2 !important;
         display: grid !important;
         grid-template-columns: 30px minmax(180px, 1fr) minmax(36px, 84px) 30px 40px 30px minmax(36px, 84px) minmax(180px, 1fr) 30px !important;
         column-gap: 8px !important;
@@ -108,7 +123,7 @@ export function buildRevampDockCss(lightUi, host) {
         max-width: none !important;
         height: auto !important;
         min-height: 68px !important;
-        padding: 10px 12px !important;
+        padding: 10px 12px calc(10px + var(--tempo-spectrum-space, 0px)) !important;
         margin: 0 !important;
         box-sizing: border-box !important;
       }
@@ -192,7 +207,7 @@ export function buildRevampDockCss(lightUi, host) {
           column-gap: 6px !important;
           row-gap: 8px !important;
           min-height: 0 !important;
-          padding: 12px !important;
+          padding: 12px 12px calc(12px + var(--tempo-spectrum-space, 0px)) !important;
           flex-wrap: nowrap !important;
         }
         ${host} .playControls__elements.playControls__elements > .playControls__soundBadge { grid-column: 1 / 3 !important; grid-row: 1 !important; min-width: 0 !important; max-width: none !important; padding-right: 12px !important; }
@@ -234,7 +249,7 @@ export function buildRevampDockCss(lightUi, host) {
           grid-template-columns: 26px 26px 36px 26px 26px minmax(0, 1fr) 28px !important;
           column-gap: 4px !important;
           row-gap: 7px !important;
-          padding: 9px 12px 9px !important;
+          padding: 9px 12px calc(9px + var(--tempo-spectrum-space, 0px)) !important;
         }
         ${host} .playControls__elements.playControls__elements > .playControls__soundBadge { grid-column: 1 / -1 !important; grid-row: 1 !important; padding-right: 0 !important; }
         ${host} .playControls__elements.playControls__elements > .playControls__shuffle { grid-column: 1 !important; grid-row: 2 !important; justify-self: center !important; }

@@ -12,6 +12,7 @@ export const tempoExtrasStyle = `
   margin-top: 10px;
   border-top: 1px solid color-mix(in srgb, var(--tempo-fg) 24%, transparent);
 }
+[data-motion-options] { padding-bottom:6px; border-bottom:1px solid color-mix(in srgb, var(--tempo-fg) 16%, transparent); }
 [data-motion-options] .check-label { display:flex; align-items:center; gap:8px; margin-block:6px; }
 #motion-note:not([hidden]) { display:block; font-size:12px; line-height:1.45; white-space:normal; opacity:.85; }
 .settings-subsection:first-child {

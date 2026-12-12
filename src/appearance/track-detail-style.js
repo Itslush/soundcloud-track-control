@@ -2,6 +2,7 @@ export function buildTrackDetailCss(ui, host) {
   const track = `${host} .fullListenHero:not(:has(.fullHero__tracksSummary))`;
   const embedded = `${ui}[data-tempo-embedded="true"]:not([data-tempo-widget="true"])`;
   const hero = `${embedded} section[aria-label="Track header"]`;
+  const bars = `${ui}:not([data-tempo-widget="true"]) section[aria-label="Track header"] svg:has(> defs > [id^="waveform-progress-"])`;
   const content = `${embedded} main > .MuiStack-root > .MuiStack-root:has(aside[aria-label="Track sidebar"])`;
   const coverRow = `${hero} > .MuiStack-root:only-child > .MuiStack-root:has(> .MuiBox-root:last-child):has(canvas)`;
   return `
@@ -48,6 +49,17 @@ export function buildTrackDetailCss(ui, host) {
     ${host}[data-tempo-optics="svg"] :is(.fullHero__waveform, .sound__waveform) .waveform__scene > canvas.sceneLayer:first-child,
     ${embedded}[data-tempo-optics="svg"] section[aria-label="Track header"] canvas:first-of-type:not([class*="comment" i]) {
       filter: url(#tempo-wave-bars) !important;
+    }
+    /* WebI draws the peaks and reflection on either side of the SVG's midpoint.
+       Keep the native clip paths and fractional bar at the playback position. */
+    ${bars} {
+      mask-image:linear-gradient(to bottom,#000,#000d 49.5%,#0004 50%,transparent);
+    }
+    ${bars} g[fill] {
+      fill:var(--tempo-revamp-ink); fill-opacity:.64;
+    }
+    ${bars} g[clip-path*="-played"], ${bars} g > rect[fill] {
+      fill:var(--tempo-revamp-accent); fill-opacity:1;
     }
     ${track} .soundTitle__title { text-wrap: balance; }
     ${track} .fullHero__tag { margin-top: 8px !important; }
@@ -100,6 +112,41 @@ export function buildTrackDetailCss(ui, host) {
     ${content} ul[aria-label="Comments"] > li:last-child { border-bottom:0; }
     ${content} ul[aria-label="Comments"] > li:is(:hover,:focus-within) {
       background:color-mix(in srgb,var(--tempo-revamp-ink) 4%,transparent); border-radius:10px;
+    }
+    /* WebI portals the profile outside the comments list. The listener's own card has no actions. */
+    ${embedded} .MuiTooltip-tooltip:has(> .MuiStack-root > .MuiStack-root > a[href] + .MuiStack-root .MuiTypography-h3) {
+      --tempo-profile-bg:color-mix(in srgb,var(--tempo-revamp-surface) 38%,var(--tempo-revamp-glass-panel));
+      box-sizing:border-box; width:min(340px,100vw - 24px); max-width:none;
+      padding:14px; color:var(--tempo-revamp-ink); background:var(--tempo-profile-bg);
+      border:1px solid var(--tempo-revamp-hairline-strong); border-radius:var(--tempo-r-lg);
+      box-shadow:var(--tempo-revamp-shadow-popover);
+      -webkit-backdrop-filter:var(--tempo-revamp-filter-panel-css);
+      backdrop-filter:var(--tempo-revamp-filter-panel-css);
+      &:is([data-tempo-glass-off] *) {
+        --tempo-profile-bg:var(--tempo-card-bg);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+      }
+      @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+        --tempo-profile-bg:var(--tempo-card-bg);
+      }
+      & .MuiTooltip-arrow { color:var(--tempo-profile-bg); }
+      & .MuiTooltip-arrow::before { background:currentColor; box-shadow:inset 0 0 0 1px var(--tempo-revamp-hairline-strong); }
+      & > .MuiStack-root { min-width:0 !important; padding:0 !important; gap:14px; }
+      & > .MuiStack-root > .MuiStack-root { margin:0; gap:12px; align-items:center; }
+      & > .MuiStack-root > .MuiStack-root > a[href] {
+        display:block !important; flex:0 0 52px; height:52px; overflow:hidden; border-radius:50%;
+        box-shadow:0 0 0 1px var(--tempo-revamp-hairline-strong);
+      }
+      & a[href] > :is(div,span,img) { width:100% !important; height:100% !important; object-fit:cover; }
+      & a[href] + .MuiStack-root { flex:1; min-width:0; gap:3px; margin:0; }
+      & .MuiStack-root > .MuiBox-root { min-width:0; }
+      & .MuiTypography-h3 { display:block; font-size:15px; line-height:20px; color:var(--tempo-revamp-ink); font-weight:700; }
+      & .MuiTypography-caption { color:var(--tempo-revamp-muted); font-size:12px; line-height:17px; }
+      & > .MuiStack-root > .MuiStack-root + .MuiStack-root { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      & .MuiButton-root { margin:0; min-width:0; min-height:34px; padding:6px 10px; }
+      & .MuiButton-contained { background:var(--tempo-revamp-accent) !important; color:var(--tempo-revamp-accent-fg) !important; }
+      & .MuiButton-outlined:hover { background:var(--tempo-btn-bg-hover) !important; }
+      & .MuiButton-contained:hover { filter:brightness(1.09); }
     }
     @media (min-width:900px) {
       ${coverRow} { flex-direction:row-reverse !important; gap:clamp(20px,2.4vw,36px) !important; align-items:center !important; }

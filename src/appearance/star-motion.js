@@ -36,3 +36,48 @@ export function createStarMotion(paint, view = window) {
     if (speed > 0) frame = view.requestAnimationFrame(animate);
   };
 }
+
+export function createStarLayers(stars, distant, view) {
+  if (typeof stars.animate !== 'function') {
+    const paintStars = (layer, x, y) => {
+      const baseX = Math.floor(x / 32) * 32;
+      const baseY = Math.floor(y / 32) * 32;
+      const position = `${baseX + 32}px ${baseY + 32}px`;
+      if (layer.style.backgroundPosition !== position)
+        layer.style.backgroundPosition = position;
+      layer.style.transform = `translate3d(${x - baseX}px, ${y - baseY}px, 0)`;
+    };
+    return createStarMotion((x, y) => {
+      paintStars(stars, x, y);
+      paintStars(distant, x * 0.4, y * 0.4);
+    }, view);
+  }
+
+  // The field has a 32px gutter. A closed path inside it can run entirely
+  // on the compositor, without moving or repainting the SVG background tiles.
+  const paths = [1, 0.4].map((depth) =>
+    Array.from({ length: 65 }, (_, i) => {
+      const t = (i * Math.PI) / 32;
+      const x = 28 * depth * Math.sin(t);
+      const y = 14 * depth * Math.sin(2 * t);
+      return { transform: `translate3d(${x}px,${y}px,0)` };
+    }),
+  );
+  let animations,
+    speed = 0;
+  return (next) => {
+    if (speed === next) return;
+    if (!animations)
+      animations = [stars, distant].map((node, i) =>
+        node.animate(paths[i], { duration: 25600, iterations: Infinity }),
+      );
+    for (const animation of animations) {
+      if (!next) animation.pause();
+      else {
+        animation.updatePlaybackRate(next);
+        if (!speed) animation.play();
+      }
+    }
+    speed = next;
+  };
+}

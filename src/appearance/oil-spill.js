@@ -376,10 +376,6 @@ function createGlRenderer(canvas) {
     if (!sh) return null;
     gl.shaderSource(sh, src);
     gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      gl.deleteShader(sh);
-      return null;
-    }
     return sh;
   };
 
@@ -397,17 +393,13 @@ function createGlRenderer(canvas) {
     return null;
   }
 
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
   const prog = gl.createProgram();
   gl.attachShader(prog, vs);
   gl.attachShader(prog, fs);
   gl.linkProgram(prog);
   gl.deleteShader(vs);
   gl.deleteShader(fs);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    gl.deleteProgram(prog);
-    return null;
-  }
-
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(
@@ -415,39 +407,46 @@ function createGlRenderer(canvas) {
     new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
     gl.STATIC_DRAW,
   );
-  const posLoc = gl.getAttribLocation(prog, 'a_pos');
-  gl.useProgram(prog);
-  gl.enableVertexAttribArray(posLoc);
-  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
+  // LINK_STATUS and location queries can block the main thread while drivers compile.
   const uni = {};
-  for (const name of [
-    'u_res',
-    'u_bass',
-    'u_mid',
-    'u_treble',
-    'u_energy',
-    'u_beat',
-    'u_ground',
-    'u_accent',
-    'u_accent2',
-    'u_prismA',
-    'u_prismB',
-    'u_prismCustom',
-    'u_isLight',
-    'u_syncTheme',
-    'u_oil',
-    'u_prism',
-    'u_ripple',
-    'u_plasma',
-    'u_vortex',
-    'u_aurora',
-  ]) {
-    uni[name] = gl.getUniformLocation(prog, name);
+  function prepare() {
+    if (gl.isContextLost()) return false;
+    if (parallel && !gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) return false;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    const posLoc = gl.getAttribLocation(prog, 'a_pos');
+    gl.useProgram(prog);
+    gl.enableVertexAttribArray(posLoc);
+    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+    for (const name of [
+      'u_res',
+      'u_bass',
+      'u_mid',
+      'u_treble',
+      'u_energy',
+      'u_beat',
+      'u_ground',
+      'u_accent',
+      'u_accent2',
+      'u_prismA',
+      'u_prismB',
+      'u_prismCustom',
+      'u_isLight',
+      'u_syncTheme',
+      'u_oil',
+      'u_prism',
+      'u_ripple',
+      'u_plasma',
+      'u_vortex',
+      'u_aurora',
+    ]) {
+      uni[name] = gl.getUniformLocation(prog, name);
+    }
+    return true;
   }
 
   return {
-    kind: 'webgl',
+    prepare,
     resize(w, h, renderScale = 1) {
       const maxDim = Math.max(w, h, 1);
       const scale = Math.min(0.46, 640 / maxDim) * renderScale;
@@ -458,11 +457,9 @@ function createGlRenderer(canvas) {
         canvas.height = ch;
       }
       gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uni.u_res, canvas.width, canvas.height);
     },
     draw(s) {
-      if (gl.isContextLost()) return false;
-      gl.useProgram(prog);
-      gl.uniform2f(uni.u_res, canvas.width, canvas.height);
       gl.uniform1f(uni.u_bass, s.bass);
       gl.uniform1f(uni.u_mid, s.mid);
       gl.uniform1f(uni.u_treble, s.treble);
@@ -485,7 +482,6 @@ function createGlRenderer(canvas) {
       }
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      return true;
     },
     dispose() {
       try {
@@ -501,12 +497,14 @@ function createGlRenderer(canvas) {
 function create2dRenderer(canvas) {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return null;
+  canvas.style.filter = 'blur(1.4px)';
   let img = null;
   let buf32 = null;
+  let yOffsets = null;
   const pack = (r, g, b) => (255 << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
 
   return {
-    kind: '2d',
+    prepare: () => true,
     resize(w, h, renderScale = 1) {
       const ar = Math.max(0.5, Math.min(2.5, w / Math.max(1, h)));
       const ch = Math.max(1, Math.round(76 * renderScale));
@@ -516,24 +514,31 @@ function create2dRenderer(canvas) {
         canvas.height = ch;
         img = ctx.createImageData(cw, ch);
         buf32 = new Uint32Array(img.data.buffer);
+        yOffsets = new Float64Array(cw);
       }
     },
     draw(s) {
-      if (!img || !buf32) return false;
+      if (!img || !buf32) return;
       const cw = canvas.width;
       const ch = canvas.height;
-      const t = s.phases[SHADER_IDS.find((id) => s.layers[id]?.enabled) || 'oil'];
-      const sz = s.layers.oil?.size || 1;
+      const active = SHADER_IDS.find((id) => s.layers[id]?.enabled) || 'oil';
+      const t = s.phases[active];
+      const sz = s.layers[active]?.size || 1;
       const gr = s.ground;
       const ac = s.syncTheme ? s.accent : [210, 215, 225];
       const light = s.isLight;
+      const delta = 3.1 / (ch * sz);
+      for (let x = 0; x < cw; x++) {
+        const nx = (x - cw / 2) * delta;
+        yOffsets[x] = Math.cos(nx * 1.25 - t * 0.48) * (0.68 + s.mid * 0.4);
+      }
       let idx = 0;
       for (let y = 0; y < ch; y++) {
-        const ny = ((y / ch - 0.5) * 3.1) / sz;
+        const ny = (y - ch / 2) * delta;
+        const xOffset = Math.sin(ny * 1.45 + t * 0.55) * (0.68 + s.bass * 0.45);
         for (let x = 0; x < cw; x++) {
-          const nx = (((x / cw - 0.5) * 3.1 * cw) / ch) / sz;
-          const wx = nx + Math.sin(ny * 1.45 + t * 0.55) * (0.68 + s.bass * 0.45);
-          const wy = ny + Math.cos(nx * 1.25 - t * 0.48) * (0.68 + s.mid * 0.4);
+          const wx = (x - cw / 2) * delta + xOffset;
+          const wy = ny + yOffsets[x];
           const f =
             0.5 +
             0.28 * Math.sin(wx * 1.7 + Math.cos(wy * 1.5 + t * 0.35)) +
@@ -546,7 +551,6 @@ function create2dRenderer(canvas) {
         }
       }
       ctx.putImageData(img, 0, 0);
-      return true;
     },
     dispose() {
       img = null;
@@ -569,7 +573,7 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
   const root = doc.createElement('div');
   root.className = 'soundcloud-tempo-oil';
   root.setAttribute('aria-hidden', 'true');
-  const canvas = doc.createElement('canvas');
+  let canvas = doc.createElement('canvas');
   root.append(canvas);
   doc.body.prepend(root);
 
@@ -578,9 +582,8 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
     root.remove();
     return null;
   }
-  if (renderer.kind === '2d') {
-    canvas.style.filter = 'blur(1.4px)';
-  }
+  let preparing = true;
+  let contextLost = false;
 
   let palette = readThemeColors(doc);
   let targetPalette = palette;
@@ -611,7 +614,7 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
   }
 
   function resize() {
-    if (disposed || !renderer) return;
+    if (disposed || preparing || !renderer) return;
     const w = Math.max(240, win.innerWidth || 1280);
     const h = Math.max(160, win.innerHeight || 720);
     renderer.resize(w, h, setting(state.renderScale, 0.5, 1));
@@ -656,7 +659,7 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
   }
 
   function drawFrame(now) {
-    if (disposed || !renderer) return;
+    if (disposed || preparing || !renderer) return;
     const dt = lastTs ? Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000)) : 0.016;
     lastTs = now;
     stepAudio(dt);
@@ -669,7 +672,7 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
     const prismCustom = pc?.mode === 'custom';
     const prismA = prismCustom ? parseHexColor(pc.a, palette.accent) : palette.accent;
     const prismB = prismCustom ? parseHexColor(pc.b, palette.accent2) : palette.accent2;
-    const ok = renderer.draw({
+    renderer.draw({
       phases,
       bass: sBass * response,
       mid: sMid * response,
@@ -686,14 +689,6 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
       syncTheme: state.syncTheme !== false,
       layers: state,
     });
-    if (!ok && renderer.kind === 'webgl') {
-      renderer.dispose();
-      renderer = create2dRenderer(canvas);
-      if (renderer) {
-        canvas.style.filter = 'blur(1.4px)';
-        resize();
-      }
-    }
   }
 
   const canDraw = createFrameLimit();
@@ -705,9 +700,9 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
   }
 
   function start() {
-    if (disposed || rafId || doc.hidden || !canAnimate) return;
+    if (disposed || contextLost || rafId || doc.hidden || (!canAnimate && !preparing)) return;
     lastTs = 0;
-    rafId = win.requestAnimationFrame(tick);
+    rafId = win.requestAnimationFrame(preparing ? prepare : tick);
   }
 
   function stop() {
@@ -729,23 +724,60 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
   function onContextLost(e) {
     e.preventDefault();
     stop();
+    contextLost = true;
+    preparing = true;
+    renderer = null;
   }
 
   function onContextRestored() {
     if (disposed) return;
+    contextLost = false;
     renderer = createGlRenderer(canvas);
-    if (!renderer) return;
+    prepare();
+  }
+
+  function prepare() {
+    rafId = 0;
+    if (disposed || doc.hidden) return;
+    const linked = renderer?.prepare();
+    if (linked === false) {
+      start();
+      return;
+    }
+    if (!linked) {
+      // Once a canvas has a WebGL context it cannot switch to Canvas 2D.
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      renderer?.dispose();
+      canvas = doc.createElement('canvas');
+      root.replaceChildren(canvas);
+      renderer = create2dRenderer(canvas);
+      if (!renderer) return dispose();
+    }
+    preparing = false;
     resize();
     drawFrame(win.performance?.now?.() ?? 0);
     start();
   }
 
-  resize();
-  drawFrame(win.performance?.now?.() ?? 0);
-  if (canAnimate && !doc.hidden) start();
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    stop();
+    canvas.removeEventListener('webglcontextlost', onContextLost, false);
+    canvas.removeEventListener('webglcontextrestored', onContextRestored, false);
+    win.removeEventListener('resize', onResize);
+    doc.removeEventListener('visibilitychange', onVisibility);
+    renderer?.dispose();
+    renderer = null;
+    root.remove();
+    doc.getElementById(STYLE_ID)?.remove();
+  }
 
   canvas.addEventListener('webglcontextlost', onContextLost, false);
   canvas.addEventListener('webglcontextrestored', onContextRestored, false);
+  prepare();
+  if (disposed) return null;
   win.addEventListener('resize', onResize, { passive: true });
   doc.addEventListener('visibilitychange', onVisibility);
 
@@ -765,21 +797,9 @@ export function createOilSpill(doc, { animate = true, readAudio = null, config =
     setAnimate(next) {
       if (disposed) return;
       canAnimate = Boolean(next);
-      if (canAnimate && !doc.hidden) start();
+      if ((preparing || canAnimate) && !doc.hidden) start();
       else stop();
     },
-    dispose() {
-      if (disposed) return;
-      disposed = true;
-      stop();
-      canvas.removeEventListener('webglcontextlost', onContextLost, false);
-      canvas.removeEventListener('webglcontextrestored', onContextRestored, false);
-      win.removeEventListener('resize', onResize);
-      doc.removeEventListener('visibilitychange', onVisibility);
-      renderer?.dispose();
-      renderer = null;
-      root.remove();
-      doc.getElementById(STYLE_ID)?.remove();
-    },
+    dispose,
   };
 }

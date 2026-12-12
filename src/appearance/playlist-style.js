@@ -1,6 +1,7 @@
 export function buildPlaylistCss(host) {
   const list = `${host} :is(.trackList,.systemPlaylistTrackList)[data-tempo-track-view]`;
   const hero = `${host} :is(.systemPlaylistHero, .fullListenHero:has(.fullHero__tracksSummary))`;
+  const privacy = `${hero} .fullHero__title .sc-label-private`;
   const shelf = `${host} :is(.l-hero-fluid-fixed:has(> .l-hero-banner .systemPlaylistHero),
     div:has(> .l-listen-hero .fullHero__tracksSummary):has(> .l-listen-wrapper .trackList))`;
   return `
@@ -101,12 +102,32 @@ export function buildPlaylistCss(host) {
     ${hero} .fullHero__title { grid-row: 1 / 3 !important; align-self:end !important; }
     ${hero} .fullHero__title .soundTitle__titleContainer { display:flex !important; align-items:center !important; gap:16px; }
     ${hero} .fullHero__title .soundTitle__playButton { order:1; margin:0 0 0 auto !important; flex:none; }
-    ${hero} .fullHero__title .soundTitle__usernameTitleContainer { min-width:0; flex:1; }
+    ${hero} .fullHero__title .soundTitle__usernameTitleContainer {
+      min-width:0; flex:1; position:static !important; margin:0 !important; padding:0 !important;
+    }
+    ${hero} .fullHero__title .soundTitle__title { position:static !important; }
+    ${hero} .soundTitle__usernameHeroContainer { margin-top:8px !important; }
     ${hero} .fullHero__title :is(.soundTitle__title, .soundTitle__title span,.fullHero__titleTextLineBig) {
       font-size:clamp(23px,2.4vw,46px) !important; font-weight:800 !important; line-height:1.13 !important;
       letter-spacing:-.035em; white-space:normal !important; text-wrap:balance;
     }
     ${hero} .fullHero__title .soundTitle__username { margin-top:6px !important; font-size:14px !important; }
+    ${hero} .fullHero__title :is(.fullHero__titleTextTitle, .soundTitle__titleHeroContainer):has(> .sc-label-private) {
+      display:flex !important; flex-direction:column; align-items:flex-start; gap:6px;
+    }
+    ${privacy} {
+      order:-1; display:inline-flex !important; align-items:center;
+      position:static !important; float:none; margin:0 !important; padding:0 !important;
+      background:transparent !important; color:var(--tempo-revamp-muted) !important;
+      font-family:inherit; font-size:12px !important; line-height:16px !important;
+      font-weight:600; letter-spacing:normal !important; text-transform:none; white-space:nowrap !important;
+    }
+    ${privacy} > div, ${privacy} svg {
+      display:flex; width:14px !important; height:14px !important;
+      color:color-mix(in srgb,var(--tempo-revamp-accent) 70%,var(--tempo-revamp-ink));
+    }
+    ${privacy} > :is(div, svg) { margin:0 4px 0 0 !important; }
+    ${privacy} div svg { margin:0 !important; }
     ${hero} .fullHero__tracksSummary .genericTrackCount {
       display:flex !important; width:fit-content !important; height:auto !important;
       align-items:baseline !important; gap:7px; padding:0 !important; border:0 !important;
@@ -287,10 +308,6 @@ export function buildPlaylistCss(host) {
       ${shelf} .fullHero .fullHero__playerArea {
         width:100% !important; align-self:stretch !important; box-sizing:border-box !important; padding:8px !important;
       }
-      ${shelf} .fullHero .fullHero__title .soundTitle__usernameTitleContainer {
-        position:static !important; margin:0 !important; padding:0 !important;
-      }
-      ${shelf} .fullHero .soundTitle__usernameHeroContainer { margin-top:8px !important; }
       ${shelf} .fullHero .soundTitle__playButton { width:46px !important; height:46px !important; }
       ${shelf} .fullHero .fullHero__tracksSummary {
         border-top:1px solid var(--tempo-revamp-hairline); padding:14px 0 2px; align-self:stretch !important;

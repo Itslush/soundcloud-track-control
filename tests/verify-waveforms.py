@@ -1,4 +1,4 @@
-"""Exercise the shipped experimental UI with a legacy waveform and no network."""
+"""Exercise legacy canvas and embedded SVG waveforms without a network."""
 from playwright.sync_api import sync_playwright, expect
 from userscript_fixture import ROOT, browser_options, userscript_source
 
@@ -54,6 +54,25 @@ window.webpackJsonp.push = function(packet) {
 </script>
 """
 html = fixture.replace('</main>', markup + '</main>')
+embedded = """
+<section aria-label="Track header">
+  <div role="slider" aria-valuenow="5" onclick="this.setAttribute('aria-valuenow','15')">
+    <svg width="200" height="100" aria-hidden="true">
+      <defs>
+        <clipPath id="waveform-progress-1-played"><rect width="50" height="100"/></clipPath>
+        <clipPath id="waveform-progress-1-unplayed"><rect x="50" width="150" height="100"/></clipPath>
+      </defs>
+      <g>
+        <g fill="#ccc" clip-path="url(#waveform-progress-1-unplayed)"><rect x="120" y="12" width="2" height="38"/></g>
+        <g fill="#fff" clip-path="url(#waveform-progress-1-played)"><rect x="4" y="12" width="2" height="38"/></g>
+        <g opacity=".4"><rect x="48" y="12" width="2" height="38" fill="#fff"/></g>
+      </g>
+    </svg>
+    <time>0:05</time>
+  </div>
+  <button aria-label="Comment"><svg width="24" height="24"><g fill="#abc"><rect width="24" height="24"/></g></svg></button>
+</section>
+"""
 with sync_playwright() as pw:
     browser = pw.chromium.launch(headless=True, args=['--mute-audio'], **browser_options())
     page = browser.new_page(viewport={'width': 2048, 'height': 850})
@@ -61,6 +80,7 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.route('https://soundcloud.com/**', lambda route: route.fulfill(body=html, content_type='text/html'))
+    page.route('https://soundcloud.com/n/artist/test-track', lambda route: route.fulfill(body=embedded, content_type='text/html'))
     page.add_init_script("localStorage.setItem('soundcloud.tempo.uiRevamp','true');" + userscript_source())
     page.goto('https://soundcloud.com/artist/tracks')
     page.wait_for_function('draws === 3 && resets === 1')
@@ -81,6 +101,31 @@ with sync_playwright() as pw:
     page.locator('.commentPopover__body').click()
     assert page.evaluate('replies === 1')
     page.evaluate("""() => {
+      const frame = document.createElement('iframe');
+      frame.id = 'track'; frame.src = '/n/artist/test-track';
+      frame.style = 'position:fixed;inset:0;width:650px;height:340px;z-index:99999';
+      document.body.append(frame);
+    }""")
+    frame = page.frame_locator('#track')
+    body = frame.locator('html[data-tempo-embedded="true"][data-tempo-ui="modern"] body')
+    body.evaluate("""e => {
+      e.style.setProperty('--tempo-revamp-ink', '#123456', 'important');
+      e.style.setProperty('--tempo-revamp-accent', '#e484d9', 'important');
+    }""")
+    slider = frame.locator('[role="slider"]')
+    played = slider.locator('g[clip-path*="-played"]')
+    expect(played).to_have_css('fill', 'rgb(228, 132, 217)')
+    expect(slider.locator('g[opacity] rect')).to_have_css('fill', 'rgb(228, 132, 217)')
+    expect(slider.locator('g[clip-path*="-unplayed"]')).to_have_css('fill', 'rgb(18, 52, 86)')
+    expect(frame.locator('button svg g')).to_have_css('fill', 'rgb(170, 187, 204)')
+    assert slider.locator('svg').evaluate('e => getComputedStyle(e).maskImage !== "none"')
+    body.evaluate("e => e.style.setProperty('--tempo-revamp-accent', '#ff7700', 'important')")
+    expect(played).to_have_css('fill', 'rgb(255, 119, 0)')
+    slider.click(position={'x':120, 'y':28})
+    expect(slider).to_have_attribute('aria-valuenow', '15')
+    expect(slider.locator('time')).to_have_text('0:05')
+    page.locator('#track').evaluate('e => e.remove()')
+    page.evaluate("""() => {
       const key = 'soundcloud.tempo.uiRevamp';
       localStorage.setItem(key, 'false');
       dispatchEvent(new StorageEvent('storage', { storageArea: localStorage, key, newValue:'false' }));
@@ -90,4 +135,4 @@ with sync_playwright() as pw:
     assert page.evaluate('draws === 6')
     assert not errors, errors
     browser.close()
-print('Waveform resize, comment hit area, profile, reply and teardown passed.')
+print('Canvas resize, comment hit area, profile, reply, SVG theme, seek and teardown passed.')

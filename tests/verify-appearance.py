@@ -63,6 +63,16 @@ def fixture(browser):
         assert page.locator('#tempo-settings').evaluate("el => getComputedStyle(el).backdropFilter.includes('blur(') && (getComputedStyle(el).backgroundColor.includes('0.043') || getComputedStyle(el).backgroundColor.includes('11, 11, 11'))")
         expect(embedded.locator('html')).to_have_attribute(ATTRIBUTE, 'oled')
         expect(embedded.locator('body')).to_have_css('background-color', 'rgb(0, 0, 0)')
+        page.locator('[data-settings-tab="appearance"]').click()
+        page.locator('#ui-revamp').check()
+        page.locator('#oil-spill').check()
+        expect(page.locator('.soundcloud-tempo-oil canvas')).to_have_count(1)
+        expect(embedded.locator('html')).to_have_attribute('data-tempo-bg-fx','true')
+        expect(embedded.locator('body')).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
+        expect(embedded.locator('.soundcloud-tempo-oil, .soundcloud-tempo-starfield')).to_have_count(0)
+        page.locator('#oil-spill').uncheck()
+        page.locator('#ui-revamp').uncheck()
+        expect(embedded.locator('.soundcloud-tempo-starfield')).to_have_count(1)
         page.evaluate('''() => {
             const frame = document.querySelector('#appearance-frame');
             window.detachedAppearanceDocument = frame.contentDocument;
@@ -229,8 +239,8 @@ def live(browser):
         for mode, background in [('charcoal', 'rgb(17, 17, 17)'), ('oled', 'rgb(0, 0, 0)')]:
             page.evaluate('(mode) => appearanceProbe.setMode(mode)', mode)
             expect(page.locator('body')).to_have_css('background-color', background)
-            before = page.locator('.soundcloud-tempo-stars').evaluate_all('layers => layers.map(el => el.style.transform)')
-            page.wait_for_function('before => before.length === 2 && [...document.querySelectorAll(".soundcloud-tempo-stars")].every((el,i) => el.style.transform !== before[i])', arg=before)
+            before = page.locator('.soundcloud-tempo-stars').evaluate_all('layers => layers.map(el => getComputedStyle(el).transform)')
+            page.wait_for_function('before => before.length === 2 && [...document.querySelectorAll(".soundcloud-tempo-stars")].every((el,i) => getComputedStyle(el).transform !== before[i])', arg=before)
             surface = 'rgb(32, 32, 32)' if mode == 'charcoal' else 'rgb(11, 11, 11)'
             expect(page.locator('.playControls__inner')).to_have_css('background-color', surface)
             expect(page.locator('.playControls__prev')).to_have_css('background-color', surface)

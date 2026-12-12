@@ -73,7 +73,7 @@ export function createNewTracks(doc, win) {
   let pendingTimer = 0;
   let retryTimer = 0;
   let hydrated = false;
-  let expanded = true;
+  let expanded = false;
   let stopPositioning;
   let controls = null;
   let badgeEl = null;
@@ -136,16 +136,22 @@ export function createNewTracks(doc, win) {
       if (badgeEl.textContent !== label) badgeEl.textContent = label;
     }
     if (expandBtn) {
+      const label = expanded ? 'One row' : 'Show all';
+      if (expandBtn.firstChild.nodeValue !== label)
+        expandBtn.firstChild.nodeValue = label;
       expandBtn.setAttribute('aria-expanded', String(expanded));
-      expandBtn.title =
-        (expanded ? 'Collapse' : 'Show') + ' latest from people you follow';
-      expandBtn.setAttribute(
-        'aria-label',
-        expandBtn.title + (unread ? ', ' + unread + ' with new tracks' : ''),
-      );
+      expandBtn.title = expanded ? 'Show one row' : 'Show all artists';
+      expandBtn.hidden = !expanded && !overflowing(el);
     }
-    const showArrows =
-      Boolean(el) && expanded && el.scrollWidth > el.clientWidth + 6;
+    updateArrows(el);
+  }
+
+  function overflowing(el) {
+    return el && el.scrollWidth > el.clientWidth + 6;
+  }
+
+  function updateArrows(el) {
+    const showArrows = !expanded && overflowing(el);
     if (prevBtn && nextBtn) {
       prevBtn.hidden = !showArrows;
       nextBtn.hidden = !showArrows;
@@ -252,7 +258,7 @@ export function createNewTracks(doc, win) {
     else starred.delete(key);
     writeStarred(storage, starred);
     withObserverPaused(() => decorateAndSort());
-    if (adding && expanded) {
+    if (adding && !expanded) {
       const el = slider();
       if (el && el.scrollLeft > 40)
         el.scrollTo?.({ left: 0, behavior: 'smooth' });
@@ -260,7 +266,7 @@ export function createNewTracks(doc, win) {
   }
 
   function onScroll() {
-    updateControls();
+    updateArrows(scrollEl);
   }
 
   function onStorage(event) {
@@ -281,7 +287,10 @@ export function createNewTracks(doc, win) {
       expandBtn = doc.createElement('button');
       expandBtn.type = 'button';
       expandBtn.className = 'tempo-nt-expand';
-      expandBtn.append('Latest ', badgeEl, makeIcon(doc, 'M5 9l7 7 7-7'));
+      expandBtn.append('All', makeIcon(doc, 'M5 9l7 7 7-7'));
+      const heading = doc.createElement('div');
+      heading.className = 'tempo-nt-heading';
+      heading.append('Latest ', badgeEl, expandBtn);
       expandBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -320,7 +329,7 @@ export function createNewTracks(doc, win) {
         });
       });
 
-      controls.append(expandBtn, prevBtn, nextBtn);
+      controls.append(heading, prevBtn, nextBtn);
       // Sibling of .sidebarHeader (never nested inside <a>)
       mod.append(controls);
     }
@@ -471,8 +480,8 @@ export function createNewTracks(doc, win) {
     storage = win.localStorage;
     starred = readStarred(storage);
     hydrated = false;
-    expanded = true;
-    mod.dataset.tempoNtExpanded = 'true';
+    expanded = false;
+    mod.dataset.tempoNtExpanded = 'false';
     if (!opening && doc.querySelector('.artistShortcutsModal') && !disposeViewer?.retarget(mod))
       watchForStoryOpen();
     mod.addEventListener('click', onModClick, true);

@@ -5,6 +5,7 @@ import math
 import struct
 import wave
 
+from PIL import Image, ImageStat
 from playwright.sync_api import expect, sync_playwright
 from userscript_fixture import ROOT, browser_options, userscript_source
 
@@ -87,7 +88,9 @@ function changePost(n) {
   if (!window.earlyClip) window.sample?.pause();
   document.querySelector('.story__artwork__anchor').href = '/artist/song-' + n;
   document.querySelector('.story__track__title').textContent = n ? 'Long track title '.repeat(8) : 'Midnight';
-  document.querySelector('.storyItemInfo__timeIndicator').textContent = (n ? 'Posted' : 'Reposted') + ' a track · 2 days ago';
+  document.querySelector('.storyItemInfo__timeIndicator').innerHTML = (n ? '' :
+    '<svg class="storyItemInfo__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M1 6l3-3 3 3M4 3v9h3M15 10l-3 3-3-3M12 13V4H9"/></svg>') +
+    '<span class="storyItemInfo__text">' + (n ? 'Posted' : 'Reposted') + ' a track · </span><time>2 days ago</time>';
   if (!window.earlyClip) {
     window.sample = new Audio(window.wav);
     sample.play();
@@ -100,13 +103,76 @@ fixture = (ROOT / 'tests/fixtures/inline-fixture.html').read_text(encoding='utf-
 html = fixture[:fixture.index('<main>')] + gallery + host + fixture[fixture.index('<div class="playControls"'):]
 html = html.replace('class="playControls"', 'class="playControls m-visible"')
 
+
+def verify_preview_glass(page, dock):
+    # A composited parent can make a nested backdrop transparent even though
+    # getComputedStyle still reports a working filter. Check the actual pixels.
+    page.evaluate("document.querySelector('.playControls__bg')?.remove()")
+    stripes = page.add_style_tag(content="""
+        .playControls.playControls { will-change:opacity !important }
+        body::after { content:""; position:fixed; inset:auto 0 0; height:260px; z-index:10;
+          pointer-events:none; background:repeating-linear-gradient(90deg,black 0 4px,white 4px 8px) !important }
+        .artistShortcutsModalContent,.tempo-player-spectrum { visibility:hidden !important }
+    """)
+    bar = dock.bounding_box()
+    x = round(bar['x'] + bar['width']/2)-80
+    top = round(bar['y'])
+    def contrast():
+        # A clipped browser capture can change Chromium's SVG backdrop sampling region.
+        image = Image.open(io.BytesIO(page.screenshot())).convert('L')
+        return [ImageStat.Stat(image.crop((x,y,x+160,y+10))).stddev[0] for y in (top-42,top+15)]
+
+    def halfway(selector):
+        return page.evaluate("""async selector => {
+            document.querySelector(selector).click();
+            const start = performance.now();
+            let surface, transitions;
+            do {
+                await new Promise(requestAnimationFrame);
+                surface = document.querySelector('.tempo-preview-surface');
+                transitions = surface?.getAnimations({subtree:true});
+            } while (!transitions?.length && performance.now() - start < 2000);
+            if (!transitions?.length) throw new Error('Missing dock animation on ' + selector);
+            for (const transition of transitions) {
+                transition.pause();
+                transition.currentTime = transition.effect.getTiming().duration / 2;
+            }
+            const player = document.querySelector('.playControls');
+            return player.getBoundingClientRect().top - surface.querySelector('path').getBoundingClientRect().top;
+        }""", selector)
+
+    plain, closed = contrast()
+    assert plain > 100 and closed < 12, (plain, closed)
+    glass = dock.evaluate('el => getComputedStyle(el).backdropFilter')
+    assert 'prism' in glass, glass
+    surface = page.locator('.tempo-preview-surface')
+    assert 0 < halfway('.artistShortcutTile__button') < 64
+    expect(surface).to_have_css('backdrop-filter', glass)
+    assert max(contrast()) < 12
+    finish = 'el => el.getAnimations({subtree:true}).forEach(a => a.finish())'
+    surface.evaluate(finish)
+    assert max(contrast()) < 12
+    assert 0 < halfway('.artistShortcutsModalContent__closeButton') < 64
+    assert contrast()[1] < 12
+    surface.evaluate(finish)
+    expect(surface).to_have_count(0)
+    expect(dock).to_have_css('backdrop-filter', glass)
+    assert contrast()[1] < 12
+    stripes.evaluate('el => el.remove()')
+
+
 with sync_playwright() as runtime:
     browser = runtime.chromium.launch(args=['--mute-audio'], **browser_options())
-    page = browser.new_page(viewport={'width': 2200, 'height': 950})
+    page = browser.new_page(viewport={'width': 2200, 'height': 950}, reduced_motion='reduce')
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.route('https://soundcloud.com/**', lambda route: route.fulfill(body=html, content_type='text/html'))
-    page.add_init_script("localStorage.setItem('soundcloud.tempo.uiRevamp','true');localStorage.setItem('soundcloud.tempo.appearance','charcoal');localStorage.setItem('soundcloud.tempo.bgShaders',JSON.stringify({visualizer:'bars'}));" + userscript_source())
+    page.add_init_script("""
+        localStorage.setItem('soundcloud.tempo.visualMotion','true');
+        localStorage.setItem('soundcloud.tempo.uiRevamp','true');
+        localStorage.setItem('soundcloud.tempo.appearance','charcoal');
+        localStorage.setItem('soundcloud.tempo.bgShaders',JSON.stringify({visualizer:'bars'}));
+    """ + userscript_source())
     page.goto('https://soundcloud.com/discover')
     page.evaluate('([portal,wav]) => Object.assign(window,{portal,wav}) && true', [portal, 'data:audio/wav;base64,' + base64.b64encode(clip.getvalue()).decode()])
     page.evaluate('window.mainTrack = new Audio(wav);mainTrack.muted = true; mainTrack.play()')
@@ -120,7 +186,7 @@ with sync_playwright() as runtime:
     page.locator('[data-settings-tab=appearance]').click()
     dock = page.locator('.playControls')
     filters = set()
-    for preset in ['prism', 'frost', 'dome', 'crystal']:
+    for preset in ['crystal', 'frost', 'dome', 'prism']:
         page.locator(f'[name=glass-style][value={preset}]').check()
         filters.add(dock.evaluate('el => getComputedStyle(el).backdropFilter'))
     assert len(filters) == 4 and 'none' not in filters, filters
@@ -132,10 +198,24 @@ with sync_playwright() as runtime:
     page.locator('#solid-player').uncheck()
     page.locator('.close-settings').click()
     page.set_viewport_size({'width':1124, 'height':626})
+    verify_preview_glass(page, dock)
     strip = page.locator('.tileGallery__slider')
-    page.locator('.tempo-nt-expand').click()
-    expect(strip).to_be_hidden()
-    page.locator('.tempo-nt-expand').click()
+    all_artists = page.locator('.tempo-nt-expand')
+    expect(all_artists).to_have_text('Show all')
+    expect(strip.locator('.artistShortcutTile__button')).to_have_count(len(people))
+    all_artists.click()
+    expect(strip).to_be_visible()
+    expect(all_artists).to_have_text('One row')
+    assert strip.evaluate("""el => {
+      const frame=el.getBoundingClientRect();
+      return frame.height>140 && [...el.querySelectorAll('.artistShortcutTile__button')].every(button=>{
+        const r=button.getBoundingClientRect();
+        return r.left>=frame.left-1 && r.right<=frame.right+1 && r.bottom<=frame.bottom+1;
+      });
+    }""")
+    all_artists.click()
+    expect(strip).to_be_visible()
+    assert strip.bounding_box()['height'] < 90
     page.locator('.tempo-nt-star').nth(2).click()
     expect(page.locator('.artistShortcutTile__username').first).to_have_text('Kara')
     strip.hover()
@@ -185,6 +265,10 @@ with sync_playwright() as runtime:
     assert page.evaluate('sample.currentTime < 5')
     page.locator('.playControls__prev').click()
     expect(page.locator('.story__track__title')).to_have_text('Midnight')
+    assert page.locator('.storyItemInfo__icon').evaluate("""icon=>{
+        const mid = el=>{const r=el.getBoundingClientRect();return r.top + r.height/2};
+        return Math.abs(mid(icon)-mid(icon.nextElementSibling)) < 1;
+    }""")
     expect(pause).to_be_visible()
     assert pause.evaluate("""button => {
       const icon = getComputedStyle(button, '::after');

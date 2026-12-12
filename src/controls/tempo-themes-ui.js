@@ -2,6 +2,7 @@ import {
   DEFAULT_CUSTOM_THEME,
   THEME_CATALOG,
 } from '../appearance/soundcloud-themes.js';
+import { initColorPicker } from './tempo-color-picker.js';
 
 const COUNTS = {
   all: THEME_CATALOG.length,
@@ -89,6 +90,7 @@ export function themesPanelMarkup() {
 }
 
 export function initThemesTab({ root, appearance }) {
+  initColorPicker(root);
   const filterBtns = [...root.querySelectorAll('.theme-cat-btn')];
   const cards = [...root.querySelectorAll('.theme-card')];
   const customCard = root.querySelector('.theme-card[data-theme-id="custom"]');

@@ -10,8 +10,7 @@ import {
   createBassSwapFilters,
   ensureMasterFx,
   EMPTY_SPECTRUM,
-  createMediaSpectrum,
-  readAudioSpectrum,
+  createAudioSpectrum,
   readDspSnapshot,
 } from './wasm-master-bus.js';
 
@@ -64,12 +63,13 @@ export function createWasmAudio({
           : 'Natural pitch follows speed.',
     };
   let currentFx = readFx();
-  const fallback = createMediaSpectrum();
   const routes = new WeakMap();
   const connect = AudioNode.prototype.connect;
   const disconnect = AudioNode.prototype.disconnect;
   const create = AudioContext.prototype.createMediaElementSource;
   const states = new WeakMap();
+  const spectrum = createAudioSpectrum(references, states);
+  let openingOutput = null;
   const overlapOutputs = new Set();
   const fadeOutCurve = Float32Array.from({ length: 65 }, (_, i) =>
     i === 64 ? 0 : Math.cos((i / 64) * Math.PI * 0.5),
@@ -660,6 +660,7 @@ export function createWasmAudio({
     function dispose() {
       if (closed) return;
       closed = true;
+      if (head && openingOutput === state) openingOutput = null;
       for (const output of outputs) overlapOutputs.delete(output);
       unsubscribe?.();
       try {
@@ -730,6 +731,8 @@ export function createWasmAudio({
       tail.start(now, offset);
       tail.stop(now + seconds);
       head?.start(now);
+      // The buffer stays audible on this output until the new native stream takes over.
+      if (head) openingOutput = state;
     } catch (error) {
       dispose();
       throw error;
@@ -924,15 +927,8 @@ export function createWasmAudio({
         states.get(reference.deref())?.masterFx?.releaseMeter?.();
       }
     },
-    readSpectrum: (latest) => readAudioSpectrum({ references, states, fallback, latest }),
-    releaseSpectrum() {
-      fallback.release();
-      for (const reference of references) {
-        const state = states.get(reference.deref());
-        if (state?.masterFx) state.masterFx.releaseSpectrum();
-        else state?.spectrumTap?.releaseSpectrum();
-      }
-    },
+    readSpectrum: (latest) => spectrum.read(latest, openingOutput),
+    releaseSpectrum: spectrum.release,
     crossfadeReady,
     beginCrossfade,
     prepareIncoming,

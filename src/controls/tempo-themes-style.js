@@ -74,8 +74,8 @@ export const tempoThemesStyle = `
 }
 .custom-theme-swatches {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit,minmax(86px,1fr));
+  gap: 6px;
 }
 .swatch-field {
   display: flex;
@@ -91,6 +91,7 @@ export const tempoThemesStyle = `
   cursor: pointer;
 }
 .swatch-field input[type='color'] {
+  flex: none;
   width: 22px;
   height: 22px;
   padding: 0;
@@ -107,10 +108,137 @@ export const tempoThemesStyle = `
   border: 0;
   border-radius: 999px;
 }
-@media (max-width: 480px) {
-  .custom-theme-swatches {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.swatch-field:has([aria-expanded='true']), .swatch-field:hover {
+  background: color-mix(in srgb, var(--tempo-fg) 9%, transparent);
+  border-color: color-mix(in srgb,var(--tempo-fg) 32%, transparent);
+}
+.settings input[type='color'][aria-expanded='true'] {
+  outline: 1.5px solid var(--tempo-fg);
+  outline-offset: 2px;
+}
+#tempo-palette {
+  position: fixed;
+  inset: auto;
+  width: min(250px, calc(100dvw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 12px;
+  margin: 0;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--tempo-fg) 18%, transparent);
+  color: var(--tempo-fg);
+  --palette-base: color-mix(in srgb, var(--tempo-surface, #202020) 32%, var(--tempo-selection-fg, #141414));
+  background: var(--palette-base);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 32%), inset 0 1px rgb(255 255 255 / 5%);
+  font: inherit;
+}
+#tempo-palette .palette-heading, #tempo-palette .palette-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#tempo-palette .palette-heading {
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+}
+#tempo-palette .palette-restore {
+  padding: 0;
+  font-size: 11px;
+  min-height: 18px;
+  border: none;
+  background: none;
+}
+#tempo-palette .palette-restore:disabled { opacity: .48; }
+#tempo-palette .palette-plane {
+  position: relative;
+  height: clamp(72px, 17dvh, 132px);
+  cursor: crosshair;
+  touch-action: none;
+  border-radius: 7px;
+  background:
+    linear-gradient(transparent, black),
+    linear-gradient(to right, white, transparent),
+    hsl(var(--hue) 100% 50%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 10%);
+}
+#tempo-palette .palette-plane input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#tempo-palette .palette-plane span {
+  position: absolute;
+  pointer-events: none;
+  top: var(--y);
+  left: var(--x);
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 50%), 0 2px 6px rgb(0 0 0 / 38%);
+}
+#tempo-palette .palette-plane:has(:focus-visible),
+#tempo-palette .palette-hue:focus-visible {
+  outline: 1px solid var(--tempo-fg);
+  outline-offset: 3px;
+}
+#tempo-palette input.palette-hue {
+  width: 100%;
+  height: 30px;
+  margin: 4px 0;
+  border: none;
+  padding: 0;
+  background: none;
+}
+#tempo-palette .palette-hue::-webkit-slider-runnable-track {
+  height: 9px;
+  background: linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red);
+}
+#tempo-palette .palette-hue::-moz-range-track {
+  height: 9px;
+  background: linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red);
+}
+#tempo-palette .palette-hue::-webkit-slider-thumb {
+  margin-top: -3px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid white;
+  background: transparent;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%), 0 1px 5px rgb(0 0 0 / 28%);
+}
+#tempo-palette .palette-footer span {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--tempo-fg) 25%,transparent);
+}
+#tempo-palette .palette-hex {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  border: 1px solid color-mix(in srgb, var(--tempo-fg) 16%, transparent);
+  background: color-mix(in srgb,var(--tempo-fg) 5%,transparent);
+  color: inherit;
+  font: 600 12px/1 ui-monospace,monospace;
+  padding: 0 9px;
+  border-radius: 7px;
+}
+#tempo-palette .palette-hex:focus { border-color: var(--tempo-fg); }
+#tempo-palette .palette-hex[aria-invalid] { border-color: #ef6262; }
+#tempo-palette .palette-done {
+  height: 30px;
+  border-radius: 7px;
+  padding: 0 12px;
+  background: var(--tempo-fg);
+  color: var(--palette-base);
+  border: 0;
 }
 .theme-gallery {
   display: grid;

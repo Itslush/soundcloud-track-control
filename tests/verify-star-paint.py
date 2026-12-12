@@ -32,11 +32,11 @@ try:
                 }''',motion)
                 page.wait_for_timeout(150)
                 assert page.evaluate("localStorage.getItem('soundcloud.tempo.starMotion')")==motion
-                before=page.locator('.soundcloud-tempo-stars').evaluate_all('(layers) => layers.map(layer => layer.style.transform)')
+                before=page.locator('.soundcloud-tempo-stars').evaluate_all('(layers) => layers.map(layer => getComputedStyle(layer).transform)')
                 events.clear();complete.clear()
                 cdp.send('Tracing.start',{'categories':'devtools.timeline','transferMode':'ReportEvents'})
                 page.wait_for_timeout(1000)
-                after=page.locator('.soundcloud-tempo-stars').evaluate_all('(layers) => layers.map(layer => layer.style.transform)')
+                after=page.locator('.soundcloud-tempo-stars').evaluate_all('(layers) => layers.map(layer => getComputedStyle(layer).transform)')
                 assert len(before) == 2 and all((a != b) == (motion == 'on') for a,b in zip(before, after)), (motion,before,after)
                 cdp.send('Tracing.end')
                 for _ in range(50):

@@ -20,16 +20,23 @@ try:
           let callbacks = new Map(), id = 0, uniforms = {}, draws = [];
           window.requestAnimationFrame = fn => { callbacks.set(++id, fn); return id; };
           window.cancelAnimationFrame = id => callbacks.delete(id);
+          let complete = false;
           const gl = new Proxy({
             COMPILE_STATUS: 1, LINK_STATUS: 2, VERTEX_SHADER: 3, FRAGMENT_SHADER: 4,
-            getShaderParameter: () => true, getProgramParameter: () => true,
+            getShaderParameter: () => { throw new Error('Synchronous compile check'); },
+            getProgramParameter: (_, flag) => {
+              if (flag === 5) return complete;
+              if (!complete) throw new Error('Blocked on a pending link');
+              return true;
+            },
             createShader: () => ({}), createProgram: () => ({}), createBuffer: () => ({}),
             getAttribLocation: () => 0, getUniformLocation: (_, name) => name,
             uniform1f: (name, value) => uniforms[name] = value,
             uniform3f: (name, ...value) => uniforms[name] = value,
             uniform2f: (name, ...value) => uniforms[name] = value,
             drawArrays: () => draws.push(structuredClone(uniforms)),
-            isContextLost: () => false, getExtension: () => null,
+            isContextLost: () => false,
+            getExtension: name => name === 'KHR_parallel_shader_compile' ? {COMPLETION_STATUS_KHR:5} : null,
           }, {get: (target, key) => key in target ? target[key] : () => {}});
           HTMLCanvasElement.prototype.getContext = function(type) { return type.startsWith('webgl') ? gl : null; };
           document.documentElement.style.setProperty('--tempo-page-ground','#101010');
@@ -40,6 +47,16 @@ try:
           const instance = createOilSpill(document, {readAudio:()=>sample, config});
           const canvas = document.querySelector('.soundcloud-tempo-oil canvas');
           const run = now => { let [key, fn] = callbacks.entries().next().value; callbacks.delete(key); fn(now); return draws.at(-1); };
+          run(40);
+          instance.setConfig({...config,renderScale:.5});
+          instance.setAnimate(false);
+          run(56);
+          if (draws.length || callbacks.size !== 1) throw new Error('Drew before link completion');
+          complete = true;
+          run(72);
+          if (draws.length !== 1 || callbacks.size || canvas.width !== 320) throw new Error('Static shader never appeared');
+          instance.setAnimate(true);
+          instance.setConfig(config);
           let before = run(100), beforeSize = [canvas.width,canvas.height];
           sample = {active:true,bass:1,mid:1,treble:1,energy:1};
           let afterSeek = run(116);
@@ -63,9 +80,19 @@ try:
           }
           const sameCanvas = canvas === document.querySelector('.soundcloud-tempo-oil canvas');
           canvas.dispatchEvent(new Event('webglcontextlost', {cancelable:true}));
+          instance.setAnimate(true);
           const stopped = callbacks.size === 0;
+          complete = false;
           canvas.dispatchEvent(new Event('webglcontextrestored'));
-          const restored = callbacks.size === 1 && canvas === document.querySelector('.soundcloud-tempo-oil canvas');
+          run(4000000);
+          const previousDraws = draws.length;
+          complete = true;
+          run(4000016);
+          const restored = draws.length === previousDraws + 1 && callbacks.size === 1 &&
+            canvas === document.querySelector('.soundcloud-tempo-oil canvas');
+          canvas.dispatchEvent(new Event('webglcontextlost', {cancelable:true}));
+          complete = false;
+          canvas.dispatchEvent(new Event('webglcontextrestored'));
           instance.dispose();
           return {before,afterSeek,afterTheme,afterConfig,afterResponse,beforeSize,smallSize,sameCanvas,stopped,restored,remaining:callbacks.size};
         }''')

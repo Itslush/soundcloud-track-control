@@ -18,16 +18,22 @@ try:
         browser = p.chromium.launch(headless=True, args=['--mute-audio'])
         page = browser.new_page(viewport={'width': 1100, 'height': 800})
         page.goto(f'http://127.0.0.1:{server.server_port}/')
-        page.set_content('''<div style="position:fixed;left:40px;bottom:40px;width:450px;height:60px;background:#333"><div class="playControls__soundBadge" style="height:60px"><a class="track" href="/artist/song">Song</a></div></div>''')
+        page.set_content('''<div style="position:fixed;left:40px;bottom:40px;width:450px;height:60px;background:#333"><div class="playControls__soundBadge" style="height:60px"><div class="playbackSoundBadge__avatar"><div class="image" style="background:linear-gradient(red,blue)"><div class="image__full" style="background-image:url(/song.jpg)"></div></div></div><a class="track" href="/artist/song"><span class="sc-visuallyhidden">Current track</span>Song</a></div></div>''')
+        page.route('https://i1.sndcdn.com/**',lambda route:route.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="#75508b"/><circle fill="#fde9e1" cx="24" cy="18" r="9"/><circle fill="#fde9e1" cx="24" cy="50" r="19"/></svg>'))
         page.evaluate('''async () => {
+          document.body.insertAdjacentHTML('beforeend','<div class="header__userNav"><a href="/sound-artist" class="header__userNavUsernameButton"><span class="header__userNavUsername">Sound Artist</span><span class="header__userNavAvatar"><img src="https://i1.sndcdn.com/avatars-test-large.jpg"></span></a></div>');
           const {createCommunityPresets} = await import('/src/timeline/community-presets.js');
           const {validateProfile} = await import('/src/timeline/tempo-profile.js');
           window.calls = []; window.track = '/artist/song'; window.rate = 1; window.undone = 0;
-          window.item = {id: 7, profile:{v:1,duration:180,points:[{t:0,r:1.25,d:0,c:'instant'}],pitch:'natural',keyShift:0},votes:3,voted:false,mine:true};
+          window.item = {id: 7, profile:{v:1,duration:180,points:[{t:0,r:1.25,d:0,c:'instant'}],pitch:'natural',keyShift:0},votes:3,voted:false,mine:false};
           window.fetch = async (url, options) => {
             calls.push({url, credentials:options.credentials, referrerPolicy:options.referrerPolicy, body:JSON.parse(options.body)});
             if (window.delayRequest) return await new Promise(resolve => window.finishRequest = resolve);
-            return {ok:true,json:async()=>({items:[window.item]})};
+            const body=JSON.parse(options.body);
+            if(body.action==='publish') window.item={...item,mine:true,author:body.author};
+            if(body.action==='credit') window.item.author=body.author;
+            if(body.action==='remove') window.item={...item,mine:false,author:null};
+            return {ok:true,json:async()=>({authors:true,items:[window.item]})};
           };
           window.timeline = {
             validate: x => validateProfile(x, k => k),
@@ -40,6 +46,8 @@ try:
         assert page.evaluate('calls.length') == 0
         expect(page.locator('.tempo-community-chip')).to_be_visible()
         page.locator('.tempo-community-chip').click()
+        expect(page.locator('.tc-title .tc-label span')).to_have_text('Song')
+        assert '/song.jpg' in page.locator('.tc-cover').evaluate('el => el.style.backgroundImage')
         page.get_by_role('button', name='1.05× · −2 st').click()
         assert page.evaluate('rate') == 1.05
         page.get_by_role('button', name='Undo try').click()
@@ -48,6 +56,7 @@ try:
         page.keyboard.press('Escape')
         assert page.locator('.tempo-community-panel').is_hidden()
         page.get_by_role('button', name='Community presets', exact=True).press('Enter')
+        page.locator('.tempo-community-panel').screenshot(path=str(root / 'test-results/presets-opt-in.png'))
         page.get_by_role('button', name='Enable suggestions').click()
         page.wait_for_function('calls.length === 1 && document.querySelector(".tempo-community-chip").textContent.includes("1.25")')
         call = page.evaluate('calls[0]')
@@ -69,12 +78,34 @@ try:
         assert page.evaluate("calls.find(c => c.body.action === 'vote').body.up")
         page.get_by_role('button', name='Publish current').click()
         assert page.evaluate("calls.filter(c => c.body.action === 'publish').length") == 0
+        credit = page.get_by_label('Show my SoundCloud profile')
+        expect(credit).not_to_be_checked()
+        credit.check()
+        assert 'sound-artist' not in str(page.evaluate('calls'))
+        page.locator('.tempo-community-panel').screenshot(path=str(root / 'test-results/presets-confirm.png'))
         page.get_by_role('button', name='Confirm publish').click()
         page.wait_for_function("calls.some(c => c.body.action === 'publish')")
         assert 'track' not in page.evaluate("calls.find(c => c.body.action === 'publish').body.profile")
+        assert page.evaluate("calls.find(c=>c.body.action==='publish').body.author")==dict(handle='sound-artist',name='Sound Artist',avatar='https://i1.sndcdn.com/avatars-test-large.jpg')
+        author=page.locator('.tc-edit .tc-author')
+        expect(author).to_have_attribute('href','https://soundcloud.com/sound-artist')
+        expect(author.locator('img')).to_have_attribute('src','https://i1.sndcdn.com/avatars-test-large.jpg')
+        page.locator('.tempo-community-panel').screenshot(path=str(root / 'test-results/presets-owner.png'))
+        page.get_by_role('button', name='Unlink profile').click()
+        page.get_by_role('button', name='Unlink',exact=True).click()
+        page.get_by_role('button', name='Add profile').click()
+        assert page.evaluate("calls.filter(c=>c.body.action==='credit').length") == 1
+        page.get_by_role('button', name='Confirm profile').click()
+        expect(author).to_have_attribute('href','https://soundcloud.com/sound-artist')
+        assert page.evaluate("calls.filter(c=>c.body.action==='credit').map(c=>c.body.author?.handle)") == [None,'sound-artist']
         page.get_by_role('button', name='Remove', exact=True).click()
         page.get_by_role('button', name='Confirm remove').click()
         page.wait_for_function("calls.some(c => c.body.action === 'remove')")
+        page.get_by_role('button', name='Publish current').click()
+        expect(credit).not_to_be_checked()
+        page.get_by_role('button', name='Confirm publish').click()
+        page.wait_for_function("calls.filter(c => c.body.action === 'publish').length===2")
+        assert 'author' not in page.evaluate("calls.filter(c=>c.body.action==='publish')[1].body")
         page.evaluate("window.delayRequest=true; window.track='/artist/next'; document.querySelector('.track').href='/artist/next'; ui.sync()")
         page.wait_for_function('window.finishRequest !== undefined')
         page.evaluate("window.track='/artist/private';document.querySelector('.track').href='/artist/private/s-secret';ui.sync();window.finishRequest({ok:true,json:async()=>({items:[window.item]})})")

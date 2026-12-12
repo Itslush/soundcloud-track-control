@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.3.3
+
+- Scroll comments behind the floating player and bring the final reply fully above it. Artist cards in comments now follow your theme. Site & language sits just above the sidebar divider.
+- Hover or focus a control to see its hint in the experimental UI. Edit theme and prism colors with live previews, hue and shade controls, or a hex value. Escape cancels the color change.
+- Show all artists in Latest or switch back to one row. The row stays visible. Preview details expand from the player without losing its glass effect. Aligned the repost icon with its label.
+- Browse community presets by contributor and votes. You can show your SoundCloud name and picture when publishing, or add or remove a profile on an existing preset without losing votes. Credits are optional and supplied by contributors.
+- Updated the Messages header and composer, themed private playlists and matched track waveforms to artist pages. Comment controls no longer shift covers when you hover.
+- Ribbon and Bars span the player behind its controls and follow its rounded corners. Bars respond better to quieter mids and highs. Fixed audio reaction when a track loads late or takes over during a crossfade.
+- Drag, scroll or use the arrow keys on the redesigned tempo dial to adjust speed by your selected increment. Hold Shift for finer steps or double-click to return to 1×.
+- Moved motion switches to the top of Appearance. Reduced shader startup work, shared one animated background with embedded track pages and moved star drift to browser animations.
+
 ## 1.4.3.2
 
 - Latest grows out of the player in one continuous shape. Switch between previews, then close to return to your original position and settings. Fixed previews closing while another track was playing.

@@ -4,6 +4,7 @@ import { initMixerDock, isMixerVisible, mixerDockHeight, readShowMixer, setMixer
 import { controlsTemplate } from './tempo-controls-template.js';
 import { enhanceTempoFields } from './tempo-fields.js';
 import { positionFloatingMenu } from './tempo-floating.js';
+import { bindTempoDial, dialStep } from './tempo-dial.js';
 import { syncTempoRange } from './tempo-range.js';
 import { readTempoIncrement, validTempoIncrement, tempoIncrementKey } from './tempo-increment.js';
 import { readPitchSettings, validPitchSettings, pitchSettingsKey } from './tempo-pitch-settings.js';
@@ -310,47 +311,24 @@ export function createTempoControls({
       });
     ui.syncPitchControls = syncPitchControls;
     syncPitchControls();
-    let dialDrag;
-    ui.dial.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return;
-      event.preventDefault();
-      ui.dial.focus();
-      ui.dial.setPointerCapture(event.pointerId);
-      dialDrag = {
-        y: event.clientY,
-        rate: playback.rate,
-        track: playback.trackKey,
-      };
-    });
-    ui.dial.addEventListener('pointermove', (event) => {
-      if (!dialDrag || dialDrag.track !== actions.currentTrackKey()) return;
-      const distance = dialDrag.y - event.clientY;
-      dialDrag.y = event.clientY;
-      dialDrag.rate = Math.max(
-        MIN,
-        Math.min(
-          MAX,
-          dialDrag.rate * 2 ** (distance / (event.shiftKey ? 800 : 160)),
-        ),
-      );
-      actions.setRate(dialDrag.rate);
-    });
-    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
-      ui.dial.addEventListener(name, () => {
-        dialDrag = null;
-      });
+    bindTempoDial(ui.dial, playback, actions);
     const stepTempo = (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const limit =
         event.currentTarget === ui.slider ? Number(ui.slider.max) : MAX;
       const current = Math.min(playback.rate, limit);
+      const increment = readTempoIncrement();
+      const dial = event.currentTarget === ui.dial;
+      const scale = event.shiftKey ? 0.2 : 1;
+      const step = dial ? dialStep(increment, event.shiftKey) : increment * scale;
+      const page = dial ? step * 10 : 0.25 * scale;
       const changes = {
-        ArrowUp: readTempoIncrement(),
-        ArrowRight: readTempoIncrement(),
-        ArrowDown: -readTempoIncrement(),
-        ArrowLeft: -readTempoIncrement(),
-        PageUp: 0.25,
-        PageDown: -0.25,
+        ArrowUp: step,
+        ArrowRight: step,
+        ArrowDown: -step,
+        ArrowLeft: -step,
+        PageUp: page,
+        PageDown: -page,
       };
       if (event.key === 'Home' || event.key === 'End' || event.key in changes) {
         event.preventDefault();
@@ -361,14 +339,13 @@ export function createTempoControls({
               ? MIN
               : event.key === 'End'
                 ? limit
-                : current + changes[event.key] * (event.shiftKey ? 0.2 : 1),
+                : current + changes[event.key],
           ),
         );
       }
     };
     ui.dial.addEventListener('keydown', stepTempo);
     ui.slider.addEventListener('keydown', stepTempo);
-    ui.dial.addEventListener('dblclick', () => actions.setRate(1));
     for (const input of root.querySelectorAll('[name="appearance"]')) {
       input.checked = input.value === services.appearance.mode();
       input.addEventListener('change', () => {
@@ -894,8 +871,13 @@ export function createTempoControls({
     if (!ui.dial.hidden) {
       setAttr(ui.dial, 'aria-valuenow', String(playback.rate));
       setAttr(ui.dial, 'aria-valuetext', description);
-      ui.dial.style.setProperty('--dial-angle', `${Math.log2(playback.rate) * 67.5}deg`);
-      ui.dial.style.setProperty('--dial-unfilled', String(50 - Math.log2(playback.rate) * 25));
+      setAttr(ui.dial, 'title', `Drag or scroll · ${increment}× per step · Shift for ${dialStep(increment, true)}× · Double-click to reset`);
+      const angle = Math.log2(playback.rate) * 67.5;
+      if (ui.dial.style.getPropertyValue('--dial-angle') !== `${angle}deg`) {
+        ui.dial.style.setProperty('--dial-angle', `${angle}deg`);
+        ui.dial.style.setProperty('--dial-unfilled', String(100 - Math.abs(angle) / 135 * 100));
+        ui.dial.toggleAttribute('data-slower', angle < 0);
+      }
     }
     const quickText = String(Math.round(shift * 1000) / 1000);
     let quickChanged = false;

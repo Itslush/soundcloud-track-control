@@ -21,9 +21,20 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
       ${widget}[data-tempo-hide-upsells="true"] :is(a[href*="/checkout"], a[href*="checkout.soundcloud"], a[href*="/pro"], [class*="upsell" i], [class*="upgrade" i]) { display: none !important; }
 
       ${trackEmbed}, ${trackEmbed} body { background-color: var(--tempo-revamp-ground) !important; color: var(--tempo-revamp-ink) !important; }
-      ${trackEmbed} body { padding-bottom: 112px !important; }
-      ${trackEmbed} main { max-width: 1620px !important; margin-inline: auto !important; padding: 18px 28px 36px !important; box-sizing: border-box !important; background: transparent !important; }
-      @media (max-width: 1099px) { ${trackEmbed} main { padding: 14px 16px 32px !important; } }
+      /* Webi scrolls inside a fixed-height body. Leave room at the end of
+         the content, never between the scroll viewport and the player. */
+      ${trackEmbed} body { padding-bottom: 0 !important; }
+      ${trackEmbed} { --tempo-track-clearance:112px; }
+      /* The iframe's viewport excludes the host's left rail. */
+      @media (width < calc(1420px - 224px)) { ${trackEmbed} { --tempo-track-clearance:164px; } }
+      @media (width < 596px) { ${trackEmbed} { --tempo-track-clearance:196px; } }
+      ${trackEmbed}, ${trackEmbed} :is(#root, main) { scroll-padding-bottom:var(--tempo-track-clearance); }
+      ${trackEmbed}[data-tempo-bg-fx], ${trackEmbed}[data-tempo-bg-fx] :is(body, #root, #app) {
+        background:transparent !important;
+      }
+      ${host}[data-tempo-bg-fx] :is(iframe.webiIframeV2Layout, .webiIframeV2Layout iframe) { background:transparent !important; }
+      ${trackEmbed} main { max-width: 1620px !important; margin-inline: auto !important; padding: 18px 28px var(--tempo-track-clearance) !important; box-sizing: border-box !important; background: transparent !important; }
+      @media (max-width: 1099px) { ${trackEmbed} main { padding: 14px 16px var(--tempo-track-clearance) !important; } }
       ${trackEmbed} section[aria-label="Track header"] { background: var(--tempo-revamp-glass-panel) !important; -webkit-backdrop-filter: var(--tempo-revamp-filter-panel-css) !important; backdrop-filter: var(--tempo-revamp-filter-panel-css) !important; color: var(--tempo-revamp-ink) !important; border: 1px solid var(--tempo-revamp-hairline) !important; border-radius: var(--tempo-r-lg) !important; box-shadow: none !important; overflow: hidden !important; }
       ${trackEmbed}[data-tempo-ambient="true"] section[aria-label="Track header"] {
         background:
@@ -321,7 +332,7 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
       ${host} .mixedModularHome__item:nth-child(n+5) { animation-delay: 105ms; }
 
       /* Pointer-gated artwork micro-zoom & floating Play reveal (composite-only) */
-      ${host} :is(.playableTile__artwork, .sound__artwork, .userBadgeListItem__artwork) :is(.image__full, .sc-artwork, img) {
+      ${host} :is(.playableTile__artwork, .userBadgeListItem__artwork) :is(.image__full, .sc-artwork, img) {
         transition: transform 240ms var(--tempo-ease-out);
       }
       ${host} .playableTile__playButton {
@@ -334,7 +345,6 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         ${host} .playableTile:hover .playableTile__artwork :is(.image__full, .sc-artwork, img) { transform: scale(1.035); }
         ${host} .userBadgeListItem:hover .userBadgeListItem__artwork :is(.image__full, .sc-artwork, img) { transform: scale(1.04); }
         ${host} .artistShortcutTile:hover .artistShortcutTile__avatar { transform: scale(1.06); }
-        ${host} .soundList__item:hover .sound__artwork :is(.image__full, .sc-artwork, img) { transform: scale(1.03); }
         ${host} .tileGallery__sliderButton:hover { transform: scale(1.07); }
         ${host} .playbackTimeline__progressWrapper:hover .playbackTimeline__progressHandle { transform: scale(1.15); }
       }

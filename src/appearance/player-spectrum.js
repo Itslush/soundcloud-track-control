@@ -8,7 +8,7 @@ export function createPlayerSpectrum(parent, readAudio, config) {
   canvas.className = 'tempo-player-spectrum';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText =
-    'position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;mask-image:linear-gradient(transparent,black 70%);';
+    'position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;mask-image:linear-gradient(#0002, #0004 calc(100% - 23px), #000 calc(100% - 9px));';
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   // SoundCloud removes .playControls__bg after hydrating its live player.
@@ -19,6 +19,9 @@ export function createPlayerSpectrum(parent, readAudio, config) {
   const levels = new Float32Array(bands);
   const peaks = new Float32Array(bands);
   const edges = new Uint16Array(bands + 1);
+  const weights = new Float32Array(bands);
+  let bounds,
+    inset = 0;
   let binHz = 0,
     last = 0,
     frame = 0,
@@ -36,9 +39,28 @@ export function createPlayerSpectrum(parent, readAudio, config) {
       270,
       Math.round(parent.clientHeight * Math.min(win.devicePixelRatio || 1, 2)),
     );
-    if (canvas.width === width && canvas.height === height) return;
-    canvas.width = width;
-    canvas.height = height;
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const sx = width / (parent.clientWidth || 1);
+    const sy = height / (parent.clientHeight || 1);
+    inset = Math.min(3 * sy, height * 0.1);
+    // Keep the entire frequency axis. At the canvas size cap, horizontal and
+    // vertical pixels scale independently, so the corner radii do too.
+    const radius = Math.max(
+      0,
+      (parseFloat(win.getComputedStyle(parent).borderBottomLeftRadius) || 0) -
+        1,
+    );
+    bounds = new win.Path2D();
+    bounds.roundRect(
+      sx,
+      sy,
+      Math.max(0, width - 2 * sx),
+      Math.max(0, height - 2 * sy),
+      { x: radius * sx, y: radius * sy },
+    );
     gradient = null;
   }
 
@@ -51,8 +73,12 @@ export function createPlayerSpectrum(parent, readAudio, config) {
   }
 
   function paint() {
+    const bars = config.visualizer === 'bars';
     const step = width / bands;
-    const amplitude = height * config.visualHeight;
+    const bottom = height - inset;
+    const amplitude = (height - 2 * inset) * config.visualHeight;
+    ctx.save();
+    ctx.clip(bounds);
     if (!gradient) {
       gradient = ctx.createLinearGradient(0, 0, width, 0);
       gradient.addColorStop(0, accent);
@@ -60,33 +86,30 @@ export function createPlayerSpectrum(parent, readAudio, config) {
     }
     ctx.strokeStyle = ctx.fillStyle = gradient;
     ctx.beginPath();
-    if (config.visualizer === 'bars') {
-      ctx.lineWidth = Math.max(1, step * 0.58);
-      ctx.lineCap = 'round';
-      ctx.globalAlpha = 0.27;
+    if (bars) {
+      const barWidth = Math.max(1, step * 0.62);
+      ctx.globalAlpha = 0.34;
       for (let i = 0; i < bands; i++) {
         const h = levels[i] * amplitude;
         if (h < 1) continue;
-        const x = step * (i + 0.5);
-        ctx.moveTo(x, height + step);
-        ctx.lineTo(x, height - h + Math.min(h, step * 0.28));
+        const x = step * (i + 0.5) - barWidth / 2;
+        ctx.roundRect(x, bottom - h, barWidth, h, Math.min(2, barWidth * 0.3));
       }
-      ctx.stroke();
-      ctx.globalAlpha = 0.65;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.globalAlpha = 0.7;
       for (let i = 0; i < bands; i++) {
-        if (peaks[i] * amplitude > 2)
-          ctx.fillRect(
-            step * (i + 0.21),
-            height - peaks[i] * amplitude,
-            step * 0.58,
-            2,
-          );
+        const peak = peaks[i] * amplitude;
+        if (peak < 2) continue;
+        const x = step * (i + 0.5) - barWidth / 2;
+        ctx.rect(x, bottom - peak, barWidth, 2);
       }
+      ctx.fill();
     } else {
-      ctx.moveTo(0, height - levels[0] * amplitude);
+      ctx.moveTo(0, bottom - levels[0] * amplitude);
       for (let i = 0; i < bands; i++) {
-        const y = height - levels[i] * amplitude;
-        const next = height - levels[Math.min(i + 1, bands - 1)] * amplitude;
+        const y = bottom - levels[i] * amplitude;
+        const next = bottom - levels[Math.min(i + 1, bands - 1)] * amplitude;
         ctx.quadraticCurveTo(
           step * (i + 0.5),
           y,
@@ -97,11 +120,12 @@ export function createPlayerSpectrum(parent, readAudio, config) {
       ctx.lineWidth = 2;
       ctx.globalAlpha = 0.72;
       ctx.stroke();
-      ctx.lineTo(width, height);
-      ctx.lineTo(0, height);
+      ctx.lineTo(width, bottom);
+      ctx.lineTo(0, bottom);
       ctx.globalAlpha = 0.24;
       ctx.fill();
     }
+    ctx.restore();
   }
 
   const canDraw = createFrameLimit();
@@ -119,11 +143,12 @@ export function createPlayerSpectrum(parent, readAudio, config) {
     if (sample?.binHz > 0 && binHz !== sample.binHz) {
       binHz = sample.binHz;
       // The offset gives the lowest octaves enough room for at least one FFT bin.
-      for (let i = 0; i <= bands; i++)
-        edges[i] = Math.max(
-          1,
-          Math.round((210 * (16200 / 210) ** (i / bands) - 180) / binHz),
-        );
+      for (let i = 0; i <= bands; i++) {
+        const frequency = 210 * (16200 / 210) ** (i / bands) - 180;
+        edges[i] = Math.max(1, Math.round(frequency / binHz));
+        // FFT bytes already represent dB. Compensate gently for high-frequency rolloff.
+        if (i < bands) weights[i] = (1 + 0.38 * (i / bands)) / 255;
+      }
     }
     const attack = 1 - Math.exp(-dt * 42);
     const decay = 1 - Math.exp((-dt * 9) / config.visualDecay);
@@ -134,7 +159,9 @@ export function createPlayerSpectrum(parent, readAudio, config) {
         const end = Math.min(bins.length, Math.max(edges[i] + 1, edges[i + 1]));
         for (let j = edges[i]; j < end; j++) max = Math.max(max, bins[j]);
       }
-      const target = Math.min(1, (max / 255) ** 2 * config.visualGain);
+      const response =
+        config.visualizer === 'bars' ? max * weights[i] : (max / 255) ** 2;
+      const target = Math.min(1, response * config.visualGain);
       levels[i] += (target - levels[i]) * (target > levels[i] ? attack : decay);
       peaks[i] = Math.max(
         levels[i],
@@ -146,7 +173,10 @@ export function createPlayerSpectrum(parent, readAudio, config) {
     if (loudest > 0.004) {
       if (width && height) paint();
       wake();
-    } else if (bins?.length) {
+    } else if (
+      bins?.length ||
+      parent.querySelector('.playControls__play.playing')
+    ) {
       // Keep listening across silent passages, without repainting at full speed.
       retry = win.setTimeout(() => {
         retry = 0;
@@ -173,6 +203,7 @@ export function createPlayerSpectrum(parent, readAudio, config) {
     refresh,
     configure(next) {
       config = next;
+      resize();
       refresh();
       wake();
     },

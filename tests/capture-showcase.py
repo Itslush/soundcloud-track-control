@@ -176,6 +176,9 @@ def dismiss_prompts(page):
 def load_track(page, url):
     page.goto(url, wait_until='domcontentloaded', timeout=45000)
     dismiss_prompts(page)
+    # A late consent banner can arrive after the initial prompt check.
+    page.add_locator_handler(page.locator('#onetrust-reject-all-handler'),
+                             lambda button: button.click(), times=1)
     page.wait_for_function('''path => {
       if (document.querySelector('.soundTitle__playButtonHero .playButton')) return true;
       return [...document.querySelectorAll('iframe')].some(frame => {

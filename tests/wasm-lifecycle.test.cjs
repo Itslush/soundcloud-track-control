@@ -868,3 +868,29 @@ test('spectrum detaches from the previous stream when the active track changes',
   next.paused = true;
   assert.equal(f.api.readSpectrum().active, false);
 });
+
+test('spectrum follows the audible opening buffer while the next native stream is muted', () => {
+  const f = fixture();
+  const next = new f.audio.constructor();
+  const latest = new WeakRef(next);
+  f.references.add(latest);
+  f.context.createMediaElementSource(next);
+  const first = f.api.readSpectrum(new WeakRef(f.audio));
+  const overlap = f.api.beginCrossfade(
+    f.audio,
+    { duration: 5 },
+    0, 1, 3,
+    { buffer: { duration: 8 }, shifted: false },
+  );
+  f.audio.paused = true;
+  assert.ok(overlap.silence(next));
+  assert.equal(f.api.readSpectrum(latest).bins, first.bins);
+  assert.ok(first.active);
+  assert.equal(f.context.analysers.length, 1);
+  overlap.dispose();
+  const current = f.api.readSpectrum(latest);
+  assert.notEqual(current.bins, first.bins);
+  assert.ok(current.active);
+  assert.equal(first.active, false);
+  assert.equal(f.context.analysers.length, 2);
+});

@@ -37,6 +37,19 @@ export function buildTrackViewsCss(host) {
     ${host} .dialog:has(.userDialogBadge) .dialog__arrow { display:none !important; }
     ${host} .dialog .userDialogBadge { background:transparent !important; text-align:center; }
     ${host} .dialog .userDialogBadge__avatar { display:flex; justify-content:center; margin:0 auto 10px; }
+    ${host} .soundList .sound__content > .sound__waveform { position:relative; z-index:1; }
+    /* Keep a single input line in the track row even while SoundCloud toggles .visible. */
+    ${host} .soundList .sound__content > .commentForm.commentForm__transition {
+      margin:28px 0 0 !important; padding:0 16px !important; height:auto !important;
+      background:transparent !important; border:0 !important; box-shadow:none !important;
+      backdrop-filter:none !important; visibility:visible !important;
+      opacity:.8 !important; transition:opacity 140ms ease !important;
+    }
+    ${host} .soundList .sound__content > .commentForm:is(.visible,:focus-within,:hover) { opacity:1 !important; }
+    ${host} .soundList .sound__content > .commentForm .commentForm__wrapper {
+      min-height:38px; height:auto !important; padding:0 !important;
+      background:transparent !important; opacity:1 !important; transition:none !important;
+    }
     ${grid} :is(.userStreamItem, .sound, .sound__body, .sound__content) { padding:0 !important; }
     ${grid} .userStreamItem { margin:0 !important; }
     ${grid} .sound__body { display:flex !important; flex-direction:column; }

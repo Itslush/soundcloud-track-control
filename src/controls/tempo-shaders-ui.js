@@ -121,9 +121,9 @@ export function shadersPanelMarkup() {
       <div id="visualizer-params" class="shader-params" hidden>${globalSliders(2)}</div>
       <div class="bg-shaders-bar">
         <span class="bg-layers-heading">Shaders</span>
-        <label class="fps-inline-label" title="Background shader frame rate limit">
-          <span>FPS</span>
-          <select id="bg-fps-limit" aria-label="Shader FPS limit">
+        <label class="fps-inline-label" title="Limits shader and player visualizer frames. Max follows the display refresh rate.">
+          <span>FPS cap</span>
+          <select id="bg-fps-limit" aria-label="Shader and player visualizer FPS cap">
             ${fpsOptions}
           </select>
         </label>

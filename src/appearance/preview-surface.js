@@ -26,18 +26,18 @@ export function previewSurface(panel) {
   const edge = doc.createElementNS(svg.namespaceURI, 'path');
   svg.append(edge);
   surface.append(svg);
-  let bar, closed, opened, animation;
-  const reduced = win.matchMedia('(prefers-reduced-motion: reduce)');
+  let bar, closed, opened, animation, stroke;
+  const motion = () => doc.documentElement.dataset.tempoEffectsMotion === 'on';
   function draw(from, to) {
     animation?.cancel();
-    edge.getAnimations().forEach((a) => a.cancel());
+    stroke?.cancel();
     const path = (d) => 'path("' + d.replace(/\s+/g, ' ') + '")';
     surface.style.clipPath = path(to);
     edge.setAttribute('d', to);
-    if (!from || reduced.matches) return;
+    if (!from || !motion()) return;
     const timing = { duration: 230, easing: 'cubic-bezier(.22,.72,.24,1)' };
     animation = surface.animate({ clipPath: [path(from), path(to)] }, timing);
-    edge.animate({ d: [path(from), path(to)] }, timing);
+    stroke = edge.animate({ d: [path(from), path(to)] }, timing);
   }
   function fit() {
     const next = doc.querySelector('.playControls.m-visible');
@@ -45,6 +45,7 @@ export function previewSurface(panel) {
       surface.remove();
       if (bar) size.unobserve(bar);
       bar = null;
+      opened = null;
       mount.disconnect();
       mount.observe(doc.body, {
         childList: true,
@@ -58,6 +59,8 @@ export function previewSurface(panel) {
     const rect = next.getBoundingClientRect();
     const top = panel.offsetHeight;
     if (!rect.height || !top) return;
+    const max = parseFloat(win.getComputedStyle(panel).maxWidth) || rect.width;
+    const width = Math.max(0, Math.min(rect.width - 80, max));
     if (bar !== next) {
       if (bar) size.unobserve(bar);
       bar = next;
@@ -75,37 +78,49 @@ export function previewSurface(panel) {
       )
         mount.observe(parent, { childList: true });
     }
-    if (surface.parentNode !== bar) {
-      bar.querySelector('.tempo-preview-surface')?.remove();
-      bar.prepend(surface);
+    // A composited player traps backdrop sampling in Edge. Keep the glass
+    // immediately behind the controls, at the same level as the closed dock.
+    if (surface.nextElementSibling !== bar) {
+      if (
+        bar.previousElementSibling?.classList.contains('tempo-preview-surface')
+      )
+        bar.previousElementSibling.remove();
+      bar.before(surface);
     }
+    Object.assign(surface.style, {
+      left: rect.left + 'px',
+      top: rect.top - top + 'px',
+      width: rect.width + 'px',
+      height: rect.height + top + 'px',
+    });
     panel.dataset.joined = 'true';
     panel.style.setProperty(
       '--preview-center',
       rect.left + rect.width / 2 + 'px',
     );
-    panel.style.setProperty(
-      '--preview-width',
-      Math.max(0, rect.width - 80) + 'px',
-    );
+    panel.style.setProperty('--preview-width', width + 'px');
     panel.style.setProperty(
       '--preview-bottom',
       win.innerHeight - rect.top + 'px',
     );
-    const left = (rect.width - panel.getBoundingClientRect().width) / 2;
+    const left = (rect.width - width) / 2;
     const shape = (rise) =>
       outline(rect.width, rect.height, top, left, rect.width - left, rise);
     closed = shape(0);
     const nextPath = shape(top);
     if (nextPath === opened) return;
-    surface.style.top = -top + 'px';
     draw(opened ? null : closed, nextPath);
     opened = nextPath;
   }
   const size = new win.ResizeObserver(fit);
   size.observe(panel);
   const mount = new win.MutationObserver(() => {
-    if (!surface.isConnected || !bar?.matches('.m-visible')) fit();
+    if (
+      !surface.isConnected ||
+      surface.nextElementSibling !== bar ||
+      !bar?.matches('.m-visible')
+    )
+      fit();
   });
   win.addEventListener('resize', fit);
   fit();
@@ -114,9 +129,13 @@ export function previewSurface(panel) {
     size.disconnect();
     win.removeEventListener('resize', fit);
     delete panel.dataset.joined;
-    if (!opened || reduced.matches || !surface.isConnected)
-      return surface.remove();
-    draw(opened, closed);
+    if (!opened || !motion() || !surface.isConnected) return surface.remove();
+    if (animation?.playState === 'running') {
+      animation.reverse();
+      stroke.reverse();
+    } else {
+      draw(opened, closed);
+    }
     animation.finished.then(
       () => surface.remove(),
       () => surface.remove(),
