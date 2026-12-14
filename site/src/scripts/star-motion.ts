@@ -33,6 +33,14 @@ if (field && pattern) {
     toggle?.setAttribute('aria-pressed', String(enabled));
     if (toggle) toggle.textContent = `Star motion: ${enabled ? 'On' : 'Off'}`;
     drift(active ? 1.5 : 0);
+    // pause() normally settles on the next compositor frame. Hold the
+    // current position immediately when the listener switches motion off.
+    if (!enabled && layer?.getAnimations) {
+      for (const animation of layer.getAnimations()) {
+        if (animation.pending && animation.playState === 'paused')
+          animation.currentTime = animation.currentTime ?? 0;
+      }
+    }
   }
 
   toggle?.addEventListener('click', () => {

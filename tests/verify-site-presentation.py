@@ -95,6 +95,7 @@ with sync_playwright() as playwright:
     page.locator('.site-appearance summary').click()
     page.locator('#site-star-motion').click()
     expect(page.locator('.space-accent')).not_to_have_attribute('data-visible', '')
+    assert stars.evaluate('node => node.getAnimations().every(a => a.playState === "paused" && !a.pending)')
     stopped = stars.evaluate(transform)
     page.wait_for_timeout(200)
     assert stars.evaluate(transform) == stopped
