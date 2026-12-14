@@ -16,7 +16,16 @@ import {
   encodeTempoCode,
 } from '../../src/sharing/tempo-share.js';
 import { validateProfile } from '../../src/timeline/tempo-profile.js';
-import { decodeTempoSet, encodeTempoSet } from '../../src/sharing/tempo-set.js';
+import {
+  isPalette,
+  renderKey,
+  sitePalettes,
+} from '../../src/sharing/share-palette.js';
+import {
+  adjustedDuration,
+  decodeTempoSet,
+  encodeTempoSet,
+} from '../../src/sharing/tempo-set.js';
 import { ServiceError, trackUrl } from '../soundcloud.mjs';
 
 export const TTL = 7 * 86400000;
@@ -55,6 +64,8 @@ export function parseRenderCode(code) {
     );
     if (profile.duration > 900)
       throw new Error('Discord links support tracks up to 15 minutes.');
+    if (adjustedDuration(profile) > 1800)
+      throw new Error('The adjusted track exceeds the 30-minute render limit.');
     return profile;
   } catch (error) {
     throw new ServiceError(400, error.message);
@@ -148,13 +159,15 @@ export async function createShareStore(
 
   return {
     read,
-    async create(code) {
+    async create(code, theme = sitePalettes.charcoal) {
+      if (!isPalette(theme))
+        throw new ServiceError(400, 'Unknown share theme.');
       const profile = parseRenderCode(code);
       const canonical = profile.tracks
         ? encodeTempoSet(profile)
         : encodeTempoCode(profile);
       const id = createHash('sha256')
-        .update('discord-render-v1:' + canonical)
+        .update(renderKey(canonical, theme))
         .digest('hex')
         .slice(0, 32);
       const existing = await read(id).catch((error) => {
@@ -172,10 +185,7 @@ export async function createShareStore(
       const directory = path.join(jobs, id + '.work');
       try {
         const capacity = await cleanup();
-        if (
-          capacity.count >= 64 ||
-          capacity.bytes + 48 * 1024 * 1024 > 1024 ** 3
-        )
+        if (capacity.count >= 64 || capacity.bytes + 48_000_000 > 1024 ** 3)
           throw new ServiceError(
             503,
             'Discord sharing storage is full. Try again later.',
@@ -183,11 +193,12 @@ export async function createShareStore(
         await mkdir(directory);
         await writeFile(
           path.join(directory, 'profile.json'),
-          JSON.stringify(profile),
+          JSON.stringify({ ...profile, theme }),
         );
         const data = {
           state: 'rendering',
           code: canonical,
+          theme,
           expires: now() + TTL,
         };
         await save(id, data);

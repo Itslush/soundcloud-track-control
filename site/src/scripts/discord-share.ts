@@ -1,3 +1,4 @@
+import { isPalette, sitePalettes } from '../../../src/sharing/share-palette.js';
 import { release } from '../lib/release';
 
 export function initDiscordShare(
@@ -91,7 +92,9 @@ export function initDiscordShare(
       result.hidden = false;
       create.hidden = true;
       status.textContent =
-        'Ready to share. The audio copy expires after seven days.';
+        'theme' in value && isPalette(value.theme)
+          ? 'Ready to share. The audio copy expires after seven days.'
+          : 'Ready with the original artwork layout. This renderer does not support theme colors yet. The copy expires after seven days.';
       onReady?.(shared);
       return;
     }
@@ -133,6 +136,11 @@ export function initDiscordShare(
             body: JSON.stringify({
               code: typeof code === 'function' ? code() : code,
               publish: true,
+              theme:
+                document.documentElement.dataset.palette ||
+                sitePalettes[
+                  document.documentElement.dataset.theme || 'charcoal'
+                ],
             }),
           });
       task.catch((error) => {

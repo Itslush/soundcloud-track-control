@@ -53,11 +53,16 @@ export function createStarLayers(stars, distant, view) {
     }, view);
   }
 
+  return animateStarLayers([stars, distant]);
+}
+
+export function animateStarLayers(layers) {
   // The field has a 32px gutter. A closed path inside it can run entirely
   // on the compositor, without moving or repainting the SVG background tiles.
-  const paths = [1, 0.4].map((depth) =>
+  const paths = layers.map((_, layer) =>
     Array.from({ length: 65 }, (_, i) => {
       const t = (i * Math.PI) / 32;
+      const depth = layer ? 0.4 : 1;
       const x = 28 * depth * Math.sin(t);
       const y = 14 * depth * Math.sin(2 * t);
       return { transform: `translate3d(${x}px,${y}px,0)` };
@@ -67,8 +72,9 @@ export function createStarLayers(stars, distant, view) {
     speed = 0;
   return (next) => {
     if (speed === next) return;
+    if (!animations && !next) return;
     if (!animations)
-      animations = [stars, distant].map((node, i) =>
+      animations = layers.map((node, i) =>
         node.animate(paths[i], { duration: 25600, iterations: Infinity }),
       );
     for (const animation of animations) {

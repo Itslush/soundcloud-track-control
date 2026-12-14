@@ -233,7 +233,7 @@ test('set store persists canonical profiles and uses the existing single-worker 
     assert.equal(job.state, 'rendering');
     assert.deepEqual(
       JSON.parse(await readFile(path.join(work, 'profile.json'), 'utf8')),
-      set,
+      { ...set, theme: '111111202020ff5500ff9248' },
     );
     assert.equal((await store.create(code)).id, job.id);
     await assert.rejects(

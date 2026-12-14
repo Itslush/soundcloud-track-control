@@ -6,9 +6,17 @@ On a shared-track page, open **Share in Discord** and choose **Create public Dis
 
 The renderer downloads publicly playable audio, applies the canonical tempo and pitch timeline through the pinned Signalsmith WASM library, then combines AAC audio and a cover into an H.264 MP4. Sets contain two to ten tracks, with a separate crossfade for each join. Their artwork blends on the same clock as the audio; titles and creators remain readable during the transition. Set video runs at four frames per second to fit the server budget. The finished URL serves Open Graph video metadata, including tempo and semitone settings. Opening it in a browser returns to the shared track or set. Sets can play their existing render without publishing another copy. Single-track pages instead resolve the original SoundCloud stream and apply the settings in the browser, so they still depend on that stream being available.
 
-Use **Build a set** in the plugin or open the website's [set editor](https://itslush.github.io/soundcloud-tempo-control/set/). Add public SoundCloud links or existing shared settings, order the tracks, and adjust each join. See [Sets](SETS.md) for the link format and rendering checks.
+Use **Build a set** in the plugin or open the website's [set editor](https://itslush.github.io/soundcloud-track-control/set/). Add public SoundCloud links or existing shared settings, order the tracks, and adjust each join. See [Sets](SETS.md) for the link format and rendering checks.
 
 The public media hostname is `tempo.88-96-45-138.sslip.io`, a free DNS name pointing to the Oracle IP. On 2026-10-11, the captured Discord video source returned HTTP 403 with `Invalid resource` when its upstream URL used the raw IP. The same 5,298,758-byte MP4 played in the user's Discord DM after switching its URL to the hostname, without changing its encoding. This verifies that test track and client; Discord still decides whether to display a player for other links.
+
+## Preview appearance and timing
+
+Use **Appearance → Use SoundCloud colors** on the website to import a snapshot from the updated browser userscript. This uses a single-use request in the URL fragment. The site stores just the background, surface and two accent colors. Creating a public copy includes those four colors in its cache key. Existing links keep their original cache keys. A viewer's own website theme stays unchanged.
+
+New single-track renders use a 960 × 480 poster with album artwork, a waveform sampled from the adjusted audio, playback time, tempo and pitch. The MP4 uses that same poster. Sets retain their synchronized square transitions. The listen page serves a [Discord component embed](https://docs.discord.com/developers/link-previews/component-embeds) with an Open Graph fallback.
+
+[Discord's crawler](https://docs.discord.com/developers/link-previews/overview) allows 50 MB returned and ten seconds to fetch and measure the preview. That is a fetch deadline, separate from the render job. It specifies no five-minute limit. Keep fast-start metadata and range requests enabled. At 1 MiB/s, a 12 MiB full response takes at least 12 seconds. The media route allows up to 6 MiB/s to leave room for negotiation and measurement. Client and network conditions can still prevent an embed.
 
 ## Limits and retention
 
@@ -17,7 +25,7 @@ The public media hostname is `tempo.88-96-45-138.sslip.io`, a free DNS name poin
 - Source duration up to 15 minutes; adjusted duration up to 30 minutes. Both limits apply to the whole set before subtracting crossfades, not to each track. Each source must match its shared timeline's duration.
 - Downloads up to 64 MiB of audio and 5 MiB of artwork. Only validated SoundCloud CDN HTTPS URLs are fetched; every redirect is checked. FFmpeg receives local files only.
 - Progressive audio and unencrypted HLS with AAC/MP3 segments or one fragmented-MP4 initialization segment. Private, DRM, encrypted, live, preview-only and byte-range playlists are not rendered.
-- Up to 64 completed jobs and 1 GiB of media, with a 48 MiB limit per MP4. The current render's temporary PCM files are additional disk use, bounded by duration.
+- Up to 64 completed jobs and 1 GiB of media, with a 48 MB limit per MP4. The current render's temporary PCM files are additional disk use, bounded by duration.
 - Links expire seven days after creation. Expired media is removed during startup, before the next render, or by the hourly idle cleanup. Direct media may remain reachable until that cleanup, and Discord may retain its own cached copy.
 - Temporary files are deleted when a job finishes. Startup clears interrupted work; failed records are removed by the next cleanup so failures cannot fill the completed-job quota.
 
@@ -31,12 +39,12 @@ Required files in `/opt/tempo-preview`:
 
 - `server/shares/`, `server/soundcloud.mjs`, `server/ytdlp.mjs`, `server/errors.mjs`
 - `src/timeline/tempo-profile.js`, `src/sharing/tempo-share.js`, `src/sharing/tempo-set.js`, `vendor/signalsmith/wasm-factory.mjs`
-- `src/sharing/tempo-pitch-notice.js`, `src/appearance/artwork-transition.js`
+- `src/sharing/share-palette.js`, `src/sharing/tempo-pitch-notice.js`, `src/appearance/artwork-transition.js`
 - `scripts/config.cjs`, `release.config.json`, and the existing `.venv` extractor installation
 
 Node 24 and FFmpeg with AAC, libx264 and drawtext support, plus a readable DejaVu Sans font, are required. Set `SHARE_ORIGIN` to the public HTTPS backend origin, `SHARE_ROOT` to the state directory, and `FFMPEG_PATH` to its executable. The checked-in unit uses the existing Oracle paths. Build the website with `PUBLIC_API_BASE` pointing to the backend prefix.
 
-Back up the existing nginx configuration before installing `deploy/tempo-https.conf` and `deploy/tempo-hostname-https.conf` under `/etc/nginx/conf.d/`, and `deploy/tempo-routes.conf` at `/etc/nginx/tempo-routes.conf`. Both HTTPS hosts include those shared routes. Keep the IP host as the default server so clients without SNI still receive its IP certificate. Run `nginx -t` before reloading. Share routes proxy to port 4324; media is served directly by nginx with range requests and a 1 MiB/s per-request limit. Preview routes remain on port 4322. Enable `tempo-shares.service` after installing the unit and reloading systemd. On SELinux hosts, configure the media path as `httpd_sys_content_t` and verify an external range request; do not disable SELinux.
+Back up the existing nginx configuration before installing `deploy/tempo-https.conf` and `deploy/tempo-hostname-https.conf` under `/etc/nginx/conf.d/`, and `deploy/tempo-routes.conf` at `/etc/nginx/tempo-routes.conf`. Both HTTPS hosts include those shared routes. Keep the IP host as the default server so clients without SNI still receive its IP certificate. Run `nginx -t` before reloading. Share routes proxy to port 4324; media is served directly by nginx with range requests and a 6 MiB/s per-request limit. Preview routes remain on port 4322. Enable `tempo-shares.service` after installing the unit and reloading systemd. On SELinux hosts, configure the media path as `httpd_sys_content_t` and verify an external range request; do not disable SELinux.
 
 The deployed FFmpeg build is BtbN `ffmpeg-n9.0-latest-linux64-gpl-9.0`, reporting `n9.0.2-25-g67b60c310b-20261010`. Archive SHA-256:
 

@@ -12,7 +12,7 @@ interface Props {
 }
 const {
   title,
-  description = 'Change playback speed on SoundCloud. Save speeds for individual tracks and share tempo timelines.',
+  description = 'Change tempo and pitch on SoundCloud, build DJ sets, customize your player and share playable edits.',
 } = Astro.props;
 const pageTitle = title
   ? `${title} · SoundCloud Track Control`
@@ -42,6 +42,16 @@ const links = [
     <script is:inline>
       try {
         const theme = localStorage.getItem('soundcloud.tempo.siteTheme');
+        if (
+          /^[a-f0-9]{24}$/.test(theme || '') &&
+          !matchMedia('(forced-colors: active)').matches
+        ) {
+          document.documentElement.dataset.palette = theme;
+          document.documentElement.style.setProperty(
+            '--ground',
+            '#' + theme.slice(0, 6),
+          );
+        }
         if (theme === 'light' || theme === 'oled')
           document.documentElement.dataset.theme = theme;
       } catch {}
@@ -148,6 +158,9 @@ const links = [
           ))
         }
       </div>
+      <button class="button" type="button" id="match-plugin"
+        >Use SoundCloud colors</button
+      >
       <p id="site-theme-status" role="status"></p>
       <button
         class="button"

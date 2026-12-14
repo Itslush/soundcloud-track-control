@@ -1,4 +1,7 @@
-import { createStarMotion } from '../../../src/appearance/star-motion.js';
+import {
+  animateStarLayers,
+  createStarMotion,
+} from '../../../src/appearance/star-motion.js';
 
 const field = document.querySelector('.space-accent');
 const pattern = field?.querySelector('pattern');
@@ -13,9 +16,15 @@ if (field && pattern) {
     choice = localStorage.getItem(key);
   } catch {}
   let visible = false;
-  const drift = createStarMotion((x, y) => {
-    pattern.setAttribute('patternTransform', `translate(${x % 960} ${y % 840})`);
-  });
+  const layer = field.querySelector('svg');
+  const drift = layer?.animate
+    ? animateStarLayers([layer])
+    : createStarMotion((x, y) => {
+        pattern.setAttribute(
+          'patternTransform',
+          `translate(${x % 960} ${y % 840})`,
+        );
+      });
 
   function sync() {
     const enabled = choice !== 'off';

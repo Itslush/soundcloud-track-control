@@ -22,7 +22,7 @@ The existing render endpoint accepts `{code: "SCS1...", publish: true}`. Publish
 - Each join uses 0 to 10 seconds of overlap. Zero joins without a fade.
 - Incoming and outgoing overlaps together must fit inside the middle track. Three simultaneous tracks are not supported.
 - Codes are at most 16000 characters; website links are at most 8000 characters.
-- Published MP4 files are at most 48 MiB. The existing single-worker and 15-minute job deadline remain in force.
+- Published MP4 files are at most 48 MB. The existing single-worker and 15-minute job deadline remain in force.
 
 The codec estimates adjusted duration by integrating the reciprocal tempo curve. The worker checks the actual decoded source duration and adjusted PCM duration as well. A fade cannot bypass either duration budget. Restricted previews, private audio, DRM, unsupported hosts and mismatched timelines fail through the existing resolver and download checks.
 

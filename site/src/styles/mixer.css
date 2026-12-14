@@ -27,9 +27,6 @@
   padding: clamp(15px, 2.5vw, 27px);
   color: var(--ink);
 }
-html[data-tempo-optics='svg'] :is(.mixer-deck, .mixer-fader) {
-  backdrop-filter: url(#tempo-crystal-panel) blur(6px) saturate(145%);
-}
 @media (prefers-reduced-transparency: reduce) {
   .mixer-deck,
   .mixer-fader {

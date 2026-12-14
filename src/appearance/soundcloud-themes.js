@@ -1,3 +1,5 @@
+import { sitePalettes, paletteColors } from '../sharing/share-palette.js';
+
 function hexToRgbTuple(hex) {
   const h = String(hex || '').replace('#', '').trim();
   const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
@@ -228,6 +230,36 @@ export const ACCENT_PALETTE = Object.freeze({
   rose: { dark: '#ff5c8a', darkRgb: '255,92,138', light: '#be123c', lightRgb: '190,18,60' },
   mint: { dark: '#2ee6a6', darkRgb: '46,230,166', light: '#047857', lightRgb: '4,120,87' },
 });
+
+export function returnSitePalette(website, win) {
+  const { pathname, hash } = win.location;
+  if (!website || pathname !== '/discover' || !/^#sct-theme=[a-f0-9]{32}$/.test(hash)) return false;
+  try {
+    const target = new URL(website);
+    target.hash = hash + '.' + savedSitePalette(win.localStorage);
+    win.location.replace(target.href);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// The website gets four validated colors, never the settings object.
+export function savedSitePalette(storage) {
+  const mode = storage.getItem(APPEARANCE_KEYS.mode);
+  const preset = EXTRA_THEME_MAP.get(mode);
+  const custom = mode === 'custom' && readCustomTheme(storage);
+  const light = custom ? custom.isLight : LIGHT_THEMES.has(mode);
+  const base = mode === 'oled' ? 'oled' : light ? 'light' : 'charcoal';
+  const fallback = paletteColors(sitePalettes[base]);
+  const override = ACCENT_PALETTE[storage.getItem(APPEARANCE_KEYS.accent)];
+  return [
+    custom?.ground || preset?.[3] || fallback.ground,
+    custom?.surface || preset?.[4] || fallback.surface,
+    override?.[light ? 'light' : 'dark'] || custom?.accent || preset?.[9] || fallback.accent,
+    custom?.accent2 || preset?.[10] || fallback.secondary,
+  ].map(c => c.slice(1)).join('').toLowerCase();
+}
 
 export function lightThemeSelector(attribute) {
   return `html:is(${[...LIGHT_THEMES].map((m) => `[${attribute}="${m}"]`).join(',')},[data-tempo-light-theme="true"])`;

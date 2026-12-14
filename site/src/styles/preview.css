@@ -71,9 +71,6 @@
     transform var(--motion-enter) var(--ease-out),
     display var(--motion-enter) allow-discrete;
 }
-html[data-tempo-optics='svg'] .select-options {
-  backdrop-filter: url(#tempo-crystal-panel) blur(6px) saturate(145%);
-}
 @media (prefers-reduced-transparency: reduce) {
   .select-options {
     background: var(--surface);

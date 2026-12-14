@@ -82,20 +82,22 @@ with sync_playwright() as playwright:
     page.emulate_media(forced_colors='active')
     expect(page.locator('.space-accent')).to_be_hidden()
     page.emulate_media(forced_colors='none', reduced_motion='reduce')
-    assert page.locator('.space-accent > rect').evaluate('element => getComputedStyle(element).animationName') == 'none'
+    assert page.locator('.space-accent svg > rect').evaluate('element => getComputedStyle(element).animationName') == 'none'
     page.emulate_media(reduced_motion='no-preference')
     page.goto(BASE)
-    pattern = page.locator('.space-accent pattern')
-    before = pattern.get_attribute('patternTransform')
-    page.wait_for_function('before => document.querySelector(".space-accent pattern").getAttribute("patternTransform") !== before', arg=before)
+    stars = page.locator('.space-accent svg')
+    transform = "node => getComputedStyle(node).transform"
+    before = stars.evaluate(transform)
+    page.wait_for_function('before => getComputedStyle(document.querySelector(".space-accent svg")).transform !== before', arg=before)
+    assert page.locator('.space-accent pattern').get_attribute('patternTransform') is None
     page.emulate_media(reduced_motion='reduce')
     expect(page.locator('.space-accent')).to_have_attribute('data-visible', '')
     page.locator('.site-appearance summary').click()
     page.locator('#site-star-motion').click()
     expect(page.locator('.space-accent')).not_to_have_attribute('data-visible', '')
-    stopped = pattern.get_attribute('patternTransform')
+    stopped = stars.evaluate(transform)
     page.wait_for_timeout(200)
-    assert pattern.get_attribute('patternTransform') == stopped
+    assert stars.evaluate(transform) == stopped
     for width in [1440, 390]:
         page.set_viewport_size({'width': width, 'height': 900})
         page.locator('.timeline-demo').scroll_into_view_if_needed()

@@ -1,3 +1,5 @@
+import { isPalette, paletteColors } from '../../src/sharing/share-palette.js';
+import { cardSize } from './card.mjs';
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +23,8 @@ export function embedHtml({ id, data, publicOrigin, siteUrl }) {
   const isSet = Array.isArray(profile.tracks);
   const website = new URL(isSet ? 'set/' : 'share/', siteUrl);
   if (isSet) website.searchParams.set('render', id);
+  if (isSet && isPalette(data.theme))
+    website.searchParams.set('palette', data.theme);
   website.hash = (isSet ? 'scs=' : 'sct=') + data.code;
   const tracks = isSet ? profile.tracks : [profile];
   const range = (values, unit) => {
@@ -45,14 +49,54 @@ export function embedHtml({ id, data, publicOrigin, siteUrl }) {
     : profile.pitch === 'preserve'
       ? 'Preserve key'
       : 'Natural pitch';
-  const title = escape(`${data.title} · ${adjustments}`);
+  const title = escape(data.title);
+  const { accent } = paletteColors(data.theme);
+  const { width, height } =
+    !isSet && isPalette(data.theme) ? cardSize : { width: 640, height: 640 };
+  const clean = (value) =>
+    String(value)
+      .replace(/\s+/gu, ' ')
+      .trim()
+      .slice(0, 125)
+      .replace(/[<>@]/g, '')
+      .replace(/[\\*_~|`[\]()#]/g, '\\$&')
+      .replace(/:\/\//g, ':\u200b//');
+  const component = {
+    type: 17,
+    accent_color: parseInt(accent.slice(1), 16),
+    components: [
+      {
+        type: 10,
+        content:
+          '## ' + clean(data.title) + '\n' + clean(data.artist) + ' · ' + mode,
+      },
+      {
+        type: 12,
+        items: [{ media: { url: media + '.mp4' }, description: adjustments }],
+      },
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 5,
+            label: isSet ? 'Open set' : 'Open in Track Control',
+            url: publicOrigin + base + 'listen/' + id,
+          },
+        ],
+      },
+    ],
+  };
+  const payload = JSON.stringify({ component }).replaceAll('<', '\\u003c');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>
+<meta name="theme-color" content="${accent}">
+<script id="discord:component-embed" type="application/json">${payload}</script>
 <meta property="og:type" content="video.other"><meta property="og:title" content="${title}">
 <meta property="og:description" content="${escape(data.artist)} · ${escape(mode)} · ${escape(adjustments)}">
 <meta property="og:url" content="${publicOrigin}${base}listen/${id}">
-<meta property="og:image" content="${media}.jpg">
+<meta property="og:image" content="${media}.jpg"><meta property="og:image:width" content="${width}"><meta property="og:image:height" content="${height}">
 <meta property="og:video" content="${media}.mp4"><meta property="og:video:secure_url" content="${media}.mp4">
-<meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="640"><meta property="og:video:height" content="640">
+<meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="${width}"><meta property="og:video:height" content="${height}">
 <meta name="twitter:card" content="player"><meta name="twitter:player:stream" content="${media}.mp4"><meta name="twitter:player:stream:content_type" content="video/mp4">
 </head><body><a href="${escape(website.href)}">Open shared ${isSet ? 'set' : 'track'}</a><script>location.replace(${JSON.stringify(website.href).replaceAll('<', '\\u003c')})</script></body></html>`;
 }
@@ -139,7 +183,7 @@ export function createSharesApp({
             400,
             'Confirm that this audio may be published.',
           );
-        const data = await store.create(value.code);
+        const data = await store.create(value.code, value.theme);
         return send(
           response,
           data.state === 'ready' ? 200 : 202,
@@ -182,6 +226,7 @@ export function createSharesApp({
         ? {
             url: `${publicOrigin}${base}listen/${id}`,
             ...(data.title ? { title: data.title } : {}),
+            ...(isPalette(data.theme) ? { theme: data.theme } : {}),
           }
         : {}),
       ...(data.state === 'failed' ? { error: data.error } : {}),

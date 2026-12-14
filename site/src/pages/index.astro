@@ -22,7 +22,7 @@ const groups = [
       {
         id: 'styles',
         title: 'Use a slider, dial or vertical fader',
-        text: 'Switch control styles anytime under Appearance, and pick your arrow step increment from 0.001× to 1×.',
+        text: 'Choose a step in Appearance. Turn the dial by dragging, scrolling or using the arrow keys. Hold Shift for finer control.',
         images: ['dial', 'vertical'],
         alt: 'Dial and vertical fader tempo controls with a separate key shift field.',
         variant: 'capture-controls',
@@ -50,7 +50,7 @@ const groups = [
       {
         id: 'shared',
         title: 'Share without requiring an install',
-        text: 'Send a tracked setup link so anyone can listen to your speed and pitch automation on the web or compare with the original.',
+        text: 'Copy a song link from the player, share an edited timeline or create a playable Discord link. Friends can compare your edit with the original in their browser.',
         images: ['shared'],
         alt: 'Shared-track website player displaying received tempo and pitch automation.',
       },
@@ -116,15 +116,15 @@ const groups = [
     items: [
       {
         id: 'saved',
-        title: 'Per-track library & backups',
-        text: 'Save speed, pitch, and timelines per track. Filter the list, undo accidental removals, and back everything up as JSON.',
+        title: 'Saved tracks and community presets',
+        text: 'Save edits per song and back them up as JSON. Turn on community suggestions to try other listeners’ timelines, upvote a favorite or publish your own.',
         images: ['saved'],
         alt: 'Tracks tab with searchable saved tracks, per-track speeds and backup disclosure.',
       },
       {
         id: 'appearance',
-        title: 'Themes, layout & Pin mode',
-        text: 'Switch SoundCloud, Light, Charcoal, or OLED themes, choose a control style, adjust star motion, or show a live spectrum in the player.',
+        title: 'Make SoundCloud your own',
+        text: 'Choose a palette or mix your own colors. Tune the glass, stars and audio-reactive backgrounds, then put Bars or Ribbon behind the player controls.',
         images: ['appearance'],
         alt: 'Appearance tab showing control style, default increment, theme selector and star motion.',
       },
@@ -167,8 +167,8 @@ const groups = [
       <div>
         <h2 id="proof-title">Built for listening, mixing and sharing</h2>
         <p>
-          Everyday speed, pitch, timeline, mixer, and library tools inside
-          SoundCloud.
+          Preview posts and reposts from Latest, switch between grid and compact
+          views, or jump straight into a mix.
         </p>
       </div>
     </div>
@@ -205,6 +205,11 @@ const groups = [
               <div class="proof-copy">
                 <h3>{feature.title}</h3>
                 <p>{feature.text}</p>
+                {feature.id === 'appearance' && (
+                  <a class="text-link" href={route('guide/#appearance')}>
+                    Explore the experimental interface
+                  </a>
+                )}
                 {feature.id === 'shared' && (
                   <a class="text-link" href={route('guide/#sharing')}>
                     How sharing works

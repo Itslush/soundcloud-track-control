@@ -137,6 +137,14 @@ with sync_playwright() as p:
           fresh.remove(); batch.remove(); await settle();
           check(!fresh.contains(freshBadge) && !nested.querySelector(marker), 'Detached cards retained their badges');
           check(Object.values(counters).every(value => value === 0), snapshot());
+          const row = document.createElement('div');
+          row.className='trackItem';
+          row.innerHTML = `<a class="trackItem__trackTitle" href="${key(count+1)}">More</a>
+            <div class="trackItem__image" data-test-artwork style="width:32px"><div class="image"></div></div>`;
+          saved.set(key(count+1),.7);
+          main.append(row); await settle();
+          check(counters.documentScans===0 && counters.geometryReads===1 && counters.savedReads===1, snapshot());
+          check(row.querySelector(marker)?.title==='Saved tempo 0.7×','Appended playlist row');
           duplicate.setAttribute('href', key(1)); await settle();
           check(duplicate.querySelector(marker).dataset.active === 'true', 'Recycled link did not update');
           duplicate.setAttribute('href', '/artist/sets/example'); await settle();

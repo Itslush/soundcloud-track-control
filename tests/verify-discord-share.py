@@ -41,6 +41,7 @@ try:
         page.locator('.discord-create').click()
         expect(page.locator('.discord-link')).to_have_attribute('href', link)
         assert posts[0]['publish'] is True
+        assert posts[0]['theme'] == '111111202020ff5500ff9248'
         sent = json.loads(base64.urlsafe_b64decode(posts[0]['code'][5:] + '==='))
         assert sent == profile
         page.locator('.discord-copy').click()

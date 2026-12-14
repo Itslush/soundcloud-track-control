@@ -214,6 +214,12 @@ try:
         expect(page.locator('.set-track')).to_have_count(2)
         page.locator('#set-copy').click()
         canonical = page.evaluate('navigator.clipboard.readText()').split('#scs=')[1]
+        palette = '151124282038b7a3fffd84bb'
+        themed_id = hashlib.sha256(('discord-render-v2:' + palette + ':' + canonical).encode()).hexdigest()[:32]
+        response = {'state': 'ready', 'id': themed_id, 'url': api_origin + '/soundcloud-tempo-control/listen/' + themed_id}
+        page.goto(base + 'set/?render=' + themed_id + '&palette=' + palette + '#scs=' + canonical)
+        expect(page.locator('#set-listen')).to_be_visible()
+        assert page.locator('#set-video').evaluate('video => video.paused')
         expected_id = hashlib.sha256(('discord-render-v1:' + canonical).encode()).hexdigest()[:32]
         response = {'state': 'ready', 'id': expected_id, 'url': api_origin + '/soundcloud-tempo-control/listen/' + expected_id}
         before_posts, before_gets = len(posts), len(gets)

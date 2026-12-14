@@ -1,3 +1,4 @@
+import { renderKey } from '../../../src/sharing/share-palette.js';
 import { artworkFilter } from '../../../src/appearance/artwork-filter.js';
 import {
   decodeTempoCode,
@@ -519,18 +520,11 @@ try {
   const sharedId = new URL(location.href).searchParams.get('render');
   if (sharedId) {
     const sharedCode = encodeTempoSet(currentSet());
-    void crypto.subtle
-      .digest(
-        'SHA-256',
-        new TextEncoder().encode('discord-render-v1:' + sharedCode),
-      )
+    const palette = new URL(location.href).searchParams.get('palette');
+    void crypto.subtle.digest('SHA-256', new TextEncoder().encode(renderKey(sharedCode, palette)))
       .then(async (digest) => {
-        const expected = Array.from(new Uint8Array(digest), (byte) =>
-          byte.toString(16).padStart(2, '0'),
-        )
-          .join('')
-          .slice(0, 32);
-        if (sharedId !== expected)
+        const expected = Array.from(new Uint8Array(digest, 0, 16), byte => byte.toString(16).padStart(2, '0')).join('');
+        if (expected !== sharedId)
           throw new Error(
             'The rendered copy does not match this set. Ask for a new link.',
           );

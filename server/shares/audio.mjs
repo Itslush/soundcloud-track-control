@@ -37,7 +37,18 @@ export async function renderPcm(input, output, profile) {
     const outputLatency = wasm._outputLatency();
     const history = inputLatency + outputLatency;
     const pointer = wasm._setBuffers(2, history);
-    const packed = Buffer.alloc(history * 8);
+    // Consecutive 128-frame seeks share almost their entire analysis window.
+    // Read and deinterleave in blocks, including silence at either boundary.
+    const blockSize = history + 32768;
+    const packed = Buffer.allocUnsafe(blockSize * 8);
+    const stereo = new Float32Array(
+      packed.buffer,
+      packed.byteOffset,
+      blockSize * 2,
+    );
+    const left = new Float32Array(blockSize);
+    const right = new Float32Array(blockSize);
+    let base = Infinity;
     const result = Buffer.alloc(QUANTUM * 8);
     let position =
       -Math.ceil(outputLatency / QUANTUM) * QUANTUM * profile.points[0].r;
@@ -54,26 +65,29 @@ export async function renderPcm(input, output, profile) {
       const analysis = position + outputLatency * rate;
       const end = Math.round(analysis + inputLatency);
       const start = end - history;
-      packed.fill(0);
-      const from = Math.max(0, start);
-      const to = Math.min(frames, end);
-      if (to > from) {
-        const bytes = (to - from) * 8;
+      if (start < base || end > base + blockSize) {
+        base = start;
+        const from = Math.max(0, base);
+        const to = Math.min(frames, base + blockSize);
+        const bytes = Math.max(0, (to - from) * 8);
+        packed.fill(0);
         if (
-          readSync(source, packed, (from - start) * 8, bytes, from * 8) !==
-          bytes
+          bytes &&
+          readSync(source, packed, (from - base) * 8, bytes, from * 8) !== bytes
         )
           throw new Error('Audio ended before the timeline.');
+        for (let i = 0; i < blockSize; i++) {
+          left[i] = stereo[2 * i];
+          right[i] = stereo[2 * i + 1];
+        }
       }
-      for (let channel = 0; channel < 2; channel++) {
-        const view = new Float32Array(
-          wasm.HEAP8.buffer,
-          pointer + channel * history * 4,
-          history,
-        );
-        for (let i = 0; i < history; i++)
-          view[i] = packed.readFloatLE(i * 8 + channel * 4);
-      }
+      const inputSamples = new Float32Array(
+        wasm.HEAP8.buffer,
+        pointer,
+        history * 2,
+      );
+      inputSamples.set(left.subarray(start - base, end - base));
+      inputSamples.set(right.subarray(start - base, end - base), history);
       const shift =
         profilePitchAt(profile, Math.max(0, analysis / SAMPLE_RATE)) ?? 0;
       wasm._setTransposeFactor(

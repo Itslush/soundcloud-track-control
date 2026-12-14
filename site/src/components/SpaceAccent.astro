@@ -25,7 +25,8 @@ const stars = [
 ] as const;
 ---
 
-<svg class="space-accent" aria-hidden="true" focusable="false">
+<div class="space-accent" aria-hidden="true" focusable="false">
+<svg focusable="false">
   <defs>
     <path id="space-ray" d="M0-4 .7-1 3.5 0 .7.8 0 4.5-.7.8-3.5 0-.7-1Z"></path>
     <path id="space-diamond" d="M0-1.8 1.1 0 0 1.8-1.1 0Z"></path>
@@ -53,5 +54,6 @@ const stars = [
   </defs>
   <rect width="100%" height="100%" fill="url(#space-field)"></rect>
 </svg>
+</div>
 
 <script src="../scripts/star-motion.ts"></script>

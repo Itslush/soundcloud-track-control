@@ -90,7 +90,7 @@ export function installTrackViews(doc) {
 
   function update() {
     if (!list || !toolbar) return;
-    list.dataset.tempoTrackView = view;
+    if (list.dataset.tempoTrackView !== view) list.dataset.tempoTrackView = view;
     if (view === 'grid' && playlist()) {
       releaseCovers ??= mountGridCovers(list, win);
     } else if (releaseCovers) {
@@ -98,7 +98,8 @@ export function installTrackViews(doc) {
       releaseCovers = undefined;
     }
     toolbar.querySelectorAll('button[data-view]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.view === view));
+      const selected = String(button.dataset.view === view);
+      if (button.getAttribute('aria-pressed') !== selected) button.setAttribute('aria-pressed', selected);
     });
     if (likes) return;
     const status = toolbar.querySelector('[data-track-status]');
@@ -118,8 +119,8 @@ export function installTrackViews(doc) {
       const filtered = Boolean(
         query && searchable && !searchable.includes(query),
       );
-      if (filtered) item.dataset.tempoTrackFiltered = 'true';
-      else item.removeAttribute('data-tempo-track-filtered');
+      if (filtered && !item.hasAttribute('data-tempo-track-filtered')) item.dataset.tempoTrackFiltered = 'true';
+      else if (!filtered) item.removeAttribute('data-tempo-track-filtered');
       if (searchable && !filtered) matches++;
     }
     const message = query
@@ -246,7 +247,10 @@ export function installTrackViews(doc) {
           )
         );
       });
-    if (relevant && !frame) frame = win.requestAnimationFrame(sync);
+    if (!relevant || frame) return;
+    if (list?.isConnected && toolbar?.isConnected && !query &&
+        records.every(record => record.target === list || list.contains(record.target))) return;
+    frame = win.requestAnimationFrame(sync);
   });
   const onStorage = (event) => {
     if (event.key !== STORAGE_KEY) return;

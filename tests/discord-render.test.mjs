@@ -112,6 +112,7 @@ test('render boundary reuses canonical validation and rejects private endpoints'
   assert.deepEqual(parseRenderCode(encodeTempoCode(profile)), profile);
   for (const extra of [
     { duration: 901 },
+    { duration: 900, points: [{ t: 0, r: 0.25, d: 0, c: 'instant' }] },
     { track: '/../../secret' },
     { keyShift: 50 },
     { points: [] },
@@ -277,6 +278,7 @@ test('HTTP shares require explicit publishing, enforce CORS, and hide internal p
   const id = 'a'.repeat(32);
   let created = 0;
   const data = {
+    theme: '151124282038b7a3fffd84bb',
     state: 'ready',
     title: '<script>alert(1)</script>',
     artist: 'A & B',
@@ -287,7 +289,8 @@ test('HTTP shares require explicit publishing, enforce CORS, and hide internal p
     publicOrigin: 'https://render.example',
     siteUrl: 'https://site.example/',
     store: {
-      async create() {
+      async create(code, theme) {
+        assert.equal(theme, data.theme);
         created++;
         return { id, ...data };
       },
@@ -310,16 +313,31 @@ test('HTTP shares require explicit publishing, enforce CORS, and hide internal p
     403,
   );
   assert.equal((await post({ code: data.code })).status, 400);
-  assert.equal((await post({ code: data.code, publish: true })).status, 200);
+  assert.equal(
+    (await post({ code: data.code, publish: true, theme: data.theme })).status,
+    200,
+  );
   assert.equal(created, 1);
   const status = await (await fetch(origin + 'api/shares/' + id)).json();
   assert.equal(status.code, undefined);
+  assert.equal(status.theme, data.theme);
   assert.equal(
     status.url,
     'https://render.example/soundcloud-tempo-control/listen/' + id,
   );
   const html = await (await fetch(origin + 'listen/' + id)).text();
   assert.ok(html.includes('video/mp4'));
+  const { component } = JSON.parse(
+    html.match(
+      /<script id="discord:component-embed" type="application\/json">(.*?)<\/script>/s,
+    )[1],
+  );
+  assert.equal(component.accent_color, 0xb7a3ff);
+  assert.ok(!component.components[0].content.includes('<script>'));
+  assert.ok(component.components[1].items[0].media.url.endsWith(id + '.mp4'));
+  assert.equal(component.components[2].components[0].style, 5);
+  assert.ok(html.includes('og:video:width" content="960"'));
+  assert.ok(!html.match(/<title>.*Tempo:/));
   assert.ok(html.includes('&lt;script&gt;'));
   assert.ok(!html.includes('<script>alert'));
   assert.ok(html.includes('Tempo: 0.75× · Semitone: -3 st'));
@@ -415,5 +433,67 @@ test('set embeds describe all tracks and redirect to the set player without chan
         'a'.repeat(32) +
         '.mp4',
     ),
+  );
+});
+
+test('HLS opens at most three segments ahead, preserves order and cancels on failure', async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'tempo-hls-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const url = 'https://x.sndcdn.com/list';
+  const fallback = '#EXTM3U\na\nb\nc\nd\n#EXT-X-ENDLIST';
+  const arrivals = [];
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  const fetcher = async (href) => {
+    if (href === url) return new Response(fallback);
+    const part = href.at(-1);
+    arrivals.push(part);
+    if (part === 'a') await gate;
+    if (part === 'c') release();
+    if (part === 'd') assert.deepEqual(arrivals, ['a', 'b', 'c', 'd']);
+    return new Response(part);
+  };
+  await downloadMedia(url, path.join(dir, 'ordered'), { hls: true, fetcher });
+  assert.equal(await readFile(path.join(dir, 'ordered'), 'utf8'), 'abcd');
+  const pending = [];
+  await assert.rejects(
+    downloadMedia(url, path.join(dir, 'cancel'), {
+      hls: true,
+      maxBytes: 1,
+      fetcher: async (href, { signal }) => {
+        if (href === url) return new Response(fallback);
+        pending.push(signal);
+        return new Response('too large');
+      },
+    }),
+    /too large/,
+  );
+  assert.equal(pending.length, 3);
+  assert.ok(pending.every((signal) => signal.aborted));
+});
+
+test('share palette keys are separated, validated and backwards compatible', async () => {
+  const { renderKey, sitePalettes, isPalette } = await import(
+    '../src/sharing/share-palette.js'
+  );
+  const code = encodeTempoCode(profile);
+  assert.equal(renderKey(code, null), 'discord-render-v1:' + code);
+  assert.notEqual(
+    renderKey(code, sitePalettes.light),
+    renderKey(code, sitePalettes.charcoal),
+  );
+  assert.equal(isPalette('111111202020ff5500ff9248;'), false);
+  assert.equal(isPalette({ color: 'red' }), false);
+  assert.equal(
+    parseRenderCode(
+      encodeTempoCode({
+        ...profile,
+        duration: 900,
+        points: [{ t: 0, r: 0.5, d: 0, c: 'instant' }],
+      }),
+    ).duration,
+    900,
   );
 });

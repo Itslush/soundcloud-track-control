@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.3.5
+
+- Choose Use SoundCloud colors under Appearance on the website to import your saved background, surface and two accent colors. Choose another theme to switch back.
+- New Discord renders carry the website colors. Single tracks have a wide cover, waveform, duration and tempo and pitch readouts. Improved long-track processing and overlapping segment downloads.
+- Moved website star motion to browser animations. Updated the feature guide with player controls, custom themes, Latest previews and community presets.
+
 ## 1.4.3.4
 
 - Restored Copy song link in the player, including the small-screen layout and Latest previews. Play and pause buttons across SoundCloud now use the player's icons.

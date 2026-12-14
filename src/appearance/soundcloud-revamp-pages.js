@@ -786,7 +786,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
       ${host} .soundList__item:has(.sound, .playlist, .activity, .userStreamItem, .soundBadge),
       ${host} .searchList__item:has(.sound, .playlist, .userItem) {
         content-visibility: auto;
-        contain-intrinsic-size: 0 210px;
+        contain-intrinsic-size: auto 0 auto 210px;
         margin-bottom: 14px !important;
         padding: 16px 18px !important;
         border-radius: var(--tempo-r-md) !important;

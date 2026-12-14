@@ -27,6 +27,7 @@ import { createMobileAvailability } from '../controls/mobile-availability.js';
 import { createTempoControls } from '../controls/tempo-controls.js';
 import { syncMixerTheme } from '../controls/tempo-mixer.js';
 import { createFooterVisuals } from '../soundcloud/footer-visuals.js';
+import { returnSitePalette } from '../appearance/soundcloud-themes.js';
 import { installClipboardSharing } from '../sharing/clipboard.js';
 
 (() => {
@@ -35,6 +36,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   if (window[KEY]) return;
   window[KEY] = true;
   const VERSION = __TEMPO_VERSION__, WEBSITE = __TEMPO_WEBSITE__, COPY_STORAGE = 'soundcloud.tempo.copyLinks';
+  if (returnSitePalette(WEBSITE, window)) return;
   function copyLinksEnabled() {
     try { return localStorage.getItem(COPY_STORAGE) === 'true'; } catch { return false; }
   }

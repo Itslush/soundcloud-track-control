@@ -134,7 +134,7 @@ export function createPageArtwork({
           if (artwork) targets.set(artwork, pageKey);
         }
       }
-    } else if (playlistTrackKeys.size) {
+    } else {
       page
         .querySelectorAll(
           '.listenArtworkWrapper .image, .fullHero__artwork .image',
@@ -251,8 +251,8 @@ export function createPageArtwork({
     savedRates.clear();
   }
 
-  // Independent list rows can be indexed locally. Changes to existing cards or
-  // playlist membership need the full pass to re-resolve links and hero art.
+  // Track newly appended rows and playlist membership together. Edits to
+  // existing cards and removals from a playlist still need reconciliation.
   function markDirty(records) {
     if (artworkDirty) return;
     if (!records || document.hidden || location.pathname !== pagePath) {
@@ -260,14 +260,15 @@ export function createPageArtwork({
       addedRoots.clear();
       return;
     }
-    const shared = `${heroSelector}, .trackItem`;
     for (const { target, type, addedNodes, removedNodes } of records) {
       if (target.closest?.('.playControls__timeline')) continue;
       if (type === 'attributes' || target.closest?.(`a, ${trackCardSelector}, ${heroSelector}`))
         return markDirty();
       for (const node of [...addedNodes, ...removedNodes]) {
         if (node.nodeType !== 1) continue;
-        if (node.matches(shared) || node.querySelector(shared)) return markDirty();
+        if (node.matches(heroSelector) || node.querySelector(heroSelector)) return markDirty();
+        if (!node.isConnected && playlistHeroes.size &&
+            (node.matches('.trackItem') || node.querySelector('.trackItem'))) return markDirty();
         if (node.isConnected) addedRoots.add(node);
         else pruneDetached = true;
       }
@@ -281,8 +282,19 @@ export function createPageArtwork({
     }
     if (!addedRoots.size) return;
     const targets = new Map();
-    for (const root of addedRoots)
-      if (root.isConnected) collectCards(root, targets);
+    for (const root of addedRoots) {
+      if (!root.isConnected) continue;
+      const keys = collectCards(root, targets);
+      if (!keys.size) continue;
+      for (const [artwork, hero] of playlistHeroes) {
+        if (artwork.ownerDocument === root.ownerDocument) {
+          for (const key of keys) {
+            if (!hero.keys.has(key)) hero.membershipChanged = true;
+            hero.keys.add(key);
+          }
+        }
+      }
+    }
     addArtwork(targets);
   }
 
@@ -342,8 +354,9 @@ export function createPageArtwork({
     }
     const activeHue =
       trackKey && !failure ? artworkFilter(rate, shift, preserve) : '';
-    if (full || playbackChanged) {
-      for (const [artwork, entry] of playlistHeroes) {
+    for (const [artwork, entry] of playlistHeroes) {
+      if (full || playbackChanged || entry.membershipChanged) {
+        entry.membershipChanged = false;
         if (!artwork.isConnected) {
           playlistHeroes.delete(artwork);
           continue;

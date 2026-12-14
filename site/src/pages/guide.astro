@@ -59,17 +59,47 @@ import { installUrl, rpcPluginUrl, route } from '../lib/release';
           cap, queue crossfade, and the live peak meter.
         </li>
         <li>
-          <strong>Appearance</strong> — Light, Charcoal, or OLED themes, control
-          style, arrow increments, and star motion.
+          <strong>Appearance</strong> — themes, experimental layout, player controls,
+          increments, scrolling, shaders and visualizers.
         </li>
         <li>
           <strong>Shortcuts</strong> — keyboard bindings for playback, decks, loops,
           cues, and export.
         </li>
       </ul>
+    </section>
+    <section id="appearance">
+      <h2>Personalize SoundCloud</h2>
       <p>
-        Click <strong>Pin</strong> in the settings header to keep the panel open
-        while clicking SoundCloud waveforms to locate loops or hot cues.
+        Enable the experimental interface in Appearance. Filter tracks on artist
+        pages, in Likes and in playlists. Switch to Grid to browse covers or
+        Compact to scan a long list.
+      </p>
+      <p>
+        On Home, pick someone in Latest to preview a post or repost. Use Show
+        all to see the rest. The regular player controls work during the
+        preview. Close it to return to the previous song and position.
+      </p>
+      <p>
+        Choose a theme or set custom colors. Adjust glass and star motion, then
+        select Bars or Ribbon for the player. Smooth scrolling and shader
+        animation have separate switches. If playback feels sluggish, lower
+        Texture quality or cap the frame rate.
+      </p>
+      <p>
+        To match this website, open Appearance at the bottom of the page and
+        choose <strong>Use SoundCloud colors</strong>. A new tab asks the
+        browser userscript for four colors. Repeat after changing themes, or
+        choose Light, Charcoal or OLED here to switch back.
+      </p>
+    </section>
+    <section id="presets">
+      <h2>Try a different mix</h2>
+      <p>
+        Open Community presets in the player to try a local adjustment. Enable
+        suggestions to see other listeners’ edits for a public song. Try a
+        timeline, undo it or upvote it. When publishing, you can include your
+        SoundCloud name and picture. This byline is optional and unverified.
       </p>
     </section>
     <section id="desktop">
@@ -108,11 +138,12 @@ import { installUrl, rpcPluginUrl, route } from '../lib/release';
     </section>
     <section id="sharing">
       <h2>Share tempo settings</h2><p>
-        Open the tempo editor and choose Copy link. It includes the track, tempo
-        points, pitch points, fades and pitch mode. The link opens a player with
-        those settings, so the recipient can listen without the plugin when the
-        full track is available. Installation is optional for listening on
-        SoundCloud itself.
+        Use Copy song link in the player for the current song. To share your
+        edit, open the tempo editor and choose Copy link. It includes the track,
+        tempo points, pitch points, fades and pitch mode. The link opens a
+        player with those settings, so the recipient can listen without the
+        plugin when the full track is available. Installation is optional for
+        listening on SoundCloud itself.
       </p><p>
         For everyday sharing, enable "Include tempo in copied links" in
         settings. Then copying the current, loaded track's full SoundCloud link
@@ -122,6 +153,22 @@ import { installUrl, rpcPluginUrl, route } from '../lib/release';
         That page also offers the original track without adjustments. Opening a
         tempo link does not automatically play audio or overwrite saved
         settings.
+      </p>
+    </section>
+    <section id="discord">
+      <h2>Share a playable preview</h2>
+      <p>
+        When you have permission to publish the audio, open the shared player or <a
+          href={route('set/')}>build a set</a
+        > of 2 to 10 tracks. Choose the Discord option and wait for the public link.
+        The preview uses the website colors you chose at creation and expires after
+        seven days.
+      </p>
+      <p>
+        Allow up to 15 minutes of original audio in total and 30 minutes after
+        tempo changes. The video must fit within 48 MB. Longer tracks or private
+        edits can still use a regular settings link when the recipient has
+        access to the track.
       </p>
     </section>
     <section id="limits">

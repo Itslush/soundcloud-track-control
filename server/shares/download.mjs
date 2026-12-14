@@ -88,15 +88,36 @@ export async function downloadMedia(
       await consume(playlist.response, { left: 512 * 1024 }, async (bytes) =>
         chunks.push(bytes),
       );
-      for (const segment of playlistSegments(
+      const segments = playlistSegments(
         Buffer.concat(chunks).toString('utf8'),
         playlist.url,
-      ))
-        await consume(
-          (await responseFor(segment, signal, fetcher)).response,
-          budget,
-          write,
-        );
+      );
+      // Overlap CDN connection latency. Only drain one body at a time, in playlist order.
+      const controller = new AbortController();
+      const scope = signal
+        ? AbortSignal.any([signal, controller.signal])
+        : controller.signal;
+      const pending = [];
+      let next = 0;
+      try {
+        for (let i = 0; i < segments.length; i++) {
+          while (next < segments.length && pending.length < 3)
+            pending.push(
+              responseFor(segments[next++], scope, fetcher).catch((error) => ({
+                error,
+              })),
+            );
+          const item = await pending.shift();
+          if ('error' in item) throw item.error;
+          await consume(item.response, budget, write);
+        }
+      } finally {
+        if (pending.length) {
+          controller.abort();
+          for (const item of await Promise.all(pending))
+            await item.response?.body?.cancel().catch(() => {});
+        }
+      }
     } else {
       await consume(
         (await responseFor(url, signal, fetcher)).response,
