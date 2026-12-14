@@ -24,9 +24,19 @@ with sync_playwright() as playwright:
         for text in ['Bring Me The Horizon - Drown (Sewerslvt Remix)', '夜空 🎵 ' * 40, 'اختبار الصوت ' * 35]:
             page.locator('#preview-title').evaluate('(element, text) => element.textContent = text', text)
             assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), (width, text)
-        for node in page.locator('.editor-graph .point-hit').all():
-            bounds = node.bounding_box()
-            # The shared editor uses SVG drag zones, with equivalent point selection in Advanced.
+        # A resize redraw replaces all the SVG children. Sample them in one layout pass
+        # after the graph has adopted the new viewport, including its 260px minimum.
+        page.wait_for_function("""() => {
+            const graph = document.querySelector('.editor-graph');
+            return graph.viewBox.baseVal.width === Math.max(260, graph.clientWidth);
+        }""")
+        regions = page.locator('.editor-graph .point-hit').evaluate_all("""nodes =>
+            nodes.map(node => {
+                const {width, height} = node.getBoundingClientRect();
+                return {width, height};
+            })""")
+        assert regions, (width, 'Missing SVG drag zones')
+        for bounds in regions:
             assert bounds['width'] >= 20 and bounds['height'] >= 23.5, (width, bounds)
         assert page.locator('.editor-graph').evaluate('(element) => getComputedStyle(element).touchAction') == 'none'
         for disclosure in page.locator('.demo-details').all():
