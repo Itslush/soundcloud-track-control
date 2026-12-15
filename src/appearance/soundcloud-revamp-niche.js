@@ -30,7 +30,7 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
       @media (width < 596px) { ${trackEmbed} { --tempo-track-clearance:196px; } }
       ${trackEmbed}, ${trackEmbed} :is(#root, main) { scroll-padding-bottom:var(--tempo-track-clearance); }
       ${trackEmbed}[data-tempo-bg-fx], ${trackEmbed}[data-tempo-bg-fx] :is(body, #root, #app, #__next),
-      ${trackEmbed}[data-tempo-bg-fx] div:has(> div:has(> div img[src*="brokenTape"]):has(> div h1)) {
+      ${trackEmbed}[data-tempo-bg-fx] div:has(> div > div img[src*="brokenTape"]):has(> div > div h1) {
         background:transparent !important;
         background-color:transparent !important;
       }
