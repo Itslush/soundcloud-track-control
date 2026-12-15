@@ -992,6 +992,7 @@ h3 {
   max-width: 62ch;
   color: var(--graph-label);
   margin-bottom: 18px;
+  overflow-wrap: anywhere;
 }
 .reading a:not(.button) {
   color: var(--accent);
