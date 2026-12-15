@@ -7,6 +7,28 @@ export const tempoExtrasStyle = `
   gap: 8px;
   margin-block: 6px;
 }
+.pitch-engine-label[hidden],
+.extras-select-row[hidden] {
+  display: none;
+}
+.settings .pitch-engine-label .tempo-choice,
+.settings .extras-select-row .tempo-choice {
+  width: clamp(168px, 52%, 236px);
+  max-width: 236px;
+}
+.settings .pitch-engine-label .tempo-choice-list,
+.settings .extras-select-row .tempo-choice-list {
+  max-width: 260px;
+}
+.pitch-engine-label .tempo-choice-trigger > span,
+.extras-select-row .tempo-choice-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.formant-shift-row {
+  margin-block: 6px;
+}
 .settings-subsection {
   padding-top: 10px;
   margin-top: 10px;

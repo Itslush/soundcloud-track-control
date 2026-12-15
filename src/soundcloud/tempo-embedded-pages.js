@@ -1,6 +1,8 @@
 export function createTempoEmbeddedPages(api) {
   const frames = new Map();
   const widgetFrames = new Map();
+  const layoutFrames = new Map();
+  const escapedUrls = new WeakMap();
   const headerSelector = 'section[aria-label="Track header"]';
   const pendingControl = `${headerSelector} .MuiSkeleton-root`;
   const badgeSelector = '.soundcloud-tempo-page-indicator';
@@ -52,6 +54,90 @@ export function createTempoEmbeddedPages(api) {
     )
       return '';
     return api.parseTrack(url.pathname.slice(2));
+  }
+
+  function isLayoutFrame(frame) {
+    return (
+      frame.matches('iframe.webiIframeV2Layout, iframe.webiIframe') ||
+      Boolean(frame.closest('.webiIframeV2Layout'))
+    );
+  }
+
+  function escapeLayoutToHost(pathname) {
+    const target = !pathname || pathname === '/' ? '/discover' : pathname;
+    const exact =
+      target === '/discover' || target === '/feed' || target === '/you/library'
+        ? document.querySelector(`.header__navMenu a[href="${target}"]`)
+        : null;
+    const nav =
+      exact ||
+      document.querySelector(
+        '.header__navMenu a[href="/discover"], .header__logoLink',
+      );
+    if (!nav) return false;
+    nav.click();
+    return true;
+  }
+
+  function installLayoutEscape(frame, doc, view) {
+    if (!isLayoutFrame(frame)) return () => {};
+    const onClick = (event) => {
+      if (!event.isTrusted) return;
+      const anchor = event
+        .composedPath()
+        .find((node) => node instanceof view.HTMLAnchorElement && node.href);
+      if (!anchor) return;
+      let parsed;
+      try {
+        parsed = new URL(anchor.href);
+      } catch {
+        return;
+      }
+      if (
+        parsed.origin !== location.origin ||
+        parsed.protocol !== 'https:' ||
+        parsed.pathname.startsWith('/n/')
+      )
+        return;
+      if (parsed.pathname !== '/' && parsed.pathname !== '/discover') return;
+      if (escapeLayoutToHost(parsed.pathname)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    };
+    doc.addEventListener('click', onClick, true);
+    return () => doc.removeEventListener('click', onClick, true);
+  }
+
+  function inspectLayout(frame) {
+    if (
+      !frame.isConnected ||
+      frame.hasAttribute('sandbox') ||
+      !isLayoutFrame(frame)
+    )
+      return null;
+    try {
+      const doc = frame.contentDocument;
+      const view = doc?.defaultView;
+      if (
+        !view ||
+        !doc.documentElement ||
+        view.location.origin !== location.origin ||
+        view.location.protocol !== 'https:'
+      )
+        return null;
+      const pathname = view.location.pathname;
+      if (/^\/(?:signin|signup|logout|checkout|oauth)(?:\/|$)/i.test(pathname))
+        return null;
+      return {
+        doc,
+        view,
+        href: view.location.href,
+        pathname,
+      };
+    } catch {
+      return null;
+    }
   }
 
   function inspect(frame) {
@@ -346,6 +432,7 @@ export function createTempoEmbeddedPages(api) {
       listen(entry, entry.doc, 'DOMContentLoaded', ready);
     }
     installCopy(entry);
+    entry.cleanup.push(installLayoutEscape(frame, entry.doc, entry.view));
     for (const type of ['pointerover', 'focusin'])
       listen(entry, entry.doc, type, api.mixerPointer, true);
     listen(entry, entry.doc, 'keydown', api.mixerKeydown, true);
@@ -407,6 +494,36 @@ export function createTempoEmbeddedPages(api) {
         state.release = api.appearance?.(doc, { widget: true }) || null;
       }
     }
+    for (const [frame, state] of layoutFrames) {
+      if (!frame.isConnected) {
+        state.cleanup?.();
+        layoutFrames.delete(frame);
+        continue;
+      }
+      const info = inspectLayout(frame);
+      const trackAttached = Boolean(frames.get(frame)?.entry);
+      if (info && (info.pathname === '/' || info.pathname === '/discover')) {
+        if (escapedUrls.get(frame) !== info.href) {
+          escapedUrls.set(frame, info.href);
+          escapeLayoutToHost(info.pathname);
+        }
+      }
+      const needsFallbackTheme = Boolean(info && !trackAttached);
+      if (state.doc && (!needsFallbackTheme || state.doc !== info.doc)) {
+        state.cleanup?.();
+        state.doc = null;
+        state.cleanup = null;
+      }
+      if (needsFallbackTheme && !state.doc) {
+        const releaseAppearance = api.appearance?.(info.doc);
+        const releaseEscape = installLayoutEscape(frame, info.doc, info.view);
+        state.doc = info.doc;
+        state.cleanup = () => {
+          releaseEscape();
+          releaseAppearance?.();
+        };
+      }
+    }
     if (changed) api.changed();
   }
 
@@ -418,6 +535,9 @@ export function createTempoEmbeddedPages(api) {
       }
       if (!widgetFrames.has(frame) && isSameOriginWidget(frame.src)) {
         widgetFrames.set(frame, { doc: null, release: null });
+      }
+      if (!layoutFrames.has(frame) && isLayoutFrame(frame)) {
+        layoutFrames.set(frame, { doc: null, cleanup: null });
       }
     }
     sync();

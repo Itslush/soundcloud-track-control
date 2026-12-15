@@ -3,6 +3,10 @@ import {
   validFxSettings,
   validPitchEngine,
 } from '../audio/master-fx.mjs';
+import {
+  DEFAULT_PITCH_OPTIONS,
+  validPitchOptions,
+} from '../audio/pitch-quality.mjs';
 import { validOutputDb } from '../audio/output-level.mjs';
 import { defaultTempoIncrement, validTempoIncrement } from '../controls/tempo-increment.js';
 
@@ -47,6 +51,7 @@ export function createTempoStore(api) {
     keyShift: 0,
     pitchControls: defaultPitchSettings,
     pitchEngine: 'auto',
+    pitchOptions: { ...DEFAULT_PITCH_OPTIONS },
     copyLinks: false,
     preserveKey: false,
     useWasm: true,
@@ -285,6 +290,7 @@ export function createTempoStore(api) {
       return Number.isInteger(value) && value >= 0 && value <= 200;
     if (name === 'pitchControls') return validPitchSettings(value);
     if (name === 'pitchEngine') return validPitchEngine(value);
+    if (name === 'pitchOptions') return validPitchOptions(value);
     if (name === 'tempoIncrement') return validTempoIncrement(value);
     if (name === 'keyShift')
       return Number.isFinite(value) && Math.abs(value) <= 12;

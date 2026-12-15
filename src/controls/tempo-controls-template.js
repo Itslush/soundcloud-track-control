@@ -2,6 +2,12 @@ import { controlsStyle } from './tempo-controls-style.js';
 import { iconMarkup, LUCIDE, memoryButtonSvg } from './tempo-ui-icons.js';
 import { themesPanelMarkup } from './tempo-themes-ui.js';
 import { shadersPanelMarkup } from './tempo-shaders-ui.js';
+import {
+  peakModeMarkup,
+  pitchEngineOptionsMarkup,
+  pitchOptionsMarkup,
+  wavFormatMarkup,
+} from './tempo-audio-ui.js';
 
 function faderTicks() {
   return Array.from({ length: 16 }, (_, index) => {
@@ -607,8 +613,9 @@ export function controlsTemplate({
                         Cancel
                       </button>
                     </div>
+                    ${wavFormatMarkup()}
                     <p class="extras-note">
-                      Renders the current track with active speed, pitch and FX.
+                      Renders with high-overlap pitch, active FX and selected WAV format.
                     </p>
                   </div>
                 </details>
@@ -646,15 +653,14 @@ export function controlsTemplate({
               <label class="pitch-engine-label"
                 >Pitch engine
                 <select id="pitch-engine" aria-label="Pitch shifting engine">
-                  <option value="auto">Auto (hybrid)</option>
-                  <option value="punch">Punch (transient)</option>
-                  <option value="smooth">Smooth (spectral)</option>
+                  ${pitchEngineOptionsMarkup()}
                 </select></label
               >
               <label class="check-label"
                 ><input id="use-wasm" type="checkbox" />High-quality pitch lock
                 (WASM)</label
               >
+              ${pitchOptionsMarkup()}
               <p id="wasm-status" role="status"></p>
               <details class="pitch-customization">
                 <summary>Key shift limits &amp; arrows</summary>
@@ -694,6 +700,7 @@ export function controlsTemplate({
                 Softens loud peaks after pitch shifting. With this off, peaks can
                 clip.
               </p>
+              ${peakModeMarkup()}
               <label class="output-label" for="output-value"
                 >Output level
                 <span class="output-entry"

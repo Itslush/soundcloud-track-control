@@ -222,7 +222,7 @@ export function createDjMode({
       for (const m of mutations) {
         for (const node of m.addedNodes) {
           if (
-            node instanceof Element &&
+            node?.nodeType === 1 &&
             !node.classList?.contains(PILLS_CLASS) &&
             node.id !== STYLE_ID
           ) {
@@ -241,7 +241,7 @@ export function createDjMode({
   function handleDocClick(doc, event) {
     if (!enabled || disposed) return;
     const rawTarget = event.target;
-    if (!(rawTarget instanceof Element)) return;
+    if (!rawTarget || rawTarget.nodeType !== 1) return;
     const pill = rawTarget.closest('.tempo-dj-pill');
     if (pill) {
       const wrap = pill.closest(`.${PILLS_CLASS}`);

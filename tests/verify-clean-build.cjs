@@ -28,13 +28,19 @@ assert.deepEqual(
   [],
 );
 assert.ok(lock.url.includes(`@${lock.revision}/`));
-assert.ok(ast.comments.length >= 13);
 const metadataEnd =
   output.indexOf('// ==/UserScript==') + '// ==/UserScript=='.length;
+const headerComments = ast.comments.filter(
+  (comment) => comment.type === 'CommentLine' && comment.end <= metadataEnd,
+);
+assert.ok(headerComments.length >= 13);
 assert.ok(
-  ast.comments.every(
-    (comment) => comment.type === 'CommentLine' && comment.end <= metadataEnd,
-  ),
+  ast.comments
+    .filter((comment) => comment.start >= metadataEnd)
+    .every(
+      (comment) =>
+        !/==\/?UserScript==|@require\b|sourceMappingURL=/i.test(comment.value),
+    ),
 );
 
 const migrations = [];
@@ -88,5 +94,5 @@ for (const existing of [null, '0.9']) {
   assert.ok(!(old in storage));
 }
 console.log(
-  'Pinned dependency checksum and embedded WASM validated; no CDN metadata; metadata-only comments; storage migration passed.',
+  'Pinned dependency checksum and embedded WASM validated; no CDN metadata; clean header comments; storage migration passed.',
 );

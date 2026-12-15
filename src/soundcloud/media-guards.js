@@ -59,6 +59,7 @@ export function createMediaGuards({
       audio,
       (preserve && useWasm) ||
         keyShift !== 0 ||
+        wasmAudio.wantsActive?.() ||
         (!preserve && wasmAudio.keepsZero?.(audio)),
       rate,
     );

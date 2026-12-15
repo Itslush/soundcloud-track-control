@@ -29,8 +29,40 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
       @media (width < calc(1420px - 224px)) { ${trackEmbed} { --tempo-track-clearance:164px; } }
       @media (width < 596px) { ${trackEmbed} { --tempo-track-clearance:196px; } }
       ${trackEmbed}, ${trackEmbed} :is(#root, main) { scroll-padding-bottom:var(--tempo-track-clearance); }
-      ${trackEmbed}[data-tempo-bg-fx], ${trackEmbed}[data-tempo-bg-fx] :is(body, #root, #app) {
+      ${trackEmbed}[data-tempo-bg-fx], ${trackEmbed}[data-tempo-bg-fx] :is(body, #root, #app, #__next),
+      ${trackEmbed}[data-tempo-bg-fx] div:has(> div:has(> div img[src*="brokenTape"]):has(> div h1)) {
         background:transparent !important;
+        background-color:transparent !important;
+      }
+      /* Theme SoundCloud's Next.js "Oops. Something went wrong." / 404 cassette error screens */
+      ${trackEmbed} div:has(> div img[src*="brokenTape"]):has(> div h1) {
+        background: var(--tempo-revamp-glass-panel) !important;
+        -webkit-backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+        backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+        border: 1px solid var(--tempo-revamp-hairline-strong) !important;
+        border-radius: 20px !important;
+        padding: 32px 36px !important;
+        box-shadow: var(--tempo-revamp-shadow-popover) !important;
+        color: var(--tempo-revamp-ink) !important;
+      }
+      ${trackEmbed} img[src*="brokenTape"] {
+        border-radius: 12px;
+        mix-blend-mode: lighten;
+      }
+      ${lightTrackEmbed} img[src*="brokenTape"] {
+        mix-blend-mode: multiply;
+      }
+      ${trackEmbed} div:has(> div img[src*="brokenTape"]):has(> div h1) :is(h1, h2, h3, p) {
+        color: var(--tempo-revamp-ink) !important;
+      }
+      ${trackEmbed} div:has(> div img[src*="brokenTape"]):has(> div h1) h3 {
+        color: var(--tempo-revamp-muted) !important;
+      }
+      ${trackEmbed} div:has(> div img[src*="brokenTape"]):has(> div h1) .MuiButton-contained {
+        background: var(--tempo-revamp-accent) !important;
+        color: var(--tempo-revamp-accent-fg) !important;
+        border-radius: 999px !important;
+        font-weight: 700 !important;
       }
       ${host}[data-tempo-bg-fx] :is(iframe.webiIframeV2Layout, .webiIframeV2Layout iframe) { background:transparent !important; }
       ${trackEmbed} main { max-width: 1620px !important; margin-inline: auto !important; padding: 18px 28px var(--tempo-track-clearance) !important; box-sizing: border-box !important; background: transparent !important; }
@@ -202,6 +234,85 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
           background: color-mix(in srgb, var(--tempo-revamp-accent) 12%, transparent) !important;
           color: var(--tempo-revamp-accent) !important;
         }
+      }
+      /* Clean icon-only .sc-button centering (incl. queueItemView__like) + borderless .moreActions menu rows */
+      ${host} .queueItemView.m-active .queueItemView__like,
+      ${host} .queueItemView.m-dimmed .queueItemView__like {
+        display: inline-flex !important;
+      }
+      ${host} .queueItemView__actions {
+        width: auto !important;
+        align-items: center !important;
+        gap: 4px !important;
+      }
+      ${host} .sc-button.sc-button-icon:not(.sc-button-play, .sc-button-pause, .playButton, .sc-button-nostyle, .moreActions__button, .tileGallery__sliderButton, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle) {
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        min-width: 30px !important;
+        width: 30px !important;
+        height: 30px !important;
+        min-height: 30px !important;
+        box-sizing: border-box !important;
+      }
+      ${host} .sc-button.sc-button-icon:not(.sc-button-play, .sc-button-pause, .playButton) > div {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 16px !important;
+        height: 16px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        flex: none !important;
+      }
+      ${host} .sc-button.sc-button-icon > .sc-button-label.sc-visuallyhidden {
+        margin: 0 !important;
+      }
+      ${host} .moreActions {
+        padding: 6px !important;
+        box-sizing: border-box !important;
+      }
+      ${host} .moreActions__group {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 2px !important;
+      }
+      ${host} :is(.moreActions__button, .moreActions__link) {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+        width: 100% !important;
+        min-height: 34px !important;
+        padding: 7px 10px !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: var(--tempo-r-sm) !important;
+        background: transparent !important;
+        color: var(--tempo-revamp-ink) !important;
+        box-shadow: none !important;
+        font-weight: 500 !important;
+        box-sizing: border-box !important;
+      }
+      ${host} .moreActions__button > div {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: none !important;
+        margin: 0 !important;
+      }
+      ${host} .moreActions__button > span {
+        margin-left: 0 !important;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        ${host} :is(.moreActions__button, .moreActions__link):hover {
+          background: var(--tempo-btn-bg) !important;
+          border-color: transparent !important;
+        }
+      }
+      ${host} .moreActions__button.sc-button-selected {
+        background: color-mix(in srgb, var(--tempo-revamp-accent) 14%, transparent) !important;
+        color: var(--tempo-revamp-accent) !important;
       }
       ${host} .headerMenu__list { padding: 6px !important; margin: 0 !important; }
       ${host} .headerMenu__link {

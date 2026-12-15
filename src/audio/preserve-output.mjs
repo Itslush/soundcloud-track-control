@@ -21,6 +21,7 @@ export function createPreserveOutput({
   destination,
   moduleSource,
   limits = {},
+  pitchOptions,
 }) {
   if (
     !context?.audioWorklet ||
@@ -212,6 +213,7 @@ export function createPreserveOutput({
             generation: initialGeneration,
             maxBufferBytes: budget.maxBufferBytes,
             maxWindows: budget.maxWindows,
+            ...(pitchOptions ? { pitchOptions } : {}),
           },
         });
         node.port.onmessage = receive;

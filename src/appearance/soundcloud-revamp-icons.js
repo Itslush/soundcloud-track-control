@@ -13,7 +13,7 @@ function svgMask(body, fill = false) {
 
 const ICONS = Object.freeze({
   play: svgMask(
-    '<path d="M6.6 4.75c0-1.42 1.56-2.3 2.78-1.56l11.2 6.8c1.16.71 1.16 2.4 0 3.11l-11.2 6.8c-1.22.74-2.78-.14-2.78-1.56V4.75Z"/>',
+    '<path d="M5.8 4.75c0-1.42 1.56-2.3 2.78-1.56l11.2 6.8c1.16.71 1.16 2.4 0 3.11l-11.2 6.8c-1.22.74-2.78-.14-2.78-1.56V4.75Z"/>',
     true,
   ),
   pause: svgMask(
@@ -155,7 +155,7 @@ function leadingGlyph(ui, selector, mask, size = 16) {
 export function buildRevampIconsCss(ui) {
   return `
       /* Unified 1.85px-stroke icon masks across transport, rail, library, account & engagement */
-      ${iconRule(ui, 'button.playControls__play:not(.playing)', ICONS.play, 24, 'transform: translateX(1.5px);')}
+      ${iconRule(ui, 'button.playControls__play:not(.playing)', ICONS.play, 24)}
       ${iconRule(ui, 'button.playControls__play.playing', ICONS.pause, 22)}
       ${ui} [data-tempo-story] button.playControls__play > svg { display:none !important; }
       ${ui} [data-tempo-story] button.playControls__play:has(> svg)::after {
@@ -173,7 +173,22 @@ export function buildRevampIconsCss(ui) {
       ${iconRule(ui, '.sc-button-like.sc-button-selected', ICONS.heartFilled, 15)}
       ${iconRule(ui, '.sc-button-follow:not(.sc-button-selected)', ICONS.userPlus, 15)}
       ${iconRule(ui, '.sc-button-follow.sc-button-selected', ICONS.userCheck, 15)}
-      ${iconRule(ui, '.playbackSoundBadge__showQueue', ICONS.queue, 16, '', '> :is(div, span:not(.sc-visuallyhidden):not(.sc-button-label))')}
+      ${ui} .playbackSoundBadge__showQueue { position: relative !important; }
+      ${ui} .playbackSoundBadge__showQueue > svg,
+      ${ui} .playbackSoundBadge__showQueue > div,
+      ${ui} .playbackSoundBadge__showQueue > span:not(.sc-visuallyhidden):not(.sc-button-label) { display: none !important; }
+      ${ui} .playbackSoundBadge__showQueue::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 16px;
+        height: 16px;
+        background-color: currentColor;
+        -webkit-mask: ${ICONS.queue} center / contain no-repeat;
+        mask: ${ICONS.queue} center / contain no-repeat;
+        pointer-events: none;
+      }
       ${iconRule(ui, '.sc-button-repost', ICONS.repost, 15)}
       ${iconRule(ui, '.sc-button-share', ICONS.share, 14)}
       ${iconRule(ui, '.sc-button-copylink', ICONS.link, 15)}

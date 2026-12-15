@@ -29,8 +29,8 @@ export async function renderPcm(input, output, profile) {
     wasm._configure(
       2,
       Math.round(SAMPLE_RATE * 0.12),
-      Math.round(SAMPLE_RATE * 0.03),
-      true,
+      Math.round(SAMPLE_RATE * 0.012),
+      false,
     );
     wasm._reset();
     const inputLatency = wasm._inputLatency();

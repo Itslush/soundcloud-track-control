@@ -388,8 +388,16 @@ export function buildRevampDockCss(lightUi, host) {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
+        box-sizing: border-box !important;
         color: var(--tempo-revamp-ink) !important;
         transition: transform 140ms var(--tempo-ease-out), opacity 140ms var(--tempo-ease-out);
+      }
+      ${host} .playControls :is(button.playbackSoundBadge__like, button.playbackSoundBadge__follow, .playbackSoundBadge__showQueue) {
+        width: 28px !important;
+        min-width: 28px !important;
+        height: 28px !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
       }
       @media (hover: hover) and (pointer: fine) {
         ${host} .playControls :is(

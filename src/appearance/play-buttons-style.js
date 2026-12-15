@@ -13,7 +13,7 @@ export function buildPlayButtonsCss(ui, icons) {
     ${control} {
       --tempo-track-icon:${icons.play};
       --tempo-track-icon-size:63%;
-      --tempo-track-offset:6%;
+      --tempo-track-offset:0%;
       contain:paint;
       box-sizing:border-box !important; padding:0 !important;
       background:var(--tempo-play-contrast,none) var(--tempo-play-bg,transparent) !important;

@@ -24,7 +24,6 @@ async function buildPreserveWorklet() {
     platform: 'browser',
     target: 'es2022',
     treeShaking: true,
-    minifyWhitespace: true,
     legalComments: 'none',
     sourcemap: 'external',
     sourcesContent: true,

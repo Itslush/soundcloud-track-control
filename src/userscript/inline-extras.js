@@ -7,8 +7,10 @@ import {
   readPitchEngine,
 } from '../audio/master-fx.mjs';
 import {
+  PITCH_OPTIONS_STORAGE,
   peakProtectionKey,
   readPeakProtection,
+  readPitchOptions,
 } from '../audio/pitch-quality.mjs';
 import {
   KEYBIND_STORAGE,
@@ -289,6 +291,7 @@ export function createInlineExtras({
         keyShift: state.keyShift(),
         preserve: state.preservesKey(),
         pitchEngine: readPitchEngine(),
+        pitchOptions: readPitchOptions(),
         peakProtection: readPeakProtection(),
         outputDb: outputLevel.value(),
       },
@@ -362,7 +365,12 @@ export function createInlineExtras({
     if (key === null || key === keys.trackStorageKey()) keys.reloadTrack();
     if (key === null || key === KEYBIND_STORAGE) keybinds.reload();
     if (key === null || key === FX_STORAGE) wasmAudio.setFx(readFxSettings());
-    if (key === null || key === PITCH_ENGINE_STORAGE) {
+    if (
+      key === null ||
+      key === PITCH_ENGINE_STORAGE ||
+      key === PITCH_OPTIONS_STORAGE
+    ) {
+      wasmAudio.setPitchOptions?.(readPitchOptions());
       crossfade?.settingsChanged();
       mutations.updateAll();
     }
@@ -377,6 +385,7 @@ export function createInlineExtras({
   function importSettings() {
     keybinds.reload();
     wasmAudio.setFx(readFxSettings());
+    wasmAudio.setPitchOptions?.(readPitchOptions());
     getCrossfade()?.reload();
   }
 

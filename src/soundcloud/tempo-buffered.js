@@ -1,3 +1,5 @@
+import { readPitchOptions } from '../audio/pitch-quality.mjs';
+
 export function createBufferedPlayback({
   modules,
   graph,
@@ -177,6 +179,7 @@ export function createBufferedPlayback({
           ? modules.createPreserveOutput({
               context,
               destination,
+              pitchOptions: readPitchOptions(),
             })
           : modules.createNaturalOutput({ context, destination });
       return { provider, output };

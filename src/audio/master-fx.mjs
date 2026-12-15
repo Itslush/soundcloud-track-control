@@ -40,7 +40,13 @@ function round(value) {
 }
 
 export function validPitchEngine(value) {
-  return value === 'auto' || value === 'punch' || value === 'smooth';
+  return (
+    value === 'auto' ||
+    value === 'punch' ||
+    value === 'punch-wide' ||
+    value === 'smooth' ||
+    value === 'split'
+  );
 }
 
 export function readPitchEngine(storage) {

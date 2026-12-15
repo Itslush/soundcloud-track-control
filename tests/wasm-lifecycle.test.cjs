@@ -894,3 +894,54 @@ test('spectrum follows the audible opening buffer while the next native stream i
   assert.equal(first.active, false);
   assert.equal(f.context.analysers.length, 2);
 });
+
+test('live quality changes reconfigure the node and unity formantShift activates WASM', async () => {
+  const value = fixture();
+  value.state.speed = 1;
+  value.state.preserve = false;
+  value.state.keyShift = 0;
+  value.state.enabled = false;
+  value.refresh();
+  await settle();
+  assert.equal(value.api.wantsActive(), false);
+  assert.equal(value.nodes.length, 0);
+
+  // Live formant shift enables WASM at 1x / 0 st without needing storage writes.
+  value.api.setPitchOptions({
+    quality: 'default',
+    tonalityHz: 8000,
+    preserveFormants: false,
+    formantShift: -3,
+    formantBaseHz: 165,
+    peakMode: 'soft',
+    wavBitDepth: 16,
+  });
+  assert.equal(value.api.wantsActive(), true);
+  value.state.enabled = true;
+  value.refresh();
+  await settle();
+  assert.equal(value.nodes.length, 1);
+  assert.equal(value.api.active(value.audio), true);
+  assert.equal(value.nodes[0].configurations.at(-1).blockMs, 77);
+  assert.equal(value.nodes[0].schedules.at(-1).formantShift, -3);
+  assert.equal(value.api.label(), 'Formant shift -3 semitones.');
+
+  // Switching quality while active reconfigures the same node with the new block/interval.
+  value.api.setPitchOptions({
+    quality: 'high',
+    tonalityHz: 5500,
+    preserveFormants: true,
+    formantShift: -3,
+    formantBaseHz: 165,
+    peakMode: 'soft',
+    wavBitDepth: 16,
+  });
+  value.refresh();
+  await settle();
+  assert.equal(value.nodes.length, 1);
+  assert.equal(value.nodes[0].configurations.length, 2);
+  assert.equal(value.nodes[0].configurations.at(-1).blockMs, 112);
+  assert.equal(value.nodes[0].configurations.at(-1).intervalMs, 7);
+  assert.equal(value.nodes[0].schedules.at(-1).tonalityHz, 5500);
+  assert.equal(value.api.active(value.audio), true);
+});

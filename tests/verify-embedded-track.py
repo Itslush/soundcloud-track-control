@@ -150,7 +150,15 @@ def main():
         top = (ROOT / 'tests/fixtures/inline-fixture.html').read_text(encoding='utf-8')
         def route(request):
             if request.request.resource_type == 'document':
-                body = top if request.request.frame.parent_frame is None else CHILD
+                url = request.request.url
+                if request.request.frame.parent_frame is None:
+                    body = top
+                elif '/n/broken-error' in url:
+                    body = '<!doctype html><html><body><div><div><img src="https://a-v2.sndcdn.com/assets/brokenTape.png"></div><div><h1>Oops. Something went wrong.</h1><a id="back-sc" href="https://soundcloud.com/">Back to SoundCloud</a></div></div></body></html>'
+                elif '/signin' in url:
+                    body = '<!doctype html><html><body><main><h1>Sign in</h1></main></body></html>'
+                else:
+                    body = CHILD
                 request.fulfill(status=200, content_type='text/html', body=body)
             else:
                 request.fulfill(status=204, body='')
@@ -440,6 +448,50 @@ def main():
                 return {'visibleCoverPixels':336,'hiddenCoverDeclaredPixels':200,
                         'unrelatedAvatars':11,'responsiveSwap':True,'dynamicAltSizesAndTitle':True}
             check('fallback avatar cover follows title and cover structure without marking profile avatars', fallback_artwork)
+            def layout_escape_and_auth():
+                page.evaluate('''() => {
+                    localStorage.setItem('soundcloud.tempo.appearance', 'charcoal');
+                    window.dispatchEvent(new StorageEvent('storage', { key: 'soundcloud.tempo.appearance', newValue: 'charcoal', storageArea: localStorage }));
+                    window.discoverClicks = 0;
+                    const nav = document.createElement('nav');
+                    nav.className = 'header__navMenu';
+                    const link = document.createElement('a');
+                    link.href = '/discover';
+                    link.textContent = 'Home';
+                    link.addEventListener('click', (e) => { e.preventDefault(); window.discoverClicks++; });
+                    nav.append(link);
+                    document.body.prepend(nav);
+                    const wrap = document.createElement('div');
+                    wrap.className = 'webiIframeV2Layout';
+                    wrap.id = 'layout-wrap';
+                    const f = document.createElement('iframe');
+                    f.id = 'layout-error';
+                    f.src = 'https://soundcloud.com/n/broken-error';
+                    wrap.append(f);
+                    document.body.append(wrap);
+                }''')
+                err_frame = page.frame_locator('#layout-error')
+                err_frame.locator('#back-sc').wait_for()
+                page.wait_for_function("document.querySelector('#layout-error')?.contentDocument?.documentElement?.dataset?.tempoAppearance === 'charcoal'")
+                err_frame.locator('#back-sc').click()
+                page.wait_for_function('window.discoverClicks === 1')
+                # Sign-in inside .webiIframeV2Layout must not be themed or redirected.
+                page.evaluate('''() => {
+                    const f = document.createElement('iframe');
+                    f.id = 'layout-auth';
+                    f.src = 'https://soundcloud.com/signin';
+                    document.querySelector('#layout-wrap').append(f);
+                }''')
+                page.frame_locator('#layout-auth').locator('h1').wait_for()
+                page.wait_for_timeout(150)
+                auth_state = page.evaluate('''() => ({
+                    themed: Boolean(document.querySelector('#layout-auth')?.contentDocument?.documentElement?.dataset?.tempoAppearance),
+                    discoverClicks: window.discoverClicks,
+                })''')
+                assert auth_state == {'themed': False, 'discoverClicks': 1}, auth_state
+                page.evaluate("document.querySelector('#layout-wrap')?.remove()")
+                return auth_state
+            check('layout error screen themes and escapes while auth paths stay untouched', layout_escape_and_auth)
             check('final single controller', lambda: no_controller(page))
             result['pageErrors'] = errors
             result['shortlinkNetworkRequests'] = [url for url in requests if url.startswith('https://on.soundcloud.com/')]

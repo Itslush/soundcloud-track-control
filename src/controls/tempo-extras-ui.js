@@ -13,6 +13,7 @@ import {
 } from '../appearance/optical-glass.js';
 import { initThemesTab } from './tempo-themes-ui.js';
 import { initShadersUi } from './tempo-shaders-ui.js';
+import { initPitchOptionsUi } from './tempo-audio-ui.js';
 import {
   KEYBIND_ACTIONS,
   eventToChord,
@@ -72,6 +73,7 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
   const uiAmbientEl = get('#ui-ambient-glow');
   const uiHideUpsellsEl = get('#ui-hide-upsells');
   const themesTab = initThemesTab({ root, appearance: services.appearance });
+  const pitchOptionsUi = initPitchOptionsUi({ root, ui, services, actions });
   const pitchEngineEl = get('#pitch-engine');
   const outputMaxEl = get('#output-max-db');
   const fxBassEl = get('#fx-bass');
@@ -867,6 +869,7 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     bassSwapEl.checked = services.crossfade?.bassSwap?.() ?? false;
     cueEntryEl.checked = services.crossfade?.cueEntry?.() ?? false;
     pitchEngineEl.value = readPitchEngine();
+    pitchOptionsUi.sync();
     syncFx();
     renderPresets();
     syncDeckTools();

@@ -32,6 +32,11 @@ export function registerPreserveProcessor(Module, name) {
       this.failed = false;
       this.lastEnd = null;
       this.totalFrames = undefined;
+      this.tonalityHz = 8000;
+      this.preserveFormants = false;
+      this.formantShift = 0;
+      this.formantBaseHz = 0;
+      this.readPitchOptions(settings.pitchOptions);
       if (
         !Number.isInteger(this.sourceRate) ||
         this.sourceRate < 8000 ||
@@ -68,16 +73,35 @@ export function registerPreserveProcessor(Module, name) {
           )
             fail('Invalid Signalsmith working-buffer size');
           this.pointer = wasm._setBuffers(2, this.historyLength);
-          wasm._setTransposeFactor(
-            this.sourceRate / sampleRate,
-            8000 / sampleRate,
-          );
-          wasm._setFormantSemitones(0, false);
-          wasm._setFormantBase(0);
+          this.applyPitchOptions();
           this.ready = true;
           this.port.postMessage({ type: 'ready', ...this.stats() });
         })
         .catch((error) => this.fatal(error));
+    }
+
+    readPitchOptions(opts) {
+      if (!opts || typeof opts !== 'object') return;
+      if (Number.isFinite(opts.tonalityHz))
+        this.tonalityHz = Math.max(2000, Math.min(sampleRate * 0.48, opts.tonalityHz));
+      if (typeof opts.preserveFormants === 'boolean')
+        this.preserveFormants = opts.preserveFormants;
+      if (Number.isFinite(opts.formantShift))
+        this.formantShift = Math.max(-12, Math.min(12, opts.formantShift));
+      if (Number.isFinite(opts.formantBaseHz))
+        this.formantBaseHz = Math.max(0, Math.min(1000, opts.formantBaseHz));
+    }
+
+    applyPitchOptions() {
+      if (!this.wasm) return;
+      this.wasm._setTransposeFactor(
+        this.sourceRate / sampleRate,
+        this.tonalityHz / sampleRate,
+      );
+      this.wasm._setFormantSemitones(this.formantShift, this.preserveFormants);
+      this.wasm._setFormantBase(
+        this.formantBaseHz > 0 ? this.formantBaseHz / sampleRate : 0,
+      );
     }
 
     stats() {

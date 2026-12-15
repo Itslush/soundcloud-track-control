@@ -156,10 +156,14 @@ export function createSharesApp({
         return send(response, 204, '');
       }
       if (request.method === 'POST' && route === base + 'api/shares') {
+        const contentType = String(request.headers['content-type'] || '')
+          .split(';')[0]
+          .trim()
+          .toLowerCase();
         if (
           !reqOrigin ||
           !allowedOrigins.has(reqOrigin) ||
-          request.headers['content-type'] !== 'application/json'
+          contentType !== 'application/json'
         )
           throw new ServiceError(
             403,
@@ -192,30 +196,37 @@ export function createSharesApp({
             { retryAfter: waitSec },
           );
         }
-        let body = '';
-        for await (const chunk of request) {
-          body += chunk.toString('utf8');
-          if (Buffer.byteLength(body) > 20000)
-            throw new ServiceError(413, 'Sharing settings are too large.');
-        }
-        let value;
+        const reservation = { until: now + EMBED_RATE_LIMIT_MS };
+        limits.set(ip, reservation);
+        let created = false;
         try {
-          value = JSON.parse(body);
-        } catch {
-          throw new ServiceError(400, 'Invalid sharing request.');
-        }
-        if (value?.publish !== true)
-          throw new ServiceError(
-            400,
-            'Confirm that this audio may be published.',
+          let body = '';
+          for await (const chunk of request) {
+            body += chunk.toString('utf8');
+            if (Buffer.byteLength(body) > 20000)
+              throw new ServiceError(413, 'Sharing settings are too large.');
+          }
+          let value;
+          try {
+            value = JSON.parse(body);
+          } catch {
+            throw new ServiceError(400, 'Invalid sharing request.');
+          }
+          if (value?.publish !== true)
+            throw new ServiceError(
+              400,
+              'Confirm that this audio may be published.',
+            );
+          const data = await store.create(value.code, value.theme);
+          created = true;
+          return send(
+            response,
+            data.state === 'ready' ? 200 : 202,
+            publicStatus(data.id, data),
           );
-        const data = await store.create(value.code, value.theme);
-        limits.set(ip, { until: now + EMBED_RATE_LIMIT_MS });
-        return send(
-          response,
-          data.state === 'ready' ? 200 : 202,
-          publicStatus(data.id, data),
-        );
+        } finally {
+          if (!created && limits.get(ip) === reservation) limits.delete(ip);
+        }
       }
       const match = new RegExp(
         `^${base}(api/shares|listen)/([a-f0-9]{32})/?$`,

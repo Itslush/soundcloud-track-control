@@ -5,15 +5,24 @@ import {
   normalizeFxSettings,
 } from './master-fx.mjs';
 import { validOutputDb } from './output-level.mjs';
-import { createPitchOutput, pitchTiming } from './pitch-quality.mjs';
+import {
+  createPitchOutput,
+  normalizePitchOptions,
+  pitchConfigFor,
+  pitchScheduleFor,
+} from './pitch-quality.mjs';
 
 const MAX_EXPORT_SECONDS = 900;
 
-export function encodeWav(audioBuffer) {
+export function encodeWav(
+  audioBuffer,
+  { bitDepth = 16, dither = false } = {},
+) {
   const channels = Math.max(1, audioBuffer.numberOfChannels || 1);
   const length = audioBuffer.length;
   const sampleRate = audioBuffer.sampleRate || 48000;
-  const bytesPerSample = 2;
+  const depth = bitDepth === 24 ? 24 : 16;
+  const bytesPerSample = depth / 8;
   const blockAlign = channels * bytesPerSample;
   const dataBytes = length * blockAlign;
   const output = new ArrayBuffer(44 + dataBytes);
@@ -32,23 +41,53 @@ export function encodeWav(audioBuffer) {
   view.setUint32(24, sampleRate, true);
   view.setUint32(28, sampleRate * blockAlign, true);
   view.setUint16(32, blockAlign, true);
-  view.setUint16(34, 16, true);
+  view.setUint16(34, depth, true);
   writeString(36, 'data');
   view.setUint32(40, dataBytes, true);
 
   const channelData = Array.from({ length: channels }, (_, ch) =>
     audioBuffer.getChannelData(ch),
   );
+  let seed = 0x9e3779b9;
+  const nextUniform = () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return (seed >>> 0) / 4294967296;
+  };
   let pos = 44;
-  for (let i = 0; i < length; i++) {
-    for (let ch = 0; ch < channels; ch++) {
-      const sample = Math.max(-1, Math.min(1, channelData[ch][i] || 0));
-      view.setInt16(
-        pos,
-        sample < 0 ? Math.round(sample * 32768) : Math.round(sample * 32767),
-        true,
-      );
-      pos += 2;
+  if (depth === 24) {
+    for (let i = 0; i < length; i++) {
+      for (let ch = 0; ch < channels; ch++) {
+        const sample = Math.max(-1, Math.min(1, channelData[ch][i] || 0));
+        const val = Math.max(
+          -8388608,
+          Math.min(
+            8388607,
+            sample < 0
+              ? Math.round(sample * 8388608)
+              : Math.round(sample * 8388607),
+          ),
+        );
+        view.setUint8(pos, val & 0xff);
+        view.setUint8(pos + 1, (val >> 8) & 0xff);
+        view.setUint8(pos + 2, (val >> 16) & 0xff);
+        pos += 3;
+      }
+    }
+  } else {
+    for (let i = 0; i < length; i++) {
+      for (let ch = 0; ch < channels; ch++) {
+        let sample = channelData[ch][i] || 0;
+        if (dither) sample += (nextUniform() - nextUniform()) / 32768;
+        sample = Math.max(-1, Math.min(1, sample));
+        view.setInt16(
+          pos,
+          sample < 0 ? Math.round(sample * 32768) : Math.round(sample * 32767),
+          true,
+        );
+        pos += 2;
+      }
     }
   }
   return output;
@@ -163,29 +202,35 @@ export async function exportAdjustedTrack({
   const normalizedFx = normalizeFxSettings(fx);
   let fxBus = null;
 
+  const pitchOptions = normalizePitchOptions(settings?.pitchOptions);
+
   try {
-    if (Math.abs(semitones) >= 1e-4 && createStretchNode) {
+    if (
+      (Math.abs(semitones) >= 1e-4 ||
+        Math.abs(pitchOptions.formantShift) >= 1e-4) &&
+      createStretchNode
+    ) {
       processor = await createStretchNode(offline, {
         numberOfInputs: 1,
         numberOfOutputs: 1,
         outputChannelCount: [2],
       });
-      await processor.configure({
-        ...pitchTiming,
-        splitComputation: false,
-      });
+      await processor.configure(pitchConfigFor(pitchOptions, { offline: true }));
       const latency = await processor.latency();
       if (Number.isFinite(latency) && latency > 0 && latency <= 1)
         latencyFrames = Math.round(latency * sampleRate);
-      await processor.schedule({
-        active: true,
-        semitones,
-        engine: settings?.pitchEngine || 'auto',
-      });
+      await processor.schedule(
+        pitchScheduleFor(
+          semitones,
+          settings?.pitchEngine || 'auto',
+          pitchOptions,
+        ),
+      );
       const pitchOut = createPitchOutput(
         offline,
         gainNode,
         Boolean(settings?.peakProtection ?? true),
+        pitchOptions.peakMode,
       );
       tailNode.connect(processor).connect(pitchOut.input);
       tailNode = gainNode;
@@ -218,7 +263,10 @@ export async function exportAdjustedTrack({
     }
 
     onProgress?.(0.92, 'Encoding WAV…');
-    const wav = encodeWav(result);
+    const wav = encodeWav(result, {
+      bitDepth: pitchOptions.wavBitDepth,
+      dither: pitchOptions.wavBitDepth === 16,
+    });
     const slug =
       (trackKey || '/soundcloud-track')
         .replace(/^\/+/, '')

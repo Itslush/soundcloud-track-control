@@ -88,8 +88,6 @@ async function buildScript(
     platform: 'browser',
     target: 'es2022',
     treeShaking: true,
-    minifyWhitespace: true,
-    lineLimit: 100,
     legalComments: 'none',
     banner: { js: metadata.trimEnd() },
     define: {
@@ -213,8 +211,6 @@ async function buildWebsiteEngine() {
     platform: 'browser',
     target: 'es2022',
     treeShaking: true,
-    minifyWhitespace: true,
-    lineLimit: 100,
     legalComments: 'none',
     sourcemap: 'external',
     sourcesContent: true,

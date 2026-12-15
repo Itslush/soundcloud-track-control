@@ -113,15 +113,31 @@ export async function createShareStore(
     for (const name of await readdir(jobs)) {
       if (!/^[a-f0-9]{32}\.json$/.test(name)) continue;
       const id = name.slice(0, 32);
-      const data = JSON.parse(await readFile(path.join(jobs, name), 'utf8'));
+      const jobPath = path.join(jobs, name);
+      let data;
+      try {
+        data = JSON.parse(await readFile(jobPath, 'utf8'));
+      } catch {
+        for (const extension of ['mp4', 'jpg'])
+          await rm(path.join(media, id + '.' + extension), { force: true });
+        await rm(jobPath, { force: true });
+        continue;
+      }
       if (data.expires <= now() || data.state === 'failed') {
         for (const extension of ['mp4', 'jpg'])
           await rm(path.join(media, id + '.' + extension), { force: true });
-        await rm(path.join(jobs, name), { force: true });
+        await rm(jobPath, { force: true });
       } else {
         count++;
-        if (data.state === 'ready')
-          bytes += (await stat(path.join(media, id + '.mp4'))).size;
+        if (data.state === 'ready') {
+          try {
+            bytes += (await stat(path.join(media, id + '.mp4'))).size;
+          } catch {
+            count--;
+            await rm(path.join(media, id + '.jpg'), { force: true });
+            await rm(jobPath, { force: true });
+          }
+        }
       }
     }
     return { count, bytes };
@@ -137,16 +153,26 @@ export async function createShareStore(
     if (/^[a-f0-9]{32}\.work$/.test(name))
       await rm(path.join(jobs, name), { recursive: true, force: true });
     if (/^[a-f0-9]{32}\.json$/.test(name)) {
-      const data = JSON.parse(await readFile(path.join(jobs, name), 'utf8'));
+      const id = name.slice(0, 32);
+      const jobPath = path.join(jobs, name);
+      let data;
+      try {
+        data = JSON.parse(await readFile(jobPath, 'utf8'));
+      } catch {
+        for (const extension of ['mp4', 'jpg'])
+          await rm(path.join(media, id + '.' + extension), { force: true });
+        await rm(jobPath, { force: true });
+        continue;
+      }
       if (data.state === 'rendering')
-        await save(name.slice(0, 32), {
+        await save(id, {
           ...data,
           state: 'failed',
           error: 'Rendering was interrupted. Create the link again.',
         });
       if (data.state !== 'ready')
         for (const extension of ['mp4', 'jpg'])
-          await rm(path.join(media, name.slice(0, 32) + '.' + extension), {
+          await rm(path.join(media, id + '.' + extension), {
             force: true,
           });
     }
@@ -202,15 +228,23 @@ export async function createShareStore(
           expires: now() + TTL,
         };
         await save(id, data);
-        const child = launch(
-          process.execPath,
-          ['--max-old-space-size=80', worker, directory],
-          {
-            windowsHide: true,
-            detached: process.platform !== 'win32',
-            stdio: 'ignore',
-          },
-        );
+        let child;
+        try {
+          child = launch(
+            process.execPath,
+            ['--max-old-space-size=80', worker, directory],
+            {
+              windowsHide: true,
+              detached: process.platform !== 'win32',
+              stdio: 'ignore',
+            },
+          );
+        } catch (spawnError) {
+          await rm(path.join(jobs, id + '.json'), { force: true }).catch(
+            () => {},
+          );
+          throw spawnError;
+        }
         active = child;
         const deadline = setTimeout(() => stop(child), 15 * 60000);
         let settled = false;

@@ -380,7 +380,7 @@ export function createTempoAppearance({
       entry.tooltips();
       entry.tooltips = undefined;
     }
-    if (uiRevamp && entry === primary && !entry.railShortcuts) {
+    if (uiRevamp && entry === primary && !entry.railShortcuts && doc.body) {
       entry.railShortcuts = createRailShortcuts(doc);
     } else if (!uiRevamp && entry.railShortcuts) {
       entry.railShortcuts();
@@ -388,17 +388,18 @@ export function createTempoAppearance({
     }
     if (entry.motion) entry.motion();
 
-    if (shareBackground || (next === 'native' && !oilSpill && !anyBg) || entry.widget) {
+    const clearDrift = () => {
       entry.drift?.(0);
       entry.drift = undefined;
       entry.field?.remove();
       entry.field = undefined;
-      if (entry.motion)
-        doc.removeEventListener('visibilitychange', entry.motion);
+      if (entry.motion) doc.removeEventListener('visibilitychange', entry.motion);
       entry.motion = undefined;
-      return;
-    }
-    if (!doc.body) {
+    };
+    const skipDrift =
+      shareBackground || (next === 'native' && !oilSpill && !anyBg) || entry.widget;
+    if (skipDrift) clearDrift();
+    if (!doc.body && (!skipDrift || (uiRevamp && entry === primary))) {
       if (!entry.ready) {
         entry.ready = () => {
           doc.removeEventListener('DOMContentLoaded', entry.ready);
@@ -409,14 +410,8 @@ export function createTempoAppearance({
       }
       return;
     }
-    if (next === 'native') {
-      entry.drift?.(0);
-      entry.drift = undefined;
-      entry.field?.remove();
-      entry.field = undefined;
-      if (entry.motion)
-        doc.removeEventListener('visibilitychange', entry.motion);
-      entry.motion = undefined;
+    if (skipDrift || next === 'native') {
+      clearDrift();
       return;
     }
     if (!entry.field) {

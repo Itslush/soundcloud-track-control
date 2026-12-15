@@ -1,15 +1,21 @@
 import {
-  DEFAULT_FX,
   isDefaultFx,
   readFxSettings,
   readPitchEngine,
 } from '../audio/master-fx.mjs';
-import { createPitchOutput, pitchTiming } from '../audio/pitch-quality.mjs';
+import {
+  createPitchOutput,
+  pitchConfigFor,
+  pitchScheduleFor,
+  pitchScheduleKey,
+  readPitchOptions,
+} from '../audio/pitch-quality.mjs';
 import {
   applyFxUpdate,
   createBassSwapFilters,
+  createNoopWasmAudio,
   ensureMasterFx,
-  EMPTY_SPECTRUM,
+  formatWasmLabel,
   createAudioSpectrum,
   readDspSnapshot,
 } from './wasm-master-bus.js';
@@ -23,6 +29,7 @@ export function createWasmAudio({
   readKeyShift = () => 0,
   readUseWasm,
   readPitchEngine: readEngine = () => readPitchEngine(),
+  readPitchOptions: readStoredOptions = () => readPitchOptions(),
   readFx = () => readFxSettings(),
   peakProtection = true,
   references,
@@ -32,37 +39,11 @@ export function createWasmAudio({
   onGraphReady,
 }) {
   if (!window.AudioContext || !window.AudioNode)
-    return {
-      sync: () => false,
-      keepsZero: () => false,
-      setPeakProtection() {},
-      setFx: () => ({ ...DEFAULT_FX }),
-      dspSnapshot: () => ({
-        engine: readEngine(),
-        mode: 'bypass',
-        sampleRate: 0,
-        latencyMs: 0,
-        peakDb: -96,
-        peakHoldDb: -96,
-        clipped: false,
-        active: false,
-      }),
-      resetPeakHold() {},
-      releaseMeter() {},
-      readSpectrum: () => EMPTY_SPECTRUM,
-      releaseSpectrum() {},
-      active: () => false,
-      hasGraph: () => false,
-      crossfadeReady: () => false,
-      acquireBuffered() {
-        throw new Error('Web Audio is unavailable.');
-      },
-      label: () =>
-        preservesKey()
-          ? 'Browser fallback · Web Audio is unavailable.'
-          : 'Natural pitch follows speed.',
-    };
+    return createNoopWasmAudio(readEngine, preservesKey);
   let currentFx = readFx();
+  let liveOptions = null;
+  const readOptions = () => liveOptions ?? readStoredOptions();
+  let peakMode = readOptions().peakMode;
   const routes = new WeakMap();
   const connect = AudioNode.prototype.connect;
   const disconnect = AudioNode.prototype.disconnect;
@@ -136,6 +117,7 @@ export function createWasmAudio({
     state.input.gain.value = 0;
     state.needsReset = true;
     state.applied = null;
+    state.appliedKey = null;
     if (state.node && connected) {
       try {
         state.input.disconnect(state.node);
@@ -241,7 +223,9 @@ export function createWasmAudio({
       if (!ready(state, epoch)) return;
       const node = state.node;
       if (state.needsReset) {
-        await timed(node.configure({ ...pitchTiming, splitComputation: true }));
+        const opts = readOptions();
+        await timed(node.configure(pitchConfigFor(opts)));
+        state.quality = opts.quality;
         state.latency = await timed(node.latency());
         if (!ready(state, epoch)) return;
         if (!Number.isFinite(state.latency) || state.latency < 0)
@@ -253,6 +237,7 @@ export function createWasmAudio({
           state.source.context,
           state.wet,
           peakProtection,
+          peakMode,
         );
         node.connect(state.pitchOutput.input);
       }
@@ -260,15 +245,22 @@ export function createWasmAudio({
         const speed = state.speed;
         const semitones = state.semitones;
         const engine = readEngine();
-        await timed(node.schedule({ active: true, semitones, engine }));
+        const opts = readOptions();
+        if (state.quality !== opts.quality) {
+          clear(state);
+          return;
+        }
+        const key = pitchScheduleKey(semitones, engine, opts);
+        await timed(node.schedule(pitchScheduleFor(semitones, engine, opts)));
         if (!ready(state, epoch)) return;
         if (
           speed !== state.speed ||
           semitones !== state.semitones ||
-          engine !== readEngine()
+          pitchScheduleKey(state.semitones, readEngine(), readOptions()) !== key
         )
           continue;
         state.applied = semitones;
+        state.appliedKey = key;
         state.engine = engine;
         gains(state, true);
         return;
@@ -288,8 +280,14 @@ export function createWasmAudio({
     state.preserve = preservesKey();
     state.semitones =
       readKeyShift() - (state.preserve ? 12 * Math.log2(speed) : 0);
+    const opts = readOptions();
+    const formantActive = Math.abs(opts.formantShift) >= 1e-4;
     const wanted =
-      enabled && (speed !== 1 || state.semitones !== 0 || state.connected);
+      enabled &&
+      (speed !== 1 ||
+        state.semitones !== 0 ||
+        formantActive ||
+        state.connected);
     const changed = state.wanted !== wanted;
     state.wanted = wanted;
     if (state.buffered) return false;
@@ -305,6 +303,9 @@ export function createWasmAudio({
       return false;
     }
     if (state.failed || state.source.context.state === 'closed') return false;
+    if (state.quality && state.quality !== opts.quality && state.connected) {
+      clear(state);
+    }
     if (
       !state.active &&
       state.needsReset &&
@@ -316,12 +317,8 @@ export function createWasmAudio({
       state.dry.gain.cancelScheduledValues(state.source.context.currentTime);
       state.dry.gain.value = 0;
     }
-    if (
-      state.needsReset ||
-      state.applied !== state.semitones ||
-      state.engine !== readEngine()
-    )
-      prepare(state);
+    const nextKey = pitchScheduleKey(state.semitones, readEngine(), opts);
+    if (state.needsReset || state.appliedKey !== nextKey) prepare(state);
     return state.active;
   }
 
@@ -528,7 +525,8 @@ export function createWasmAudio({
     let latency = 0;
     try {
       const semitones = shift - (preserve ? 12 * Math.log2(rate) : 0);
-      if (semitones) {
+      const opts = readOptions();
+      if (semitones || Math.abs(opts.formantShift) >= 1e-4) {
         processor = await timed(
           createStretchNode(offline, {
             numberOfInputs: 1,
@@ -538,7 +536,7 @@ export function createWasmAudio({
         );
         await timed(
           processor.configure({
-            ...pitchTiming,
+            ...pitchConfigFor(opts),
             splitComputation: false,
           }),
         );
@@ -546,7 +544,9 @@ export function createWasmAudio({
         if (!Number.isFinite(latency) || latency < 0 || latency > 1)
           throw new Error('Unsupported pitch processor latency.');
         await timed(
-          processor.schedule({ active: true, semitones, engine: readEngine() }),
+          processor.schedule(
+            pitchScheduleFor(semitones, readEngine(), opts),
+          ),
         );
         input.connect(processor).connect(offline.destination);
       } else input.connect(offline.destination);
@@ -633,7 +633,12 @@ export function createWasmAudio({
     const incoming = new Set([state]);
     const outputs = [];
     function pitchInput(destination) {
-      const output = createPitchOutput(context, destination, peakProtection);
+      const output = createPitchOutput(
+        context,
+        destination,
+        peakProtection,
+        peakMode,
+      );
       outputs.push(output);
       overlapOutputs.add(output);
       return output.input;
@@ -715,6 +720,7 @@ export function createWasmAudio({
         state.active = false;
         state.activeAt = 0;
         state.applied = null;
+        state.appliedKey = null;
         state.needsReset = true;
         state.input.gain.cancelScheduledValues(now);
         state.input.gain.value = 0;
@@ -891,13 +897,30 @@ export function createWasmAudio({
 
   return {
     sync,
-    setPeakProtection(enabled) {
-      if (peakProtection === enabled) return;
+    wantsActive: () => Math.abs(readOptions().formantShift) >= 1e-4,
+    setPeakProtection(enabled, mode) {
+      const nextMode = mode ?? readOptions().peakMode;
+      if (peakProtection === enabled && peakMode === nextMode) return;
       peakProtection = enabled;
+      peakMode = nextMode;
       for (const reference of references) {
-        states.get(reference.deref())?.pitchOutput?.setEnabled(enabled);
+        states
+          .get(reference.deref())
+          ?.pitchOutput?.setEnabled(enabled, nextMode);
       }
-      for (const output of overlapOutputs) output.setEnabled(enabled);
+      for (const output of overlapOutputs)
+        output.setEnabled(enabled, nextMode);
+    },
+    setPitchOptions(nextOptions) {
+      liveOptions = nextOptions ?? null;
+      const opts = readOptions();
+      if (opts.peakMode && opts.peakMode !== peakMode) {
+        peakMode = opts.peakMode;
+        for (const reference of references) {
+          states.get(reference.deref())?.pitchOutput?.setMode(peakMode);
+        }
+        for (const output of overlapOutputs) output.setMode(peakMode);
+      }
     },
     setFx(nextFx) {
       currentFx = applyFxUpdate(nextFx, {
@@ -941,40 +964,14 @@ export function createWasmAudio({
     active: (audio) => Boolean(states.get(audio)?.active),
     keepsZero: (audio) =>
       Boolean(states.get(audio)?.connected && !states.get(audio)?.preserve),
-    label: () => {
-      const shift = readKeyShift();
-      if (!preservesKey() && !shift) return 'Natural pitch follows speed.';
-      if (!readUseWasm() && !shift) return 'Browser pitch preservation.';
-      let paused = false;
-      for (const reference of references) {
-        const audio = reference.deref();
-        if (!audio) continue;
-        if (audio.paused) {
-          paused = true;
-          continue;
-        }
-        const state = states.get(audio);
-        if (state?.speed === 1 && !shift) return 'Original pitch at 1×.';
-        if (state?.active)
-          return shift
-            ? `Key shift ${shift > 0 ? '+' : ''}${shift} semitones.`
-            : 'Pitch preservation active.';
-        if (state?.loading)
-          return preservesKey()
-            ? 'Loading WASM · browser correction until ready.'
-            : 'Loading WASM pitch shifter…';
-        if (state?.failed)
-          return shift
-            ? 'Key shift unavailable. Reload to retry.'
-            : 'WASM unavailable · browser fallback. Reload to retry.';
-      }
-      if (paused)
-        return shift
-          ? 'Key shift selected · playback paused.'
-          : 'Preserve key selected · playback paused.';
-      if (shift)
-        return 'Key shift needs a player audio connection. Reload SoundCloud if already playing.';
-      return 'Browser fallback · WASM needs a player audio connection. Reload if already playing.';
-    },
+    label: () =>
+      formatWasmLabel({
+        shift: readKeyShift(),
+        formantShift: readOptions().formantShift,
+        preservesKey: preservesKey(),
+        useWasm: readUseWasm(),
+        references,
+        states,
+      }),
   };
 }

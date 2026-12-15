@@ -98,6 +98,16 @@ test('fractional pitch, automation and pitch preferences survive a backup round 
   input.preferences.ambientGlow = false;
   input.preferences.starredArtists = ['sewerslvt', 'oxy'];
   input.preferences.peakProtection = false;
+  input.preferences.pitchEngine = 'split';
+  input.preferences.pitchOptions = {
+    quality: 'high',
+    tonalityHz: 5500,
+    preserveFormants: true,
+    formantShift: -2.5,
+    formantBaseHz: 165,
+    peakMode: 'limiter',
+    wavBitDepth: 24,
+  };
   input.preferences.tempoIncrement = 0.125;
   input.preferences.showMixer = true;
   input.preferences.pitchControls = {

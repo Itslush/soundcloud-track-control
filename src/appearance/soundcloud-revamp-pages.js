@@ -881,8 +881,8 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         ${host} .commentItem:hover { background: var(--tempo-btn-bg); }
       }
 
-      /* Flat matte buttons site-wide (excludes footer controls & carousel arrows) */
-      ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .tileGallery__sliderButton, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle) {
+      /* Flat matte buttons site-wide (excludes footer controls, menu items & carousel arrows) */
+      ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .moreActions__button, .tileGallery__sliderButton, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle) {
         border-radius: var(--tempo-r-sm) !important;
         background: var(--tempo-btn-bg) !important;
         color: var(--tempo-revamp-ink) !important;
@@ -898,14 +898,14 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         box-shadow: none !important;
         font-weight: 700 !important;
       }
-      ${host} .sc-button.sc-button-selected:not(.sc-button-play, .sc-button-nostyle, .tileGallery__sliderButton, .playControls__control, .playbackSoundBadge__like, .playbackSoundBadge__follow, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle) {
+      ${host} .sc-button.sc-button-selected:not(.sc-button-play, .sc-button-nostyle, .moreActions__button, .tileGallery__sliderButton, .playControls__control, .playbackSoundBadge__like, .playbackSoundBadge__follow, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle) {
         background: color-mix(in srgb, var(--tempo-revamp-accent) 14%, transparent) !important;
         color: var(--tempo-revamp-accent) !important;
         border-color: color-mix(in srgb, var(--tempo-revamp-accent) 36%, transparent) !important;
         box-shadow: none !important;
       }
       @media (hover: hover) {
-        ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .tileGallery__sliderButton, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle):hover {
+        ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .moreActions__button, .tileGallery__sliderButton, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue, .listDisplayToggle__badgeToggle, .listDisplayToggle__listToggle):hover {
           background: var(--tempo-btn-bg-hover) !important;
           border-color: var(--tempo-revamp-border-input) !important;
         }
@@ -914,7 +914,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
           filter: brightness(1.08);
         }
       }
-      ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .tileGallery__sliderButton, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue):not(:disabled):active {
+      ${host} .sc-button:not(.sc-button-play, .sc-button-nostyle, .moreActions__button, .tileGallery__sliderButton, .playControls__control, .shuffleControl, .repeatControl, .volume__button, .playbackSoundBadge__like, .playbackSoundBadge__follow, .playbackSoundBadge__showQueue):not(:disabled):active {
         transform: scale(0.96);
       }
 
@@ -928,12 +928,12 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         box-shadow: var(--tempo-revamp-shadow-popover) !important;
         overscroll-behavior: contain;
       }
-      ${host} .dropdownMenu:has(.headerMenu, .dropdownContent__container) {
+      ${host} .dropdownMenu:has(.headerMenu, .dropdownContent__container, .moreActions, .linkMenu) {
         overflow: hidden !important;
         padding: 0 !important;
         z-index: 120 !important;
       }
-      ${host} .dropdownMenu :is(.headerMenu, .dropdownContent) {
+      ${host} .dropdownMenu :is(.headerMenu, .dropdownContent, .moreActions, .linkMenu) {
         background: transparent !important;
         border: 0 !important;
         box-shadow: none !important;

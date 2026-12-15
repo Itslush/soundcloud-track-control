@@ -1,4 +1,4 @@
-import { createMasterFx, isDefaultFx } from '../audio/master-fx.mjs';
+import { DEFAULT_FX, createMasterFx, isDefaultFx } from '../audio/master-fx.mjs';
 import { createSpectrumTap } from '../audio/spectrum-tap.mjs';
 
 export const EMPTY_SPECTRUM = Object.freeze({
@@ -10,6 +10,41 @@ export const EMPTY_SPECTRUM = Object.freeze({
   bins: new Uint8Array(0),
   binHz: 0,
 });
+
+export function createNoopWasmAudio(readEngine, preservesKey) {
+  return {
+    sync: () => false,
+    keepsZero: () => false,
+    wantsActive: () => false,
+    setPeakProtection() {},
+    setPitchOptions() {},
+    setFx: () => ({ ...DEFAULT_FX }),
+    dspSnapshot: () => ({
+      engine: readEngine(),
+      mode: 'bypass',
+      sampleRate: 0,
+      latencyMs: 0,
+      peakDb: -96,
+      peakHoldDb: -96,
+      clipped: false,
+      active: false,
+    }),
+    resetPeakHold() {},
+    releaseMeter() {},
+    readSpectrum: () => EMPTY_SPECTRUM,
+    releaseSpectrum() {},
+    active: () => false,
+    hasGraph: () => false,
+    crossfadeReady: () => false,
+    acquireBuffered() {
+      throw new Error('Web Audio is unavailable.');
+    },
+    label: () =>
+      preservesKey()
+        ? 'Browser fallback · Web Audio is unavailable.'
+        : 'Natural pitch follows speed.',
+  };
+}
 
 export function ensureMasterFx(state, currentFx, connect, disconnect) {
   if (!state || state.masterFx || state.source.context.state === 'closed')
@@ -137,6 +172,55 @@ function createMediaSpectrum() {
     return tap?.readSpectrum() ?? EMPTY_SPECTRUM;
   }
   return { read, release };
+}
+
+export function formatWasmLabel({
+  shift,
+  formantShift,
+  preservesKey,
+  useWasm,
+  references,
+  states,
+}) {
+  const hasFormant = Math.abs(formantShift) >= 1e-4;
+  if (!preservesKey && !shift && !hasFormant)
+    return 'Natural pitch follows speed.';
+  if (!useWasm && !shift && !hasFormant) return 'Browser pitch preservation.';
+  let paused = false;
+  for (const reference of references) {
+    const audio = reference.deref();
+    if (!audio) continue;
+    if (audio.paused) {
+      paused = true;
+      continue;
+    }
+    const state = states.get(audio);
+    if (state?.speed === 1 && !shift && !hasFormant)
+      return 'Original pitch at 1×.';
+    if (state?.active)
+      return shift
+        ? `Key shift ${shift > 0 ? '+' : ''}${shift} semitones.`
+        : hasFormant
+          ? `Formant shift ${formantShift > 0 ? '+' : ''}${formantShift} semitones.`
+          : 'Pitch preservation active.';
+    if (state?.loading)
+      return preservesKey
+        ? 'Loading WASM · browser correction until ready.'
+        : 'Loading WASM pitch shifter…';
+    if (state?.failed)
+      return shift || hasFormant
+        ? 'Key shift unavailable. Reload to retry.'
+        : 'WASM unavailable · browser fallback. Reload to retry.';
+  }
+  if (paused)
+    return shift
+      ? 'Key shift selected · playback paused.'
+      : hasFormant
+        ? 'Formant shift selected · playback paused.'
+        : 'Preserve key selected · playback paused.';
+  if (shift || hasFormant)
+    return 'Key shift needs a player audio connection. Reload SoundCloud if already playing.';
+  return 'Browser fallback · WASM needs a player audio connection. Reload if already playing.';
 }
 
 export function createAudioSpectrum(references, states) {
