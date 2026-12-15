@@ -1,5 +1,4 @@
 import { cardTrack } from './page-artwork.js';
-import { lightThemeSelector } from '../appearance/soundcloud-themes.js';
 
 export const DJ_TARGET_MODES = Object.freeze(['auto', 'A', 'B']);
 
@@ -55,7 +54,7 @@ const DJ_STYLE_CSS = `
   color: var(--tempo-page-ink, #fff);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+  transition: transform 120ms ease;
 }
 html[data-tempo-ui="modern"] .tempo-dj-pills {
   gap: 5px;
@@ -78,15 +77,13 @@ html[data-tempo-ui="modern"] .tempo-dj-pill {
   box-shadow: 0 2px 8px rgb(0 0 0 / 26%);
 }
 html[data-tempo-ui="modern"] .tempo-dj-pills--tile .tempo-dj-pill {
-  background: rgba(12, 12, 16, 0.8);
+  background: rgba(12, 12, 16, 0.86);
   color: #f4f4f6;
-  border-color: rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(8px) saturate(140%);
-  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  border-color: rgba(255, 255, 255, 0.24);
   padding: 3px 7px;
   min-height: 22px;
   font-size: 10.5px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 8px rgba(0, 0, 0, 0.38);
 }
 html[data-tempo-ui="modern"] .tempo-dj-pill:active {
   transform: scale(0.94);
@@ -97,8 +94,8 @@ html[data-tempo-ui="modern"] .tempo-dj-pill:active {
   border-color: var(--tempo-page-accent, #ff5500);
   color: #141414;
 }
-${lightThemeSelector('data-tempo-appearance')} .tempo-dj-pill:hover,
-${lightThemeSelector('data-tempo-appearance')} .tempo-dj-pill:focus-visible {
+html[data-tempo-light-theme="true"] .tempo-dj-pill:hover,
+html[data-tempo-light-theme="true"] .tempo-dj-pill:focus-visible {
   color: #fff;
 }
 .tempo-dj-pill:focus-visible {

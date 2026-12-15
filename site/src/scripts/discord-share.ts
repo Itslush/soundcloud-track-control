@@ -20,13 +20,48 @@ export function initDiscordShare(
   let job = '';
   let renderedTitle = '';
   let timer: ReturnType<typeof setTimeout>;
+  let cooldownTimer: ReturnType<typeof setInterval> | undefined;
+  let cooldownUntil = 0;
   let deadline = 0;
   let epoch = 0;
   const controller = new AbortController();
+  const formatWait = (seconds: number) => {
+    const s = Math.max(1, Math.ceil(seconds));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m > 0 ? `${m}m ${String(r).padStart(2, '0')}s` : `${r}s`;
+  };
+  const stopCooldown = () => {
+    if (cooldownTimer !== undefined) {
+      clearInterval(cooldownTimer);
+      cooldownTimer = undefined;
+    }
+  };
+  const startCooldown = (seconds: number) => {
+    stopCooldown();
+    cooldownUntil = Date.now() + Math.max(1, Math.ceil(seconds)) * 1000;
+    const tick = () => {
+      const rem = Math.ceil((cooldownUntil - Date.now()) / 1000);
+      if (rem <= 0) {
+        stopCooldown();
+        cooldownUntil = 0;
+        create.disabled = false;
+        create.textContent = job
+          ? 'Check render'
+          : 'Create public Discord link';
+        return;
+      }
+      create.disabled = true;
+      create.textContent = `Wait ${formatWait(rem)}`;
+    };
+    tick();
+    cooldownTimer = setInterval(tick, 1000);
+  };
   window.addEventListener(
     'pagehide',
     () => {
       clearTimeout(timer);
+      stopCooldown();
       controller.abort();
     },
     { once: true },
@@ -46,12 +81,21 @@ export function initDiscordShare(
     if ([404, 410].includes(response.status)) job = '';
     if (!value || typeof value !== 'object')
       throw new Error('Sharing returned an unreadable response. Try again.');
-    if (!response.ok)
+    if (!response.ok) {
+      if (
+        response.status === 429 &&
+        'retryAfter' in value &&
+        typeof value.retryAfter === 'number' &&
+        value.retryAfter > 0
+      ) {
+        startCooldown(value.retryAfter);
+      }
       throw new Error(
         'error' in value && typeof value.error === 'string'
           ? value.error
           : 'Sharing is unavailable. Try again.',
       );
+    }
     if (
       !('state' in value) ||
       !('id' in value) ||
@@ -118,8 +162,10 @@ export function initDiscordShare(
       error instanceof Error
         ? error.message
         : 'Sharing is unavailable. Try again.';
-    create.disabled = false;
-    create.textContent = job ? 'Check render' : 'Try again';
+    if (cooldownUntil <= Date.now()) {
+      create.disabled = false;
+      create.textContent = job ? 'Check render' : 'Try again';
+    }
   }
   create.addEventListener('click', () => {
     clearTimeout(timer);
@@ -183,6 +229,8 @@ export function initDiscordShare(
     reset() {
       epoch++;
       clearTimeout(timer);
+      stopCooldown();
+      cooldownUntil = 0;
       job = '';
       result.hidden = true;
       create.hidden = false;

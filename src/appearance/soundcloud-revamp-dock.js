@@ -389,7 +389,7 @@ export function buildRevampDockCss(lightUi, host) {
         align-items: center !important;
         justify-content: center !important;
         color: var(--tempo-revamp-ink) !important;
-        transition: background-color 140ms var(--tempo-ease-out), transform 140ms var(--tempo-ease-out), opacity 140ms var(--tempo-ease-out);
+        transition: transform 140ms var(--tempo-ease-out), opacity 140ms var(--tempo-ease-out);
       }
       @media (hover: hover) and (pointer: fine) {
         ${host} .playControls :is(
@@ -434,7 +434,7 @@ export function buildRevampDockCss(lightUi, host) {
         background-color: transparent !important;
         color: var(--tempo-play-fg) !important;
         box-shadow: none !important;
-        transition: background-color 140ms var(--tempo-ease-out), transform 140ms var(--tempo-ease-out), color 140ms var(--tempo-ease-out);
+        transition: transform 140ms var(--tempo-ease-out);
       }
       @media (hover: hover) and (pointer: fine) {
         ${host} .playControls button.playControls__play:hover {

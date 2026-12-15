@@ -119,11 +119,11 @@ const ICONS = Object.freeze({
   ),
 });
 
-function iconRule(ui, selector, mask, size = 15, extra = '') {
+function iconRule(ui, selector, mask, size = 15, extra = '', child = '> div') {
   return `
-      ${ui} ${selector} > :is(div, span):has(svg) { position: relative !important; min-width: ${size}px !important; min-height: ${size}px !important; }
-      ${ui} ${selector} > :is(div, span) svg { opacity: 0 !important; }
-      ${ui} ${selector} > :is(div, span):has(svg)::after {
+      ${ui} ${selector} ${child} { position: relative !important; min-width: ${size}px !important; min-height: ${size}px !important; }
+      ${ui} ${selector} ${child} svg { opacity: 0 !important; }
+      ${ui} ${selector} ${child}::after {
         content: '';
         position: absolute;
         inset: 0;
@@ -173,15 +173,15 @@ export function buildRevampIconsCss(ui) {
       ${iconRule(ui, '.sc-button-like.sc-button-selected', ICONS.heartFilled, 15)}
       ${iconRule(ui, '.sc-button-follow:not(.sc-button-selected)', ICONS.userPlus, 15)}
       ${iconRule(ui, '.sc-button-follow.sc-button-selected', ICONS.userCheck, 15)}
-      ${iconRule(ui, '.playbackSoundBadge__showQueue', ICONS.queue, 16)}
+      ${iconRule(ui, '.playbackSoundBadge__showQueue', ICONS.queue, 16, '', '> :is(div, span:not(.sc-visuallyhidden):not(.sc-button-label))')}
       ${iconRule(ui, '.sc-button-repost', ICONS.repost, 15)}
       ${iconRule(ui, '.sc-button-share', ICONS.share, 14)}
       ${iconRule(ui, '.sc-button-copylink', ICONS.link, 15)}
       ${iconRule(ui, '.sc-button-queue', ICONS.listPlus, 15)}
       ${iconRule(ui, '.sc-button-more', ICONS.more, 15)}
       ${iconRule(ui, '.headerSearch__submit', ICONS.search, 15)}
-      ${iconRule(ui, '.header__userNavActivitiesButton', ICONS.bell, 16)}
-      ${iconRule(ui, '.header__userNavMessagesButton', ICONS.mail, 16)}
+      ${iconRule(ui, '.header__userNavActivitiesButton', ICONS.bell, 16, '', '> :is(div, .notificationIcon)')}
+      ${iconRule(ui, '.header__userNavMessagesButton', ICONS.mail, 16, '', '> :is(div, .notificationIcon)')}
       ${iconRule(ui, '.header__moreButton', ICONS.more, 16)}
       ${iconRule(ui, '.listDisplayToggle__badgeToggle', ICONS.grid, 15)}
       ${iconRule(ui, '.listDisplayToggle__listToggle', ICONS.list, 15)}

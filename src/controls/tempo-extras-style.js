@@ -553,7 +553,143 @@ export const tempoExtrasStyle = `
   padding-top: 6px;
   border-top: 1px solid color-mix(in srgb, var(--tempo-fg) 10%, transparent);
 }
+.copy-song-link[aria-expanded='true'],
+.copy-song-link[data-feedback='copied'],
+.copy-song-link[data-feedback='rendering'] {
+  border-color: var(--tempo-accent);
+  background: color-mix(in srgb, var(--tempo-accent) 12%, transparent);
+}
+@keyframes copy-link-render-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.52; }
+}
+.copy-song-link[data-feedback='rendering'] {
+  animation: copy-link-render-pulse 1.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-song-link[data-feedback='rendering'] { animation: none; }
+}
+.copy-link-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  z-index: 2147483647;
+  width: 262px;
+  max-width: calc(100vw - 20px);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--tempo-glass-border, var(--tempo-track));
+  border-radius: 14px;
+  color: var(--tempo-fg);
+  font: inherit;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+.copy-link-menu[hidden] {
+  display: none;
+}
+.copy-link-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 4px;
+}
+.copy-link-title {
+  font-size: 12px;
+  font-weight: 700;
+}
+.copy-link-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tempo-fg) 10%, transparent);
+  color: var(--tempo-fg);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.copy-link-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--tempo-fg) 16%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tempo-fg) 6%, transparent);
+  color: var(--tempo-fg);
+  text-align: left;
+  cursor: pointer;
+}
+.copy-link-option:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tempo-fg) 12%, transparent);
+  border-color: color-mix(in srgb, var(--tempo-fg) 30%, transparent);
+}
+.copy-link-option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.copy-link-option-primary {
+  border-color: color-mix(in srgb, var(--tempo-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--tempo-accent) 18%, transparent);
+}
+.copy-link-option-primary:hover:not(:disabled) {
+  border-color: var(--tempo-accent);
+  background: color-mix(in srgb, var(--tempo-accent) 26%, transparent);
+}
+.copy-link-option-embed {
+  border-color: color-mix(in srgb, var(--tempo-accent) 32%, color-mix(in srgb, var(--tempo-fg) 16%, transparent));
+  background: color-mix(in srgb, var(--tempo-accent) 8%, color-mix(in srgb, var(--tempo-fg) 5%, transparent));
+}
+.copy-link-option-embed:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tempo-accent) 68%, transparent);
+  background: color-mix(in srgb, var(--tempo-accent) 16%, transparent);
+}
+.copy-link-option-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+.copy-link-option-sub {
+  font-size: 10.5px;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.copy-link-embed-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--tempo-fg) 14%, transparent);
+  background: color-mix(in srgb, var(--tempo-fg) 5%, transparent);
+}
+.copy-link-embed-box[hidden] {
+  display: none;
+}
+.copy-link-embed-status {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.38;
+  color: var(--tempo-fg);
+  font-variant-numeric: tabular-nums;
+}
+.copy-link-embed-status[data-state='error'] {
+  color: var(--tempo-danger, #ff6b6b);
+}
+.copy-link-embed-status[data-state='ready'] {
+  color: var(--tempo-accent-ink, var(--tempo-accent));
+  font-weight: 600;
+}
 @media (pointer: coarse) {
+  .copy-link-option,
   .settings .extras-btn,
   .settings .preset-chip,
   .settings .cue-pad,

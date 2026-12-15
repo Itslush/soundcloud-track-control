@@ -893,10 +893,12 @@ export const controlsStyle = `
         }
 
         .copy-song-link :is(.check, .warning),
-        .copy-song-link[data-feedback] svg:first-child { display: none; }
+        .copy-song-link[data-feedback='copied'] svg:first-child,
+        .copy-song-link[data-feedback='error'] svg:first-child { display: none; }
         .copy-song-link[data-feedback='copied'] .check,
         .copy-song-link[data-feedback='error'] .warning { display: block; }
 
+        .copy-song-link[aria-expanded='true'],
         .copy-song-link[data-feedback],
         .memory[aria-pressed='true'] {
           color: var(--tempo-accent-ink, var(--tempo-accent));

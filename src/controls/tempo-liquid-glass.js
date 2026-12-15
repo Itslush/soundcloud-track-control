@@ -19,7 +19,8 @@ export const tempoLiquidGlassStyle = `
   /* 4-way optical glass surfaces (scaled live by --tempo-glass-i: 0..2) */
   .settings,
   .tempo-editor:not(.tempo-editor-inline),
-  .tempo-choice-list {
+  .tempo-choice-list,
+  .copy-link-menu {
     background: var(--tempo-glass-bg);
     -webkit-backdrop-filter: blur(calc(8px * var(--tempo-glass-i, 1))) saturate(calc(100% + 45% * var(--tempo-glass-i, 1)));
     backdrop-filter: blur(calc(8px * var(--tempo-glass-i, 1))) saturate(calc(100% + 45% * var(--tempo-glass-i, 1)));
@@ -27,12 +28,12 @@ export const tempoLiquidGlassStyle = `
     box-shadow: var(--tempo-glass-shadow);
     overscroll-behavior: contain;
   }
-  :host([data-tempo-optics='svg']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list) {
+  :host([data-tempo-optics='svg']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, .copy-link-menu) {
     backdrop-filter: url(#tempo-shadow-crystal-panel) blur(calc(6px * var(--tempo-glass-i, 1))) saturate(calc(100% + 45% * var(--tempo-glass-i, 1)));
   }
 
   /* Prism Warp: RGB chromatic dispersion rim + crisp interior */
-  :host([data-tempo-glass='prism']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+  :host([data-tempo-glass='prism']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover], .copy-link-menu) {
     background: color-mix(in srgb, var(--tempo-surface, #202020) 80%, transparent);
     -webkit-backdrop-filter: blur(calc(4px * var(--tempo-glass-i, 1))) saturate(calc(100% + 75% * var(--tempo-glass-i, 1))) contrast(1.04);
     backdrop-filter: blur(calc(4px * var(--tempo-glass-i, 1))) saturate(calc(100% + 75% * var(--tempo-glass-i, 1))) contrast(1.04);
@@ -40,12 +41,12 @@ export const tempoLiquidGlassStyle = `
       inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent),
       0 22px 54px rgb(0 0 0 / 50%);
   }
-  :host([data-tempo-optics='svg'][data-tempo-glass='prism']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+  :host([data-tempo-optics='svg'][data-tempo-glass='prism']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover], .copy-link-menu) {
     backdrop-filter: url(#tempo-shadow-prism-panel) blur(calc(3px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
   }
 
   /* Deep Dome: heavy sculpted frosted core + deep curved lens bend at rim */
-  :host([data-tempo-glass='dome']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+  :host([data-tempo-glass='dome']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover], .copy-link-menu) {
     background: color-mix(in srgb, var(--tempo-surface, #202020) 84%, transparent);
     -webkit-backdrop-filter: blur(calc(22px * var(--tempo-glass-i, 1))) saturate(calc(100% + 60% * var(--tempo-glass-i, 1)));
     backdrop-filter: blur(calc(22px * var(--tempo-glass-i, 1))) saturate(calc(100% + 60% * var(--tempo-glass-i, 1)));
@@ -54,18 +55,18 @@ export const tempoLiquidGlassStyle = `
       inset 0 -1px 0 color-mix(in srgb, #ffffff 8%, transparent),
       0 26px 56px rgb(0 0 0 / 50%);
   }
-  :host([data-tempo-optics='svg'][data-tempo-glass='dome']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+  :host([data-tempo-optics='svg'][data-tempo-glass='dome']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover], .copy-link-menu) {
     backdrop-filter: url(#tempo-shadow-dome-panel) blur(calc(6px * var(--tempo-glass-i, 1))) saturate(calc(100% + 60% * var(--tempo-glass-i, 1)));
   }
 
   /* Frost Veil: measured charles-liquid-glass frost.css satin veil (0 edge warp) */
-  :host([data-tempo-glass='frost']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+  :host([data-tempo-glass='frost']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover], .copy-link-menu) {
     background: color-mix(in srgb, var(--tempo-surface, #202020) 82%, transparent);
     -webkit-backdrop-filter: blur(calc(16px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
     backdrop-filter: blur(calc(16px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
     box-shadow: var(--tempo-glass-shadow);
   }
-  :host([data-tempo-optics='svg'][data-tempo-glass='frost']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover]) {
+  :host([data-tempo-optics='svg'][data-tempo-glass='frost']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover], .copy-link-menu) {
     backdrop-filter: blur(calc(16px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
   }
 
@@ -379,7 +380,8 @@ export const tempoLiquidGlassStyle = `
     #tempo-fader[popover],
     .settings,
     .tempo-editor:not(.tempo-editor-inline),
-    .tempo-choice-list {
+    .tempo-choice-list,
+    .copy-link-menu {
       background: var(--tempo-surface);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -407,7 +409,8 @@ export const tempoLiquidGlassStyle = `
     #tempo-fader[popover],
     .settings,
     .tempo-editor:not(.tempo-editor-inline),
-    .tempo-choice-list {
+    .tempo-choice-list,
+    .copy-link-menu {
       background: Canvas;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;

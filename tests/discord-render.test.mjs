@@ -497,3 +497,105 @@ test('share palette keys are separated, validated and backwards compatible', asy
     900,
   );
 });
+
+test('HTTP shares allow SoundCloud origins and enforce 1 embed per 5 minutes per IP', async (t) => {
+  const id = 'b'.repeat(32);
+  let created = 0;
+  const data = {
+    theme: '151124282038b7a3fffd84bb',
+    state: 'ready',
+    title: 'Track',
+    artist: 'Artist',
+    expires: Date.now() + 5000,
+    code: encodeTempoCode(profile),
+  };
+  const app = createSharesApp({
+    publicOrigin: 'https://render.example',
+    siteUrl: 'https://site.example/',
+    store: {
+      async create() {
+        created++;
+        return { id, ...data };
+      },
+      async read() {
+        return data;
+      },
+    },
+  });
+  await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve));
+  t.after(() => app.close());
+  const origin = `http://127.0.0.1:${app.address().port}/soundcloud-tempo-control/`;
+
+  const preflight = await fetch(origin + 'api/shares', {
+    method: 'OPTIONS',
+    headers: { origin: 'https://soundcloud.com' },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(
+    preflight.headers.get('access-control-allow-origin'),
+    'https://soundcloud.com',
+  );
+
+  // Invalid request does not consume the 5-minute quota.
+  const bad = await fetch(origin + 'api/shares', {
+    method: 'POST',
+    headers: {
+      origin: 'https://soundcloud.com',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ code: data.code }),
+  });
+  assert.equal(bad.status, 400);
+
+  const first = await fetch(origin + 'api/shares', {
+    method: 'POST',
+    headers: {
+      origin: 'https://soundcloud.com',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      code: data.code,
+      publish: true,
+      theme: data.theme,
+    }),
+  });
+  assert.equal(first.status, 200);
+  assert.equal(
+    first.headers.get('access-control-allow-origin'),
+    'https://soundcloud.com',
+  );
+  assert.equal(created, 1);
+
+  const second = await fetch(origin + 'api/shares', {
+    method: 'POST',
+    headers: {
+      origin: 'https://soundcloud.com',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      code: data.code,
+      publish: true,
+      theme: data.theme,
+    }),
+  });
+  assert.equal(second.status, 429);
+  const retryHeader = Number(second.headers.get('retry-after'));
+  assert.ok(retryHeader >= 295 && retryHeader <= 300, String(retryHeader));
+  const payload = await second.json();
+  assert.ok(payload.retryAfter >= 295 && payload.retryAfter <= 300);
+  assert.equal(created, 1);
+});
+
+test('embed budget preserves audio bitrate and compresses video inside 48 MB', async () => {
+  const { planEmbedEncoding, MAX_EMBED_BYTES } = await import(
+    '../server/shares/embed-budget.mjs'
+  );
+  assert.equal(MAX_EMBED_BYTES, 48 * 1024 * 1024);
+  const normal = planEmbedEncoding({ durationSeconds: 180 });
+  assert.equal(normal.audioKbps, 192);
+  assert.equal(normal.fps, 1);
+  const longSet = planEmbedEncoding({ durationSeconds: 1700, isSet: true });
+  assert.ok(longSet.audioKbps >= 128 && longSet.audioKbps <= 192);
+  assert.ok(longSet.fps <= 2);
+  assert.equal(longSet.size, 480);
+});

@@ -1,4 +1,9 @@
 import { cardColors } from './card.mjs';
+import {
+  planEmbedEncoding,
+  fitEmbedToLimit,
+  MAX_EMBED_BYTES,
+} from './embed-budget.mjs';
 import { writeFile, stat, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { createSoundCloud } from '../soundcloud.mjs';
@@ -244,6 +249,7 @@ export async function renderSet(
     '1',
     file('poster.jpg'),
   ]);
+  const plan = planEmbedEncoding({ durationSeconds: duration, isSet: true });
   await convert(
     [
       '-f',
@@ -253,7 +259,7 @@ export async function renderSet(
       '-video_size',
       '640x640',
       '-framerate',
-      '4',
+      String(plan.fps),
       '-i',
       'pipe:0',
       '-f',
@@ -273,25 +279,37 @@ export async function renderSet(
       '-threads',
       '1',
       '-preset',
-      'ultrafast',
+      plan.preset,
       '-crf',
-      '28',
+      String(plan.crf),
+      '-g',
+      String(plan.gop),
+      '-maxrate',
+      `${plan.videoMaxKbps}k`,
+      '-bufsize',
+      `${plan.videoBufKbps}k`,
       '-pix_fmt',
       'yuv420p',
       '-c:a',
       'aac',
       '-b:a',
-      '160k',
+      `${plan.audioKbps}k`,
       '-t',
       String(duration),
       '-movflags',
       '+faststart',
       file('audio.mp4'),
     ],
-    artworkFrames(artwork, timings, set.overlaps, 4, footers),
+    artworkFrames(artwork, timings, set.overlaps, plan.fps, footers),
   );
-  if ((await stat(file('audio.mp4'))).size > 48_000_000)
-    throw new Error('The rendered file exceeds the sharing limit.');
+  await fitEmbedToLimit({
+    inputPath: file('audio.mp4'),
+    tempPath: file('audio.fit.mp4'),
+    durationSeconds: duration,
+    isSet: true,
+    maxBytes: MAX_EMBED_BYTES,
+    runFfmpeg: convert,
+  });
   await writeFile(
     file('result.json'),
     JSON.stringify({

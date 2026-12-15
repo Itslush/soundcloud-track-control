@@ -1,4 +1,5 @@
 import { createTempoExtrasUi } from './tempo-extras-ui.js';
+import { initCopyLinkMenu } from './tempo-copy-link-ui.js';
 import { createSettingsTabs, positionSettingsPanel } from './tempo-settings-tabs.js';
 import { initMixerDock, isMixerVisible, mixerDockHeight, readShowMixer, setMixerVisible } from './tempo-mixer.js';
 import { controlsTemplate } from './tempo-controls-template.js';
@@ -410,29 +411,13 @@ export function createTempoControls({
       if (event.target.matches("input[type='range']"))
         syncTempoRange(event.target);
     });
-    let copyTimer;
-    ui.copySong.addEventListener('click', async () => {
-      const track = actions.currentTrackKey();
-      if (!track) return;
-      const url = 'https://soundcloud.com' + track;
-      const link = services.timeline.shareLink(url);
-      let copied = false;
-      try {
-        await navigator.clipboard.writeText(link);
-        copied = true;
-      } catch {}
-      if (track !== actions.currentTrackKey()) return;
-      const message = copied
-        ? link === url ? 'Song link copied' : 'Song link copied with tempo'
-        : 'Could not copy. Allow clipboard access and try again.';
-      actions.announce(message);
-      ui.copySong.title = message;
-      ui.copySong.dataset.feedback = copied ? 'copied' : 'error';
-      clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => {
-        delete ui.copySong.dataset.feedback;
-        ui.copySong.title = 'Copy song link';
-      }, 1600);
+    ui.copyLinkMenu = initCopyLinkMenu({
+      root,
+      playback,
+      services,
+      actions,
+      website,
+      onOpen: () => closeSettings(false),
     });
     ui.copyToggle.checked = actions.copyLinksEnabled();
     ui.copyToggle.addEventListener('change', () => {
@@ -823,6 +808,7 @@ export function createTempoControls({
   }
 
   function openSettings(trigger = ui.memory) {
+    ui.copyLinkMenu?.close(false);
     ui.settingsTrigger = trigger;
     ui.settings.hidden = false;
     ui.memory.setAttribute('aria-expanded', 'true');
@@ -942,6 +928,8 @@ export function createTempoControls({
     const memState = playback.storageFailure ? 'error' : state;
     const noTrack = !playback.trackKey;
     if (ui.copySong.disabled !== noTrack) ui.copySong.disabled = noTrack;
+    if (noTrack) ui.copyLinkMenu?.close(false);
+    else ui.copyLinkMenu?.syncIfOpen();
     if (ui.memory.dataset.state !== memState) ui.memory.dataset.state = memState;
     setAttr(ui.memory, 'aria-pressed', String(playback.savedRate !== null));
     let label = noTrack

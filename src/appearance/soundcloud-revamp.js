@@ -2,7 +2,7 @@ import { buildAccountCss } from './account-style.js';
 import { buildTrackDetailCss } from './track-detail-style.js';
 import { buildPlaylistCss } from './playlist-style.js';
 import { buildTrackViewsCss } from './track-views-style.js';
-import { lightThemeSelector } from './soundcloud-themes.js';
+import { expandRightmostIs } from './css-expand.js';
 import { buildRevampDockCss } from './soundcloud-revamp-dock.js';
 import { buildRevampPagesCss } from './soundcloud-revamp-pages.js';
 import { buildRevampIconsCss } from './soundcloud-revamp-icons.js';
@@ -12,9 +12,9 @@ import { buildRevampExtrasCss } from './soundcloud-revamp-extras.js';
 export function buildRevampCss(inFrame = false) {
   const ui = 'html[data-tempo-ui="modern"]';
   const host = `${ui}:not([data-tempo-embedded="true"])`;
-  const lightUi = `${lightThemeSelector('data-tempo-appearance')}[data-tempo-ui="modern"]`;
+  const lightUi = 'html[data-tempo-light-theme="true"][data-tempo-ui="modern"]';
 
-  return `
+  return expandRightmostIs(`
     @media (forced-colors: none) {
       /* 1. Studio Matte Design System + Selective Optical Liquid Glass (Dock & Popovers only) */
       ${ui} {
@@ -198,14 +198,14 @@ export function buildRevampCss(inFrame = false) {
         width: 0 !important;
         height: 0 !important;
       }
-      ${ui} ::selection {
+      ${ui} body::selection {
         background: color-mix(in srgb, var(--tempo-revamp-accent) 30%, transparent);
         color: var(--tempo-revamp-ink);
       }
       ${ui} :is(input, textarea) { caret-color: var(--tempo-revamp-accent); }
-      ${ui} :not(body)::-webkit-scrollbar { width: 6px; height: 6px; }
-      ${ui} :not(body)::-webkit-scrollbar-track { background: transparent; }
-      ${ui} :not(body)::-webkit-scrollbar-thumb {
+      ${ui} :is(.header, .dropdownContent__main, .inbox__listWrapper, .queue__scrollable, .searchOptions__scrollable, .autocomplete, .modal__modal, .dialog)::-webkit-scrollbar { width: 6px; height: 6px; }
+      ${ui} :is(.header, .dropdownContent__main, .inbox__listWrapper, .queue__scrollable, .searchOptions__scrollable, .autocomplete, .modal__modal, .dialog)::-webkit-scrollbar-track { background: transparent; }
+      ${ui} :is(.header, .dropdownContent__main, .inbox__listWrapper, .queue__scrollable, .searchOptions__scrollable, .autocomplete, .modal__modal, .dialog)::-webkit-scrollbar-thumb {
         background: color-mix(in srgb, var(--tempo-revamp-ink) 18%, transparent);
         border-radius: 999px;
       }
@@ -377,7 +377,7 @@ export function buildRevampCss(inFrame = false) {
           font-size: 13.5px !important;
           font-weight: 600 !important;
           color: var(--tempo-revamp-muted) !important;
-          transition: background-color 140ms var(--tempo-revamp-ease), color 140ms var(--tempo-revamp-ease), transform 110ms var(--tempo-revamp-ease);
+          transition: transform 110ms var(--tempo-revamp-ease);
         }
         @media (hover: hover) {
           ${host} .header__left .header__navMenu > li > a:hover {
@@ -421,7 +421,6 @@ export function buildRevampCss(inFrame = false) {
           color: var(--tempo-revamp-ink) !important;
           font-size: 13px !important;
           box-sizing: border-box !important;
-          transition: background-color 150ms var(--tempo-revamp-ease), border-color 150ms var(--tempo-revamp-ease), box-shadow 150ms var(--tempo-revamp-ease);
         }
         ${lightUi} .headerSearch__input {
           border-color: color-mix(in srgb, var(--tempo-revamp-ink) 16%, transparent) !important;
@@ -483,7 +482,6 @@ export function buildRevampCss(inFrame = false) {
           font-weight: 500;
           color: var(--tempo-revamp-muted);
           text-decoration: none;
-          transition: background-color 140ms var(--tempo-revamp-ease), color 140ms var(--tempo-revamp-ease);
         }
         @media (hover: hover) {
           ${host} .tempo-rail-library__link:hover {
@@ -540,7 +538,6 @@ export function buildRevampCss(inFrame = false) {
           font-weight: 500 !important;
           line-height: 1.2 !important;
           text-align: left !important;
-          transition: background-color 140ms var(--tempo-revamp-ease), color 140ms var(--tempo-revamp-ease), border-color 140ms var(--tempo-revamp-ease);
         }
         ${host} .header__right :is(.uploadButton, .header__upload > a) {
           background: var(--tempo-btn-bg) !important;
@@ -708,5 +705,5 @@ export function buildRevampCss(inFrame = false) {
       ${buildPlaylistCss(host)}
       ${buildTrackViewsCss(host)}
     }
-  `;
+  `);
 }

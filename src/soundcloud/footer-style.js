@@ -83,7 +83,9 @@ export function installFooterStyle() {
       height: auto;
       container: tempo-caption / inline-size;
     }
-    .soundcloud-tempo-footer .playbackSoundBadge__titleContextContainer:has(.soundcloud-tempo-pitch-notice:not([hidden])) :is(.playbackSoundBadge__lightLink, .playbackSoundBadge__title, .playbackSoundBadge__titleLink) {
+    .soundcloud-tempo-footer .playbackSoundBadge__titleContextContainer:has(.soundcloud-tempo-pitch-notice:not([hidden])) .playbackSoundBadge__lightLink,
+    .soundcloud-tempo-footer .playbackSoundBadge__titleContextContainer:has(.soundcloud-tempo-pitch-notice:not([hidden])) .playbackSoundBadge__title,
+    .soundcloud-tempo-footer .playbackSoundBadge__titleContextContainer:has(.soundcloud-tempo-pitch-notice:not([hidden])) .playbackSoundBadge__titleLink {
       height: 15px;
       line-height: 15px;
       white-space: nowrap;
@@ -105,12 +107,14 @@ export function installFooterStyle() {
         mask-image: none;
         opacity: var(--tempo-artwork-progress);
       }
-      .playControls[data-tempo-mixer-active="true"] :is(.playbackTimeline__progressWrapper, .playbackSoundBadge__avatar) {
+      .playControls[data-tempo-mixer-active="true"] .playbackTimeline__progressWrapper,
+      .playControls[data-tempo-mixer-active="true"] .playbackSoundBadge__avatar {
         transition: none;
       }
     }
 
-    .playControls[data-tempo-mixer-active="true"] :is(.playbackTimeline__progressWrapper, .playbackSoundBadge__avatar) {
+    .playControls[data-tempo-mixer-active="true"] .playbackTimeline__progressWrapper,
+    .playControls[data-tempo-mixer-active="true"] .playbackSoundBadge__avatar {
       opacity: 0.6;
       filter: saturate(0.2);
       transition: opacity 120ms ease, filter 120ms ease;

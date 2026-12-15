@@ -743,13 +743,13 @@ export function buildAppearanceStylesheet(attribute) {
             scrollbar-color: var(--tempo-page-line) var(--tempo-page-ground);
           }
           & body { isolation: isolate; }
-          .soundcloud-tempo-starfield { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+          .soundcloud-tempo-starfield { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; contain: strict; }
           .soundcloud-tempo-stars { position: absolute; inset: -32px; background-image: url("data:image/svg+xml,${encodeSvg(stars)}"); background-size: 960px 840px; background-repeat: repeat; background-position: 32px 32px; transform: translate3d(0,0,0); }
           .soundcloud-tempo-stars--distant { background-image: url("data:image/svg+xml,${encodeSvg(distantStars)}"); }
           .l-container { background-color: transparent; }
-          :is(.header,.header__inner,.playControls,.playControls__inner,.playControls__bg) { background-color: var(--tempo-page-surface) !important; border-color: var(--tempo-page-line); color: var(--tempo-page-ink); }
+          .header,.header__inner,.playControls,.playControls__inner,.playControls__bg { background-color: var(--tempo-page-surface) !important; border-color: var(--tempo-page-line); color: var(--tempo-page-ink); }
           .playControls { --button-secondary-background-color: var(--tempo-page-surface); --button-secondary-disabled-background-color: var(--tempo-page-surface); --button-secondary-active-background-color: var(--tempo-page-surface); --button-secondary-loading-background-color: var(--tempo-page-surface); }
-          :is(.playbackSoundBadge__titleLink,.playbackTimeline__timePassed,.playbackTimeline__duration,.volume__button) { color: var(--tempo-page-ink); }
+          .playbackSoundBadge__titleLink,.playbackTimeline__timePassed,.playbackTimeline__duration,.volume__button { color: var(--tempo-page-ink); }
           .playbackSoundBadge__lightLink { color: var(--tempo-page-muted); opacity: 1 !important; }
           .playbackTimeline__progressBar { background-color: var(--tempo-page-accent) !important; }
           .playbackTimeline__progressBackground { background-color: var(--tempo-page-line); }

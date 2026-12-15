@@ -70,7 +70,7 @@ const style = `
 .touch-adjustments input[type=range]::-moz-range-thumb { width:20px; height:20px; }
 .touch-tools { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; }
 :host([data-touch-player]) .settings,:host([data-touch-player]) .tempo-editor,:host([data-touch-player]) #tempo-fader[popover] { left:var(--touch-left) !important; top:var(--touch-top) !important; bottom:auto !important; width:var(--touch-width) !important; max-width:none !important; max-height:var(--touch-panel-height) !important; transform:scale(var(--touch-inverse)) !important; transform-origin:0 0 !important; font-size:16px !important; margin:0 !important; }
-:host([data-touch-player]) .settings button,:host([data-touch-player]) .settings input:not([type=checkbox],[type=radio]),:host([data-touch-player]) .tempo-editor button,:host([data-touch-player]) .tempo-editor input:not([type=checkbox],[type=radio]) { min-height:44px; }
+:host([data-touch-player]) .settings button,:host([data-touch-player]) .settings input:not([type=checkbox],[type=radio]),:host([data-touch-player]) .tempo-editor button,:host([data-touch-player]) .tempo-editor input:not([type=checkbox],[type=radio]),:host([data-touch-player]) .copy-link-menu button { min-height:44px; }
 :host([data-touch-player]) .settings header,:host([data-touch-player]) .settings-actions { flex-wrap:wrap; }
 :host([data-touch-player]) .editor-fields { grid-template-columns:1fr; }
 :host([data-touch-player]) .pitch-bounds { grid-template-columns:1fr; }

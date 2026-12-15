@@ -89,7 +89,8 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         padding: 0 !important;
       }
       ${host} .mixedModularHome__item:empty,
-      ${host} .mixedModularHome__item:not(:has(.mixedSelectionModule, .selectionModule, .velvetCakeModule, .latestUploadContainer, .homeSduiEmbed, .playableTile)) {
+      ${host} .mixedModularHome__item:has(> div:only-child:empty),
+      ${host} .mixedModularHome__item:has(> div:only-child > div:only-child:empty) {
         display: none !important;
       }
       ${host} :is(.mixedSelectionModule, .selectionModule) {
@@ -101,6 +102,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         border-radius: var(--tempo-r-lg) !important;
         background: var(--tempo-card-bg) !important;
         box-shadow: none !important;
+        contain: layout style;
       }
       ${host} :is(.mixedSelectionModule__titleText, .selectionModule__titleText) {
         font-size: 1.1875rem !important;
@@ -126,6 +128,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         padding: 0 14px 0 0 !important;
         margin: 0 !important;
         box-sizing: border-box !important;
+        contain: layout style;
       }
       @media (min-width: 1520px) {
         ${host} :is(.mixedSelectionModule, .selectionModule) .tileGallery__sliderPanelSlide {
@@ -346,7 +349,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         background: transparent !important;
         border: 1px solid transparent !important;
         box-shadow: none !important;
-        transition: background-color 150ms var(--tempo-revamp-ease), border-color 150ms var(--tempo-revamp-ease);
+        contain: layout style;
       }
       @media (hover: hover) {
         ${host} .playableTile:hover {
@@ -388,7 +391,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         border-radius: var(--tempo-r-md) !important;
         border: 1px solid transparent !important;
         background: transparent !important;
-        transition: background-color 150ms var(--tempo-revamp-ease), border-color 150ms var(--tempo-revamp-ease);
+        contain: layout style;
       }
       @media (hover: hover) {
         ${host} .userBadgeListItem:hover {
@@ -793,7 +796,6 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         background: var(--tempo-card-bg) !important;
         border: 1px solid var(--tempo-revamp-hairline) !important;
         box-shadow: none !important;
-        transition: border-color 140ms var(--tempo-revamp-ease), background-color 140ms var(--tempo-revamp-ease);
       }
       @media (hover: hover) {
         ${host} .soundList__item:has(.sound, .playlist, .activity, .userStreamItem, .soundBadge):hover,
@@ -826,7 +828,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
       ${host} .visualSound__wrapper .sc-tag { background: rgb(0 0 0 / 56%) !important; color: #ffffff !important; border-color: rgb(255 255 255 / 22%) !important; }
 
       /* Playlist track rows (subtle fill for active row — zero banned side stripe) */
-      ${host} :is(.trackList__item, .compactTrackList__item) { border-radius: var(--tempo-r-sm) !important; border-bottom: 0 !important; margin-bottom: 2px; transition: background-color 120ms var(--tempo-revamp-ease); }
+      ${host} :is(.trackList__item, .compactTrackList__item) { border-radius: var(--tempo-r-sm) !important; border-bottom: 0 !important; margin-bottom: 2px; contain: layout style; }
       @media (hover: hover) {
         ${host} :is(.trackList__item:hover, .compactTrackList__item:hover) { background: var(--tempo-btn-bg) !important; }
       }
@@ -874,7 +876,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
       ${host} .artistShortcutTile__username { font-size: 11.5px !important; color: var(--tempo-revamp-muted) !important; }
       ${host} .commentForm { border-radius: var(--tempo-r-md) !important; padding: 8px 10px !important; background: var(--tempo-card-bg) !important; border: 1px solid var(--tempo-revamp-hairline) !important; box-shadow: none !important; }
       ${host} .commentForm__input { border-radius: var(--tempo-r-sm) !important; border: 1px solid var(--tempo-revamp-border-input) !important; background: var(--tempo-input-bg) !important; box-shadow: none !important; padding-inline: 12px !important; }
-      ${host} .commentItem { padding: 10px 12px !important; border-radius: var(--tempo-r-sm) !important; transition: background-color 120ms var(--tempo-revamp-ease); }
+      ${host} .commentItem { padding: 10px 12px !important; border-radius: var(--tempo-r-sm) !important; }
       @media (hover: hover) {
         ${host} .commentItem:hover { background: var(--tempo-btn-bg); }
       }
@@ -887,7 +889,7 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         border: 1px solid var(--tempo-revamp-hairline-strong) !important;
         box-shadow: none !important;
         font-weight: 600 !important;
-        transition: background-color 140ms var(--tempo-revamp-ease), border-color 140ms var(--tempo-revamp-ease), transform 110ms var(--tempo-revamp-ease);
+        transition: transform 110ms var(--tempo-revamp-ease);
       }
       ${host} .sc-button:is(.sc-button-cta, .sc-button-primary, .signupButton, .sc-button-follow:not(.sc-button-selected)):not(.sc-button-play, .playbackSoundBadge__follow) {
         background: var(--tempo-revamp-accent) !important;

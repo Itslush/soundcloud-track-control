@@ -94,7 +94,7 @@ export function controlsTemplate({
           aria-controls="tempo-settings"
           aria-expanded="false"
           >${memoryButtonSvg()}</button>
-        <button class="copy-song-link" type="button" aria-label="Copy song link" title="Copy song link">
+        <button class="copy-song-link" type="button" aria-label="Copy song link" title="Copy song link" aria-haspopup="menu" aria-controls="copy-link-menu" aria-expanded="false">
           ${iconMarkup(LUCIDE.Link2)}
           ${iconMarkup(LUCIDE.Check, { cls: 'check' })}
           ${iconMarkup(LUCIDE.TriangleAlert, { cls: 'warning' })}
@@ -117,6 +117,59 @@ export function controlsTemplate({
           aria-live="polite"
           aria-atomic="true"
         ></span>
+      </div>
+      <div
+        id="copy-link-menu"
+        class="copy-link-menu"
+        role="menu"
+        popover="manual"
+        aria-label="Copy song link options"
+        hidden
+      >
+        <div class="copy-link-head">
+          <strong class="copy-link-title">Copy song link</strong>
+          <span class="copy-link-badge" id="copy-link-badge">1× · 0 st</span>
+        </div>
+        <button
+          id="copy-link-tempo"
+          class="copy-link-option copy-link-option-primary"
+          type="button"
+          role="menuitem"
+        >
+          <span class="copy-link-option-label">With tempo &amp; pitch</span>
+          <span class="copy-link-option-sub" id="copy-link-tempo-sub">Site link with current speed &amp; pitch</span>
+        </button>
+        <button
+          id="copy-link-embed"
+          class="copy-link-option copy-link-option-embed"
+          type="button"
+          role="menuitem"
+        >
+          <span class="copy-link-option-label" id="copy-link-embed-label">Render Discord embed</span>
+          <span class="copy-link-option-sub" id="copy-link-embed-sub">Render playable MP4 embed here (1 / 5 min)</span>
+        </button>
+        <div id="copy-link-embed-box" class="copy-link-embed-box" hidden>
+          <p id="copy-link-embed-status" class="copy-link-embed-status" role="status"></p>
+          <button
+            id="copy-link-embed-copy"
+            class="copy-link-option copy-link-option-primary"
+            type="button"
+            role="menuitem"
+            hidden
+          >
+            <span class="copy-link-option-label">Copy rendered Discord link</span>
+            <span class="copy-link-option-sub" id="copy-link-embed-url"></span>
+          </button>
+        </div>
+        <button
+          id="copy-link-default"
+          class="copy-link-option"
+          type="button"
+          role="menuitem"
+        >
+          <span class="copy-link-option-label">Without modifications</span>
+          <span class="copy-link-option-sub">Original SoundCloud URL only</span>
+        </button>
       </div>
       <section
         id="tempo-settings"

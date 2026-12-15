@@ -95,6 +95,7 @@ async function buildScript(
     define: {
       __TEMPO_VERSION__: JSON.stringify(version),
       __TEMPO_WEBSITE__: JSON.stringify(config.siteUrl),
+      __TEMPO_SHARE_API__: JSON.stringify(config.shareApiUrl || ''),
     },
     sourcemap: 'external',
     sourcesContent: true,

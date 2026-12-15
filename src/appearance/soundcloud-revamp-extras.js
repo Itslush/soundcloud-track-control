@@ -53,15 +53,14 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
         background:
           linear-gradient(
             138deg,
-            color-mix(in srgb, var(--tempo-revamp-accent) 18%, rgb(255 255 255 / 22%)) 0%,
-            transparent 42%,
-            color-mix(in srgb, var(--tempo-theme-accent2, var(--tempo-revamp-accent)) 18%, transparent) 100%
+            color-mix(in srgb, var(--tempo-revamp-accent) 16%, rgb(255 255 255 / 20%)) 0%,
+            rgb(255 255 255 / 4%) 28%,
+            transparent 46%,
+            color-mix(in srgb, var(--tempo-theme-accent2, var(--tempo-revamp-accent)) 14%, transparent) 100%
           );
         box-shadow:
-          inset 0 0 0 1px color-mix(in srgb, var(--tempo-revamp-accent) 44%, rgb(255 255 255 / 26%)),
-          inset 0 1px 0 rgb(255 255 255 / 42%);
-        mix-blend-mode: screen;
-        opacity: 0.78;
+          inset 0 0 0 1px color-mix(in srgb, var(--tempo-revamp-accent) 42%, rgb(255 255 255 / 24%)),
+          inset 0 1px 0 rgb(255 255 255 / 38%);
       }
       ${lightUi}[data-tempo-artwork-glass="true"] :is(
         .playableTile__artwork,
@@ -71,8 +70,14 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
         .fullHero__artwork,
         .playbackSoundBadge__avatar
       )::after {
-        mix-blend-mode: soft-light;
-        opacity: 0.65;
+        background:
+          linear-gradient(
+            138deg,
+            rgb(255 255 255 / 34%) 0%,
+            rgb(255 255 255 / 6%) 32%,
+            transparent 50%,
+            color-mix(in srgb, var(--tempo-revamp-accent) 12%, transparent) 100%
+          );
         box-shadow:
           inset 0 1px 0 rgb(255 255 255 / 78%),
           inset 0 -1px 0 color-mix(in srgb, var(--tempo-revamp-accent) 24%, transparent);
@@ -167,7 +172,7 @@ export function buildRevampExtrasCss(ui, lightUi, host) {
           inset 0 1px 0 var(--tempo-revamp-rim),
           0 28px 80px rgb(0 0 0 / 62%),
           0 0 0 1px var(--tempo-revamp-hairline-strong) !important;
-        animation: tempo-popover-center-in 180ms var(--tempo-ease-out) both !important;
+        animation: tempo-popover-center-in 180ms var(--tempo-ease-out) backwards !important;
       }
       ${host} .dropdownMenu:has(.dropdownContent__container) .dropdownContent,
       ${host} .dropdownMenu:has(.notifications, .conversations) .dropdownContent {

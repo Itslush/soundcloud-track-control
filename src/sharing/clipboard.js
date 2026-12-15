@@ -1,7 +1,24 @@
+let rawWriteText = null;
+
+export async function writeRawClipboardText(text) {
+  try {
+    if (typeof rawWriteText === 'function') {
+      await rawWriteText(text);
+      return true;
+    }
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
 export function installClipboardSharing({ copyLinksEnabled, shareLink }) {
   let contextLink = null;
   if (navigator.clipboard?.writeText) {
     const writeText = navigator.clipboard.writeText.bind(navigator.clipboard);
+    rawWriteText = writeText;
     try {
       navigator.clipboard.writeText = (text) => writeText(shareLink(text));
     } catch {}

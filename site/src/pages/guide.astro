@@ -138,12 +138,14 @@ import { installUrl, rpcPluginUrl, route } from '../lib/release';
     </section>
     <section id="sharing">
       <h2>Share tempo settings</h2><p>
-        Use Copy song link in the player for the current song. To share your
-        edit, open the tempo editor and choose Copy link. It includes the track,
-        tempo points, pitch points, fades and pitch mode. The link opens a
-        player with those settings, so the recipient can listen without the
-        plugin when the full track is available. Installation is optional for
-        listening on SoundCloud itself.
+        Click Copy song link in the player to copy the plain SoundCloud URL,
+        copy a link with your active tempo and pitch, or render a playable
+        Discord embed right inside the player without leaving SoundCloud. To
+        share a full automation curve, open the tempo editor and choose Copy
+        link. It includes the track, tempo points, pitch points, fades and pitch
+        mode. The link opens a player with those settings, so the recipient can
+        listen without the plugin when the full track is available. Installation
+        is optional for listening on SoundCloud itself.
       </p><p>
         For everyday sharing, enable "Include tempo in copied links" in
         settings. Then copying the current, loaded track's full SoundCloud link
@@ -158,17 +160,18 @@ import { installUrl, rpcPluginUrl, route } from '../lib/release';
     <section id="discord">
       <h2>Share a playable preview</h2>
       <p>
-        When you have permission to publish the audio, open the shared player or <a
-          href={route('set/')}>build a set</a
-        > of 2 to 10 tracks. Choose the Discord option and wait for the public link.
-        The preview uses the website colors you chose at creation and expires after
-        seven days.
+        When you have permission to publish the audio, render a Discord embed
+        directly from Copy song link in SoundCloud, from the shared player, or
+        by <a href={route('set/')}>building a set</a> of 2 to 10 tracks. The preview
+        matches your active theme colors, expires after seven days, and is limited
+        to one render every five minutes.
       </p>
       <p>
         Allow up to 15 minutes of original audio in total and 30 minutes after
-        tempo changes. The video must fit within 48 MB. Longer tracks or private
-        edits can still use a regular settings link when the recipient has
-        access to the track.
+        tempo changes. Video compresses automatically to fit inside Discord's 48
+        MB limit without cutting audio quality. Longer tracks or private edits
+        can still use a regular settings link when the recipient has access to
+        the track.
       </p>
     </section>
     <section id="limits">

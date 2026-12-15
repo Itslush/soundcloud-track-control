@@ -293,57 +293,49 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         to { opacity: 1; }
       }
 
-      /* One-shot container entrances (never animate items inside menus/dropdowns) */
-      ${host} .playControls.m-visible { animation: tempo-dock-in 260ms var(--tempo-ease-drawer) both; }
-      ${host} .queue { transform-origin: bottom right; animation: tempo-queue-in 220ms var(--tempo-ease-drawer) both; }
+      /* One-shot container entrances (use backwards—never forwards/both—so finished animations never pin a Backdrop Root or zombie compositor layer) */
+      ${host} .playControls.m-visible { animation: tempo-dock-in 260ms var(--tempo-ease-drawer) backwards; }
+      ${host} .queue { transform-origin: bottom right; animation: tempo-queue-in 220ms var(--tempo-ease-drawer) backwards; }
       ${host} :is(.dropdownContent, .moreActions, .headerMenu, .linkMenu, .autocomplete) {
         transform-origin: top left;
-        animation: tempo-popover-in 170ms var(--tempo-ease-out) both;
+        animation: tempo-popover-in 170ms var(--tempo-ease-out) backwards;
       }
       ${host} .volume.expanded .volume__sliderWrapper {
         transform-origin: bottom center;
-        animation: tempo-popover-in 170ms var(--tempo-ease-out) both;
+        animation: tempo-popover-in 170ms var(--tempo-ease-out) backwards;
       }
       ${host} :is(.modal__modal, .dialog) {
         transform-origin: center;
-        animation: tempo-modal-in 210ms var(--tempo-ease-out) both;
+        animation: tempo-modal-in 210ms var(--tempo-ease-out) backwards;
       }
 
       /* Page Hero lead + subtle support overlap (<= 280ms total, never blocks interaction) */
       ${host} :is(.fullListenHero, .systemPlaylistHero, .profileHeader),
       ${ui}[data-tempo-embedded="true"]:not([data-tempo-widget="true"]) section[aria-label="Track header"] {
-        animation: tempo-rise-in 260ms var(--tempo-ease-out) both;
+        animation: tempo-rise-in 260ms var(--tempo-ease-out) backwards;
       }
       ${host} :is(.fullHero__artwork, .profileHeaderInfo) {
-        animation: tempo-rise-in 220ms var(--tempo-ease-out) 50ms both;
+        animation: tempo-rise-in 220ms var(--tempo-ease-out) 50ms backwards;
       }
 
       /* Non-uniform shrinking-gap wave on first 4 Home shelves (<= 290ms total) */
-      ${host} .mixedModularHome__item { animation: tempo-rise-in 230ms var(--tempo-ease-out) both; }
+      ${host} .mixedModularHome__item { animation: tempo-rise-in 230ms var(--tempo-ease-out) backwards; }
       ${host} .mixedModularHome__item:nth-child(2) { animation-delay: 45ms; }
       ${host} .mixedModularHome__item:nth-child(3) { animation-delay: 80ms; }
       ${host} .mixedModularHome__item:nth-child(4) { animation-delay: 105ms; }
       ${host} .mixedModularHome__item:nth-child(n+5) { animation-delay: 105ms; }
 
-      /* Pointer-gated artwork micro-zoom & floating Play reveal (composite-only) */
-      ${host} :is(.playableTile__artwork, .userBadgeListItem__artwork) :is(.image__full, .sc-artwork, img) {
-        transition: transform 240ms var(--tempo-ease-out);
-      }
-      ${host} .playableTile__playButton {
-        transition: transform 180ms var(--tempo-ease-out), opacity 160ms var(--tempo-ease-out);
-      }
+      /* Pointer-gated tactile micro-motion on compact controls (skip dense grid artwork & tile play-button transitions to prevent nested GPU layer thrashing) */
       ${host} .playbackTimeline__progressHandle {
         transition: transform 160ms var(--tempo-ease-out), opacity 150ms var(--tempo-ease-out);
       }
       @media (hover: hover) and (pointer: fine) {
-        ${host} .playableTile:hover .playableTile__artwork :is(.image__full, .sc-artwork, img) { transform: scale(1.035); }
-        ${host} .userBadgeListItem:hover .userBadgeListItem__artwork :is(.image__full, .sc-artwork, img) { transform: scale(1.04); }
-        ${host} .artistShortcutTile:hover .artistShortcutTile__avatar { transform: scale(1.06); }
+        ${host}:not([data-tempo-avatar-color="true"]) .artistShortcutTile:hover .artistShortcutTile__avatar { transform: scale(1.06); }
         ${host} .tileGallery__sliderButton:hover { transform: scale(1.07); }
         ${host} .playbackTimeline__progressWrapper:hover .playbackTimeline__progressHandle { transform: scale(1.15); }
       }
       ${host} .tileGallery__sliderButton {
-        transition: transform 160ms var(--tempo-ease-out), background-color 140ms var(--tempo-ease-out), border-color 140ms var(--tempo-ease-out);
+        transition: transform 160ms var(--tempo-ease-out);
       }
       ${host} .tileGallery__sliderButton:not(:disabled):active { transform: scale(0.94); }
       ${host} :is(.g-tabs-link, .tempo-rail-library__link, .inboxItem, .artistShortcutTile):not(:disabled):active { transform: scale(0.97); }
@@ -361,7 +353,7 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
           animation-duration: 140ms !important;
           animation-delay: 0ms !important;
         }
-        ${host} :is(.playableTile:hover, .userBadgeListItem:hover, .artistShortcutTile:hover, .soundList__item:hover) :is(.image__full, .sc-artwork, img, .artistShortcutTile__avatar) {
+        ${host} .artistShortcutTile:hover .artistShortcutTile__avatar {
           transform: none !important;
         }
       }

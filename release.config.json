@@ -1,5 +1,6 @@
 {
   "siteUrl": "https://itslush.github.io/soundcloud-track-control/",
+  "shareApiUrl": "https://tempo.88-96-45-138.sslip.io/soundcloud-tempo-control/",
   "paypalUrl": "",
   "repositoryUrl": "https://github.com/Itslush/soundcloud-track-control"
 }

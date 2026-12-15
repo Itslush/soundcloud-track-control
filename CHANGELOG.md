@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.4
+
+- Clicking Copy song link in the player opens a menu to copy the plain SoundCloud URL, copy a link with your active tempo and pitch, or render a theme-synced Discord MP4 embed right inside the player without leaving SoundCloud.
+- Discord embeds keep audio fidelity intact while compressing video to stay under Discord's 48 MB limit, with a 1-embed-per-5-minutes rate limit and live cooldown countdown.
+- Fixed Experimental UI dock and popover entrance animations (`backwards` fill-mode) so Clear Crystal, Prism Warp, Deep Dome and Frost Veil glass presets render behind the floating player dock instead of losing blur after entrance.
+- Fixed Theme artwork grading when a track thumbnail reuses an artist avatar URL, and clamped SVG grade filter bounds to reduce GPU work.
+- Cut SoundCloud hover and scroll hitches by removing `:has(svg)` icon rules, bucketing universal `:is()` revamp selectors, dropping per-tile hover scale and paint transitions, adding layout containment on track lists, and switching WebGL `powerPreference` to default.
+- Updated the `soundcloud-rpc` desktop plugin (`soundcloud_tempo_control.js`) to v1.4.4.
+
 ## 1.4.3.5
 
 - Choose Use SoundCloud colors under Appearance on the website to import your saved background, surface and two accent colors. Choose another theme to switch back.

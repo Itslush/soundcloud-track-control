@@ -9,6 +9,11 @@ import { renderPcm, SAMPLE_RATE, MAX_SOURCE_SECONDS } from './audio.mjs';
 import { downloadMedia } from './download.mjs';
 import { renderSet } from './set-worker.mjs';
 import { renderCard } from './card.mjs';
+import {
+  planEmbedEncoding,
+  fitEmbedToLimit,
+  MAX_EMBED_BYTES,
+} from './embed-budget.mjs';
 
 const ffmpeg = process.env.FFMPEG_PATH || 'ffmpeg';
 export function runFfmpeg(args, input) {
@@ -103,11 +108,12 @@ export async function render(directory, resolve = createSoundCloud().resolve) {
     profile,
   );
   await renderCard(file, profile, track, duration, runFfmpeg);
+  const plan = planEmbedEncoding({ durationSeconds: duration, isSet: false });
   await runFfmpeg([
     '-loop',
     '1',
     '-framerate',
-    '1',
+    String(plan.fps),
     '-i',
     file('poster.jpg'),
     '-f',
@@ -127,23 +133,37 @@ export async function render(directory, resolve = createSoundCloud().resolve) {
     '-threads',
     '1',
     '-preset',
-    'ultrafast',
+    plan.preset,
     '-tune',
     'stillimage',
+    '-crf',
+    String(plan.crf),
+    '-g',
+    String(plan.gop),
+    '-maxrate',
+    `${plan.videoMaxKbps}k`,
+    '-bufsize',
+    `${plan.videoBufKbps}k`,
     '-pix_fmt',
     'yuv420p',
     '-c:a',
     'aac',
     '-b:a',
-    '160k',
+    `${plan.audioKbps}k`,
     '-t',
     String(duration),
     '-movflags',
     '+faststart',
     file('audio.mp4'),
   ]);
-  if ((await stat(file('audio.mp4'))).size > 48_000_000)
-    throw new Error('The rendered file exceeds the sharing limit.');
+  await fitEmbedToLimit({
+    inputPath: file('audio.mp4'),
+    tempPath: file('audio.fit.mp4'),
+    durationSeconds: duration,
+    isSet: false,
+    maxBytes: MAX_EMBED_BYTES,
+    runFfmpeg,
+  });
   await writeFile(
     file('result.json'),
     JSON.stringify({ title: track.title, artist: track.artist, duration }),

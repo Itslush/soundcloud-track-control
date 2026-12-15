@@ -18,6 +18,10 @@ function httpsUrl(value, name) {
 
 function validateConfig(input, release = false) {
   const siteUrl = httpsUrl(input.siteUrl, 'siteUrl');
+  const shareApiUrl =
+    input.shareApiUrl === undefined
+      ? ''
+      : httpsUrl(input.shareApiUrl, 'shareApiUrl');
   const paypalUrl = httpsUrl(input.paypalUrl, 'paypalUrl');
   const repositoryUrl = httpsUrl(input.repositoryUrl, 'repositoryUrl');
   if (release && !siteUrl)
@@ -27,6 +31,11 @@ function validateConfig(input, release = false) {
   if (siteUrl && (new URL(siteUrl).hash || new URL(siteUrl).search)) {
     throw new Error(
       'siteUrl must be the website root, without a query or fragment',
+    );
+  }
+  if (shareApiUrl && (new URL(shareApiUrl).hash || new URL(shareApiUrl).search)) {
+    throw new Error(
+      'shareApiUrl must be an API root URL without a query or fragment',
     );
   }
   if (
@@ -39,6 +48,7 @@ function validateConfig(input, release = false) {
   }
   return {
     siteUrl: siteUrl ? siteUrl.replace(/\/?$/, '/') : '',
+    shareApiUrl: shareApiUrl ? shareApiUrl.replace(/\/?$/, '/') : '',
     paypalUrl,
     repositoryUrl,
   };

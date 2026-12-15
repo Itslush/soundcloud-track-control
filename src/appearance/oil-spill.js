@@ -363,7 +363,7 @@ function createGlRenderer(canvas) {
     antialias: false,
     depth: false,
     stencil: false,
-    powerPreference: 'high-performance',
+    powerPreference: 'default',
     preserveDrawingBuffer: false,
   };
   const webgl2 = canvas.getContext('webgl2', opts);
