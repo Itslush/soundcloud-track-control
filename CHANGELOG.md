@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.5
+
+- Added pitch engine quality options under Audio: quality, tonality limit, formant shift and base, peak mode and WAV bit depth.
+- Wider pitch range for Punch mode (-12 to +4 st) and a split-bass mode that keeps lows clean.
+- Fixed Experimental UI features (rail shortcuts, track views, waveforms, site links) not starting when SoundCloud loads directly.
+- Fixed DJ click-to-deck mode inside embedded track pages.
+- Discord share server no longer stalls on corrupt files or failed render launches, and the 1 embed per 5 minutes limit holds under simultaneous requests.
+- Readable, unminified userscript build.
+- Updated the `soundcloud-rpc` desktop plugin (`soundcloud_tempo_control.js`) to v1.4.5.
+
 ## 1.4.4
 
 - Clicking Copy song link in the player opens a menu to copy the plain SoundCloud URL, copy a link with your active tempo and pitch, or render a theme-synced Discord MP4 embed right inside the player without leaving SoundCloud.
