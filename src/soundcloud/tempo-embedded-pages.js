@@ -16,7 +16,7 @@ export function createTempoEmbeddedPages(api) {
         url.protocol === 'https:' &&
         !url.username &&
         !url.password &&
-        /^\/n\/embeds\/(credit-tracker|profile-rail|right-hand-rail)(\/|$)/.test(
+        /^\/n\/embeds\/[^/]+(\/|$)/.test(
           url.pathname,
         )
       );
@@ -50,7 +50,7 @@ export function createTempoEmbeddedPages(api) {
       url.protocol !== 'https:' ||
       url.username ||
       url.password ||
-      !/^\/n\/[^/]+\/[^/]+$/.test(url.pathname)
+      !/^\/n\/[^/]+\/[^/]+(?:\/s-[\w-]+)?$/.test(url.pathname)
     )
       return '';
     return api.parseTrack(url.pathname.slice(2));
@@ -58,8 +58,9 @@ export function createTempoEmbeddedPages(api) {
 
   function isLayoutFrame(frame) {
     return (
-      frame.matches('iframe.webiIframeV2Layout, iframe.webiIframe') ||
-      Boolean(frame.closest('.webiIframeV2Layout'))
+      frame.matches(
+        'iframe.webiIframeV2Layout, iframe.webiIframe, iframe[class*="webiIframe"]',
+      ) || Boolean(frame.closest('.webiIframeV2Layout, [class*="webiIframe"]'))
     );
   }
 
@@ -515,12 +516,28 @@ export function createTempoEmbeddedPages(api) {
         state.cleanup = null;
       }
       if (needsFallbackTheme && !state.doc) {
-        const releaseAppearance = api.appearance?.(info.doc);
+        let releaseAppearance = null;
+        const attachFallback = () => {
+          if (releaseAppearance || !frame.isConnected || frames.get(frame)?.entry)
+            return;
+          try {
+            releaseAppearance = api.appearance?.(info.doc) || null;
+          } catch {}
+        };
+        if (info.doc.readyState === 'loading') {
+          info.doc.addEventListener('DOMContentLoaded', attachFallback, {
+            once: true,
+          });
+        } else {
+          attachFallback();
+        }
         const releaseEscape = installLayoutEscape(frame, info.doc, info.view);
         state.doc = info.doc;
         state.cleanup = () => {
+          info.doc.removeEventListener('DOMContentLoaded', attachFallback);
           releaseEscape();
           releaseAppearance?.();
+          releaseAppearance = null;
         };
       }
     }
@@ -558,7 +575,7 @@ export function createTempoEmbeddedPages(api) {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['src', 'sandbox'],
+    attributeFilter: ['src', 'sandbox', 'class'],
   });
   const cancelAll = () => {
     for (const { entry } of frames.values()) if (entry) cancelIntent(entry);

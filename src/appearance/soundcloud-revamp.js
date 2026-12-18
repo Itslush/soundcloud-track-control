@@ -81,20 +81,22 @@ export function buildRevampCss(inFrame = false) {
         --tempo-revamp-filter-panel: url(#tempo-crystal-panel) blur(calc(7px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-glass="prism"] {
-        --tempo-bar-alpha: 48%;
-        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 54%, transparent);
-        --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 46%, transparent);
-        --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 60%, transparent);
-        --tempo-revamp-rim: rgb(255 255 255 / 24%);
-        --tempo-revamp-filter-bar-css: blur(calc(10px * var(--tempo-glass-i, 1))) saturate(calc(100% + 90% * var(--tempo-glass-i, 1))) contrast(1.06);
-        --tempo-revamp-filter-bar: blur(calc(10px * var(--tempo-glass-i, 1))) saturate(calc(100% + 90% * var(--tempo-glass-i, 1))) contrast(1.06);
-        --tempo-revamp-filter-panel-css: blur(calc(11px * var(--tempo-glass-i, 1))) saturate(calc(100% + 85% * var(--tempo-glass-i, 1))) contrast(1.06);
-        --tempo-revamp-filter-panel: blur(calc(11px * var(--tempo-glass-i, 1))) saturate(calc(100% + 85% * var(--tempo-glass-i, 1))) contrast(1.06);
-        --tempo-revamp-filter-card: blur(calc(8px * var(--tempo-glass-i, 1))) saturate(calc(100% + 36% * var(--tempo-glass-i, 1)));
+        --tempo-bar-alpha: 20%;
+        --tempo-revamp-glass-panel: color-mix(in srgb, var(--tempo-revamp-surface) 28%, transparent);
+        --tempo-revamp-glass-card: color-mix(in srgb, var(--tempo-revamp-surface) 24%, transparent);
+        --tempo-revamp-glass-rail: color-mix(in srgb, var(--tempo-revamp-rail) 30%, transparent);
+        --tempo-revamp-rim: rgb(255 255 255 / 44%);
+        --tempo-revamp-shadow-dock: inset 0 1px 0 rgb(255 255 255 / 48%), inset 0 0 0 1px rgb(255 255 255 / 14%), 0 16px 40px rgb(0 0 0 / 38%), 0 2px 8px rgb(0 0 0 / 22%);
+        --tempo-revamp-shadow-popover: inset 0 1px 0 rgb(255 255 255 / 48%), inset 0 0 0 1px rgb(255 255 255 / 14%), 0 20px 48px rgb(0 0 0 / 42%), 0 3px 10px rgb(0 0 0 / 20%);
+        --tempo-revamp-filter-bar-css: blur(calc(1.2px * var(--tempo-glass-i, 1))) saturate(calc(100% + 40% * var(--tempo-glass-i, 1))) contrast(1.04);
+        --tempo-revamp-filter-bar: blur(calc(1.2px * var(--tempo-glass-i, 1))) saturate(calc(100% + 40% * var(--tempo-glass-i, 1))) contrast(1.04);
+        --tempo-revamp-filter-panel-css: blur(calc(1.5px * var(--tempo-glass-i, 1))) saturate(calc(100% + 40% * var(--tempo-glass-i, 1))) contrast(1.04);
+        --tempo-revamp-filter-panel: blur(calc(1.5px * var(--tempo-glass-i, 1))) saturate(calc(100% + 40% * var(--tempo-glass-i, 1))) contrast(1.04);
+        --tempo-revamp-filter-card: blur(calc(2px * var(--tempo-glass-i, 1))) saturate(calc(100% + 28% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-optics="svg"][data-tempo-glass="prism"] {
-        --tempo-revamp-filter-bar: url(#tempo-prism-dock) blur(calc(3.5px * var(--tempo-glass-i, 1))) saturate(calc(100% + 85% * var(--tempo-glass-i, 1)));
-        --tempo-revamp-filter-panel: url(#tempo-prism-panel) blur(calc(4px * var(--tempo-glass-i, 1))) saturate(calc(100% + 85% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-bar: blur(calc(0.5px * var(--tempo-glass-i, 1))) url(#tempo-prism-dock) saturate(calc(100% + 35% * var(--tempo-glass-i, 1)));
+        --tempo-revamp-filter-panel: blur(calc(0.6px * var(--tempo-glass-i, 1))) url(#tempo-prism-panel) saturate(calc(100% + 35% * var(--tempo-glass-i, 1)));
       }
       ${ui}[data-tempo-glass="dome"] {
         --tempo-bar-alpha: 60%;
@@ -209,9 +211,14 @@ export function buildRevampCss(inFrame = false) {
         background: color-mix(in srgb, var(--tempo-revamp-ink) 18%, transparent);
         border-radius: 999px;
       }
-      ${ui} :is(a, button, input, select, [tabindex]):focus-visible {
-        outline: 2px solid var(--tempo-revamp-accent) !important;
-        outline-offset: 2px !important;
+      ${ui} :is(a, button, input, textarea, select, [tabindex]):is(:focus, :focus-visible) {
+        outline: none !important;
+      }
+      @media (forced-colors: active) {
+        ${ui} :is(a, button, input, textarea, select, [tabindex]):focus-visible {
+          outline: 2px solid Highlight !important;
+          outline-offset: 2px !important;
+        }
       }
 
       /* 2. Full-Width App Shell + Persistent Fluid Left Studio Rail (> 560px) */
@@ -402,6 +409,7 @@ export function buildRevampCss(inFrame = false) {
           background: transparent !important;
         }
         ${host} .header__search, ${host} .headerSearch {
+          position: relative !important;
           width: 100% !important;
           margin: 0 !important;
           padding: 0 !important;
@@ -410,35 +418,96 @@ export function buildRevampCss(inFrame = false) {
         }
         ${host} .headerSearch__input {
           width: 100% !important;
-          height: 36px !important;
+          height: 34px !important;
           border-radius: var(--tempo-r-sm) !important;
-          padding: 0 36px 0 12px !important;
-          border: 1px solid color-mix(in srgb, var(--tempo-revamp-ink) 18%, transparent) !important;
-          background: linear-gradient(180deg, color-mix(in srgb, var(--tempo-revamp-ink) 13%, transparent), color-mix(in srgb, var(--tempo-revamp-ink) 5%, transparent)) !important;
+          padding: 0 12px 0 34px !important;
+          border: 1px solid color-mix(in srgb, var(--tempo-revamp-ink) 12%, transparent) !important;
+          background: color-mix(in srgb, var(--tempo-revamp-ink) 6.5%, transparent) !important;
           -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
-          box-shadow: inset 0 1px 0 var(--tempo-revamp-rim), inset 0 -1px 0 color-mix(in srgb, var(--tempo-revamp-ink) 5%, transparent), 0 4px 12px rgb(0 0 0 / 18%) !important;
+          box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 8%, transparent) !important;
           color: var(--tempo-revamp-ink) !important;
           font-size: 13px !important;
+          font-weight: 450 !important;
+          letter-spacing: -0.005em !important;
+          outline: none !important;
           box-sizing: border-box !important;
+          transition:
+            background-color 160ms var(--tempo-ease-out),
+            border-color 160ms var(--tempo-ease-out),
+            box-shadow 160ms var(--tempo-ease-out) !important;
+        }
+        ${host} .headerSearch__input::placeholder {
+          color: var(--tempo-revamp-muted) !important;
+          opacity: 0.72 !important;
+        }
+        ${host} .headerSearch__input::-webkit-search-cancel-button {
+          cursor: pointer;
+          opacity: 0.52;
+          filter: grayscale(1) brightness(1.8);
+          transition: opacity 140ms var(--tempo-ease-out);
+        }
+        ${host} .headerSearch__input::-webkit-search-cancel-button:hover {
+          opacity: 0.9;
         }
         ${lightUi} .headerSearch__input {
-          border-color: color-mix(in srgb, var(--tempo-revamp-ink) 16%, transparent) !important;
-          background: linear-gradient(180deg, rgb(255 255 255 / 76%), rgb(255 255 255 / 46%)) !important;
-          box-shadow: inset 0 1px 0 rgb(255 255 255 / 94%), 0 2px 10px rgb(15 23 42 / 7%) !important;
+          border-color: color-mix(in srgb, var(--tempo-revamp-ink) 12%, transparent) !important;
+          background: rgb(255 255 255 / 66%) !important;
+          box-shadow: inset 0 1px 0 rgb(255 255 255 / 88%) !important;
+        }
+        ${lightUi} .headerSearch__input::-webkit-search-cancel-button {
+          filter: grayscale(1) opacity(0.55);
         }
         ${host} .headerSearch__input:hover {
-          border-color: color-mix(in srgb, var(--tempo-revamp-ink) 28%, transparent) !important;
-          background: linear-gradient(180deg, color-mix(in srgb, var(--tempo-revamp-ink) 16%, transparent), color-mix(in srgb, var(--tempo-revamp-ink) 7%, transparent)) !important;
+          border-color: color-mix(in srgb, var(--tempo-revamp-ink) 20%, transparent) !important;
+          background: color-mix(in srgb, var(--tempo-revamp-ink) 9.5%, transparent) !important;
         }
         ${lightUi} .headerSearch__input:hover {
-          background: linear-gradient(180deg, rgb(255 255 255 / 86%), rgb(255 255 255 / 58%)) !important;
+          background: rgb(255 255 255 / 84%) !important;
         }
-        ${host} .headerSearch__input:focus {
-          border-color: var(--tempo-revamp-accent) !important;
-          box-shadow: inset 0 1px 0 var(--tempo-revamp-rim), 0 0 0 2px color-mix(in srgb, var(--tempo-revamp-accent) 26%, transparent) !important;
+        ${host} .headerSearch__input:is(:focus, :focus-visible) {
+          outline: none !important;
+          border-color: color-mix(in srgb, var(--tempo-revamp-ink) 28%, transparent) !important;
+          background: color-mix(in srgb, var(--tempo-revamp-ink) 11.5%, transparent) !important;
+          box-shadow:
+            inset 0 1px 0 color-mix(in srgb, #ffffff 12%, transparent),
+            0 4px 16px rgb(0 0 0 / 24%) !important;
         }
-        ${host} .headerSearch__submit { top: 50% !important; transform: translateY(-50%); right: 6px !important; width: 24px !important; height: 24px !important; }
+        ${lightUi} .headerSearch__input:is(:focus, :focus-visible) {
+          border-color: color-mix(in srgb, var(--tempo-revamp-ink) 24%, transparent) !important;
+          background: #ffffff !important;
+          box-shadow:
+            inset 0 1px 0 #ffffff,
+            0 4px 14px rgb(15 23 42 / 9%) !important;
+        }
+        ${host} .headerSearch__submit {
+          position: absolute !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          top: 50% !important;
+          left: 9px !important;
+          right: auto !important;
+          transform: translateY(-50%) !important;
+          width: 20px !important;
+          height: 20px !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          border: 0 !important;
+          border-radius: var(--tempo-r-xs) !important;
+          line-height: 0 !important;
+          background: transparent !important;
+          color: var(--tempo-revamp-muted) !important;
+          opacity: 0.8 !important;
+          outline: none !important;
+          transition:
+            color 140ms var(--tempo-ease-out),
+            opacity 140ms var(--tempo-ease-out) !important;
+        }
+        ${host} .headerSearch:is(:hover, :focus-within) .headerSearch__submit {
+          color: var(--tempo-revamp-ink) !important;
+          opacity: 1 !important;
+        }
         ${host} .header__search .autocomplete { left: 0 !important; width: 340px !important; z-index: 200 !important; }
 
         /* 1-Click Logged-in Library Quick-Jumps (eliminates dead sidebar void) */
@@ -656,7 +725,8 @@ export function buildRevampCss(inFrame = false) {
       @media (min-width: 561px) and (max-width: 1079px) and (min-height: 431px) {
         ${host} .header__inner.header__inner { padding: 14px 10px 12px !important; gap: 10px !important; }
         ${host} .header__left .header__navMenu > li > a { padding: 7px 8px !important; font-size: 13px !important; gap: 8px !important; }
-        ${host} .headerSearch__input { height: 32px !important; padding: 0 30px 0 9px !important; font-size: 12.5px !important; }
+        ${host} .headerSearch__input { height: 30px !important; padding: 0 10px 0 29px !important; font-size: 12.5px !important; }
+        ${host} .headerSearch__submit { left: 7px !important; width: 18px !important; height: 18px !important; }
         ${host} .tempo-rail-library__link { padding: 5px 8px; font-size: 12.5px; gap: 8px; }
         ${host} .header__userNavUsername { display: none !important; }
         ${host} .header__userNavUsernameButton { flex: 0 0 auto !important; padding: 0 4px !important; }

@@ -57,6 +57,7 @@ export function installSiteLinks(doc) {
   }
   const observer = new win.MutationObserver((records) => {
     if (!desktop.matches) return;
+    if (footer?.isConnected && trigger.isConnected) return;
     if (footer && (!footer.isConnected || !trigger.isConnected)) return sync();
     const selector =
       '.l-footer,.footer__localeSelector,.header__inner,.header__right';

@@ -32,6 +32,7 @@ export function createPageArtwork({
   const savedRates = new Map();
   const changedTracks = new Set();
   const addedRoots = new Set();
+  const updatedRoots = new Set();
   let pagePath;
   let pruneDetached = false;
   let lastPlayback;
@@ -252,23 +253,52 @@ export function createPageArtwork({
   }
 
   // Track newly appended rows and playlist membership together. Edits to
-  // existing cards and removals from a playlist still need reconciliation.
+  // existing cards are scoped incrementally so infinite-scroll hydration never
+  // forces a full-page rescan or clears cached saved-rate lookups.
   function markDirty(records) {
     if (artworkDirty) return;
     if (!records || document.hidden || location.pathname !== pagePath) {
       artworkDirty = true;
       addedRoots.clear();
+      updatedRoots.clear();
       return;
     }
     for (const { target, type, addedNodes, removedNodes } of records) {
-      if (target.closest?.('.playControls__timeline')) continue;
-      if (type === 'attributes' || target.closest?.(`a, ${trackCardSelector}, ${heroSelector}`))
-        return markDirty();
+      if (target.closest?.('.playControls')) continue;
+      if (target.closest?.(heroSelector)) return markDirty();
+      if (type === 'attributes') {
+        const card = target.closest?.(trackCardSelector);
+        if (card) updatedRoots.add(card);
+        else if (target.tagName === 'A') updatedRoots.add(target);
+        else return markDirty();
+        continue;
+      }
+      const enclosingCard = target.closest?.(trackCardSelector);
+      if (enclosingCard) {
+        if (
+          removedNodes.length &&
+          playlistHeroes.size &&
+          enclosingCard.matches('.trackItem')
+        )
+          return markDirty();
+        if (addedNodes.length) addedRoots.add(enclosingCard);
+        if (removedNodes.length) pruneDetached = true;
+        continue;
+      }
+      if (target.closest?.('a')) {
+        updatedRoots.add(target.closest('a'));
+        continue;
+      }
       for (const node of [...addedNodes, ...removedNodes]) {
         if (node.nodeType !== 1) continue;
-        if (node.matches(heroSelector) || node.querySelector(heroSelector)) return markDirty();
-        if (!node.isConnected && playlistHeroes.size &&
-            (node.matches('.trackItem') || node.querySelector('.trackItem'))) return markDirty();
+        if (node.matches(heroSelector) || node.querySelector(heroSelector))
+          return markDirty();
+        if (
+          !node.isConnected &&
+          playlistHeroes.size &&
+          (node.matches('.trackItem') || node.querySelector('.trackItem'))
+        )
+          return markDirty();
         if (node.isConnected) addedRoots.add(node);
         else pruneDetached = true;
       }
@@ -279,6 +309,22 @@ export function createPageArtwork({
     if (pruneDetached) {
       for (const [artwork, entry] of pageArtwork)
         if (!artwork.isConnected) removeArtwork(artwork, entry);
+    }
+    if (updatedRoots.size) {
+      const targets = new Map();
+      for (const root of updatedRoots) {
+        if (!root.isConnected) continue;
+        collectCards(root, targets);
+        for (const [artwork, entry] of pageArtwork) {
+          if (
+            (artwork === root || root.contains(artwork)) &&
+            targets.get(artwork) !== entry.key
+          ) {
+            removeArtwork(artwork, entry);
+          }
+        }
+      }
+      addArtwork(targets);
     }
     if (!addedRoots.size) return;
     const targets = new Map();
@@ -469,6 +515,7 @@ export function createPageArtwork({
         collectPageArtwork();
       } else collectChangedRows();
       addedRoots.clear();
+      updatedRoots.clear();
       pruneDetached = false;
       renderPageArtwork(full);
     });

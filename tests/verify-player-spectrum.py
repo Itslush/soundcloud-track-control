@@ -83,7 +83,7 @@ try:
           const spectrum = document.querySelector('.playControls .tempo-player-spectrum');
           return +getComputedStyle(controls).zIndex > +getComputedStyle(spectrum).zIndex &&
             getComputedStyle(spectrum).pointerEvents === 'none' &&
-            parseFloat(getComputedStyle(controls).paddingBottom) >= 18 &&
+            parseFloat(getComputedStyle(controls).paddingBottom) === parseFloat(getComputedStyle(controls).paddingTop) &&
             Math.abs(controls.getBoundingClientRect().bottom - spectrum.getBoundingClientRect().bottom) <= 1;
         }""")
         page.evaluate("""async () => {

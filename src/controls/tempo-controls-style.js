@@ -1,5 +1,6 @@
 import { tempoExtrasStyle } from './tempo-extras-style.js';
 import { tempoThemesStyle } from './tempo-themes-style.js';
+import { onboardingStyle } from './tempo-onboarding.js';
 import { tempoFieldStyle } from './tempo-fields.js';
 import { tempoLiquidGlassStyle } from './tempo-liquid-glass.js';
 import { tempoDialStyle } from './tempo-dial.js';
@@ -50,8 +51,21 @@ export const controlsStyle = `
         button:focus-visible,
         input:focus-visible,
         select:focus-visible {
-          outline: 2px solid var(--tempo-accent);
-          outline-offset: 1px;
+          outline: none;
+        }
+
+        input[type='range']:focus-visible {
+          outline: 1px solid color-mix(in srgb, var(--tempo-fg) 34%, transparent);
+          outline-offset: 2px;
+        }
+
+        @media (forced-colors: active) {
+          button:focus-visible,
+          input:focus-visible,
+          select:focus-visible {
+            outline: 2px solid Highlight;
+            outline-offset: 1px;
+          }
         }
 
         .field {
@@ -850,12 +864,12 @@ export const controlsStyle = `
 .quick-key .key-unit{grid-column:2;grid-row:1;text-align:center}
 @media (max-width: 375px){.quick-key .tempo-number input{width:35px;padding:0 2px 0 3px}.quick-key .tempo-number-arrows{width:20px}}
 .field:hover:not(:focus-within),.field:has(+ .steppers:hover):not(:focus-within),.field:hover:not(:focus-within) + .steppers:not(:focus-within),.steppers:hover:not(:focus-within),.quick-key:hover:not(:focus-within),#vertical-toggle:hover,.controls > button:hover{border-color:color-mix(in srgb,var(--tempo-fg) 30%,transparent)}
-.field:focus-within,.field:has(+ .steppers:focus-within){border-color:var(--tempo-accent)}
-.field:focus-within + .steppers,.steppers:focus-within{border-color:var(--tempo-accent);border-left-color:color-mix(in srgb,var(--tempo-accent) 45%,transparent)}
-.quick-key:focus-within{border-color:var(--tempo-accent)}
-.quick-key:focus-within .tempo-number-arrows{border-left-color:color-mix(in srgb,var(--tempo-accent) 45%,transparent)}
+.field:focus-within,.field:has(+ .steppers:focus-within){border-color:color-mix(in srgb,var(--tempo-fg) 28%,transparent)}
+.field:focus-within + .steppers,.steppers:focus-within{border-color:color-mix(in srgb,var(--tempo-fg) 28%,transparent);border-left-color:color-mix(in srgb,var(--tempo-fg) 16%,transparent)}
+.quick-key:focus-within{border-color:color-mix(in srgb,var(--tempo-fg) 28%,transparent)}
+.quick-key:focus-within .tempo-number-arrows{border-left-color:color-mix(in srgb,var(--tempo-fg) 16%,transparent)}
 .field #rate-number:focus,.quick-key #quick-key-shift:focus{outline:none;box-shadow:inset 0 0 0 0 transparent;border-radius:0}
-.step:focus-visible,.quick-key .tempo-number-arrows button:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--tempo-accent)}
+.step:focus-visible,.quick-key .tempo-number-arrows button:focus-visible{outline:none;background:color-mix(in srgb,var(--tempo-fg) 10%,transparent);box-shadow:none}
 #tempo-settings input[type='range']{--range-thumb-opacity:1}
 .settings .tempo-choice-trigger{min-height:36px;padding:6px 8px;gap:6px;border:1px solid var(--tempo-track);border-radius:7px;background:var(--tempo-surface)}
 .settings .tempo-number{width:114px;min-height:36px;height:36px;box-sizing:border-box;justify-content:space-between;border:1px solid var(--tempo-track);border-radius:7px;background:var(--tempo-surface)}
@@ -968,4 +982,5 @@ export const controlsStyle = `
 .increment-label{margin:12px 0}
 ${tempoExtrasStyle}
 ${tempoThemesStyle}
+${onboardingStyle}
 `;

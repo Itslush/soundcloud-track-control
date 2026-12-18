@@ -52,7 +52,7 @@ export function showReleaseNotice(ui, VERSION, WEBSITE) {
       color: inherit;
       cursor: pointer;
     }
-    .release-notice :focus-visible { outline: 2px solid var(--tempo-accent, #ff7733); outline-offset: 3px; }
+    .release-notice :focus-visible { outline: none; }
     :host([data-touch-player]) .release-notice {
       position: static;
       display: grid;

@@ -74,6 +74,11 @@ export class AudioPreview {
   readonly onStatus: (message: string) => void;
   readonly onFailure: (message: string) => void;
   private readonly processorError = () => this.useBrowser();
+  private readonly handlePageHide = (event: PageTransitionEvent) => {
+    if (!event.persisted) return this.dispose();
+    this.audio.pause();
+    void this.context?.suspend();
+  };
 
   constructor(
     onStatus: (message: string) => void,
@@ -104,11 +109,7 @@ export class AudioPreview {
       if (this.audio.error)
         this.fail('Audio could not be loaded. Retry or choose another track.');
     });
-    window.addEventListener('pagehide', (event) => {
-      if (!event.persisted) return this.dispose();
-      this.audio.pause();
-      void this.context?.suspend();
-    });
+    window.addEventListener('pagehide', this.handlePageHide);
   }
 
   private reset() {
@@ -454,9 +455,13 @@ export class AudioPreview {
     if (this.disposed) return;
     this.disposed = true;
     this.loadId++;
+    window.removeEventListener('pagehide', this.handlePageHide);
     this.clear();
     if (this.node) this.release(this.node);
     this.source?.disconnect();
+    this.input?.disconnect();
+    this.pitchOutput?.dispose();
+    this.pitchOutput = undefined;
     this.dry?.disconnect();
     this.wet?.disconnect();
     if (!this.mixer) void this.context?.close();

@@ -1,54 +1,20 @@
 import { createExtractor } from './ytdlp.mjs';
 import { ServiceError } from './errors.mjs';
+import { parseSoundCloudTrackUrl } from '../src/sharing/soundcloud-url.js';
 
 export { ServiceError } from './errors.mjs';
 
 export function trackUrl(value) {
-  let url;
-  try {
-    url = new URL(value);
-  } catch {}
-  if (
-    typeof value !== 'string' ||
-    value.length > 2048 ||
-    !url ||
-    url.protocol !== 'https:' ||
-    url.port ||
-    url.username ||
-    url.password ||
-    !['soundcloud.com', 'www.soundcloud.com', 'on.soundcloud.com'].includes(
-      url.hostname,
-    )
-  )
+  const parsed = parseSoundCloudTrackUrl(value);
+  if (!parsed.ok) {
+    if (parsed.reason === 'not-track')
+      throw new ServiceError(
+        400,
+        'Use a single public track, not a playlist or profile.',
+      );
     throw new ServiceError(400, 'Enter a SoundCloud track link.');
-  const parts = url.pathname.split('/').filter(Boolean);
-  const short = url.hostname === 'on.soundcloud.com';
-  if (
-    parts.length !== (short ? 1 : 2) ||
-    parts.some((part) => !/^[\w-]+$/.test(part)) ||
-    (!short &&
-      [
-        'sets',
-        'likes',
-        'reposts',
-        'tracks',
-        'albums',
-        'popular-tracks',
-      ].includes(parts[1])) ||
-    (!short &&
-      ['discover', 'search', 'you', 'settings', 'upload', 'charts'].includes(
-        parts[0],
-      ))
-  )
-    throw new ServiceError(
-      400,
-      'Use a single public track, not a playlist or profile.',
-    );
-  url.hostname = short ? url.hostname : 'soundcloud.com';
-  url.pathname = '/' + parts.join('/');
-  url.hash = '';
-  url.search = '';
-  return url.href;
+  }
+  return parsed.url;
 }
 
 function streamUrl(value) {

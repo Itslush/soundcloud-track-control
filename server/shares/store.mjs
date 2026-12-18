@@ -17,7 +17,9 @@ import {
 } from '../../src/sharing/tempo-share.js';
 import { validateProfile } from '../../src/timeline/tempo-profile.js';
 import {
+  cardStyleKey,
   isPalette,
+  normalizeCardStyle,
   renderKey,
   sitePalettes,
 } from '../../src/sharing/share-palette.js';
@@ -185,15 +187,17 @@ export async function createShareStore(
 
   return {
     read,
-    async create(code, theme = sitePalettes.charcoal) {
+    async create(code, theme = sitePalettes.charcoal, style) {
       if (!isPalette(theme))
         throw new ServiceError(400, 'Unknown share theme.');
+      const cardStyle = normalizeCardStyle(style);
+      const hasCustomStyle = Boolean(cardStyleKey(cardStyle));
       const profile = parseRenderCode(code);
       const canonical = profile.tracks
         ? encodeTempoSet(profile)
         : encodeTempoCode(profile);
       const id = createHash('sha256')
-        .update(renderKey(canonical, theme))
+        .update(renderKey(canonical, theme, cardStyle))
         .digest('hex')
         .slice(0, 32);
       const existing = await read(id).catch((error) => {
@@ -219,12 +223,17 @@ export async function createShareStore(
         await mkdir(directory);
         await writeFile(
           path.join(directory, 'profile.json'),
-          JSON.stringify({ ...profile, theme }),
+          JSON.stringify({
+            ...profile,
+            theme,
+            ...(hasCustomStyle ? { style: cardStyle } : {}),
+          }),
         );
         const data = {
           state: 'rendering',
           code: canonical,
           theme,
+          ...(hasCustomStyle ? { style: cardStyle } : {}),
           expires: now() + TTL,
         };
         await save(id, data);

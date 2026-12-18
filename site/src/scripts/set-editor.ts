@@ -147,16 +147,21 @@ function append(profile: TempoProfile, details?: TrackDetails) {
   items.push({ profile, ...(details ? { details } : {}) });
 }
 
-async function resolve(track: string) {
+import { parseSoundCloudTrackUrl } from '../../../src/sharing/soundcloud-url.js';
+
+async function resolve(target: string, expectedTrack?: string) {
   const api = new URL(
     `${import.meta.env.PUBLIC_API_BASE || import.meta.env.BASE_URL}api/resolve`,
     location.origin,
   );
-  api.searchParams.set('url', 'https://soundcloud.com' + track);
+  api.searchParams.set(
+    'url',
+    target.startsWith('https://') ? target : 'https://soundcloud.com' + target,
+  );
   const response = await fetch(api, {
     signal: AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]),
   });
-  const data: unknown = await response.json();
+  const data: unknown = await response.json().catch(() => null);
   if (!data || typeof data !== 'object')
     throw new Error('Track lookup returned an unreadable response. Try again.');
   if (!response.ok)
@@ -165,16 +170,28 @@ async function resolve(track: string) {
         ? data.error
         : 'Track lookup failed. Try again.',
     );
+  const permalinkPath =
+    'permalink' in data && typeof data.permalink === 'string'
+      ? (() => {
+          try {
+            const parsed = new URL(data.permalink);
+            return parsed.origin === 'https://soundcloud.com'
+              ? parsed.pathname
+              : '';
+          } catch {
+            return '';
+          }
+        })()
+      : '';
   if (
     !('duration' in data) ||
     typeof data.duration !== 'number' ||
     !Number.isFinite(data.duration) ||
     data.duration <= 0 ||
     data.duration > 900 ||
-    !('permalink' in data) ||
-    typeof data.permalink !== 'string' ||
-    new URL(data.permalink).origin !== 'https://soundcloud.com' ||
-    new URL(data.permalink).pathname !== track ||
+    !permalinkPath ||
+    !parseTrack(permalinkPath) ||
+    (expectedTrack && permalinkPath !== expectedTrack) ||
     !('title' in data) ||
     typeof data.title !== 'string' ||
     !('artist' in data) ||
@@ -200,7 +217,7 @@ async function resolve(track: string) {
         details.artwork = image.href;
     } catch {}
   }
-  return { duration: data.duration, details };
+  return { track: permalinkPath, duration: data.duration, details };
 }
 
 function render() {
@@ -343,7 +360,9 @@ function render() {
       details.disabled = true;
       status.textContent = 'Loading the track title and artwork…';
       try {
-        item.details = (await resolve(item.profile.track)).details;
+        item.details = (
+          await resolve(item.profile.track, item.profile.track)
+        ).details;
         render();
         status.textContent = 'Track details loaded.';
       } catch (error) {
@@ -384,24 +403,20 @@ document
           : null;
       if (parsed) append(parsed);
       else {
-        const url = new URL(text);
-        if (
-          url.origin !== 'https://soundcloud.com' ||
-          url.username ||
-          url.password ||
-          url.search ||
-          url.hash ||
-          !parseTrack(url.pathname)
-        )
+        const parsedUrl = parseSoundCloudTrackUrl(text);
+        if (!parsedUrl.ok || (parsedUrl.path && !parseTrack(parsedUrl.path)))
           throw new Error(
             'Paste a direct public SoundCloud track URL, or a shared SCT1 link.',
           );
-        const track = await resolve(url.pathname);
+        const track = await resolve(
+          parsedUrl.url,
+          parsedUrl.path ?? undefined,
+        );
         append(
           validateProfile(
             {
               v: 1,
-              track: url.pathname,
+              track: track.track,
               duration: track.duration,
               points: [{ t: 0, r: 1, d: 0, c: 'instant' }],
               pitch: 'natural',

@@ -37,26 +37,35 @@ export function runFfmpeg(args, input) {
       },
     );
     let detail = '';
+    let settled = false;
+    const finish = (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (error) reject(error);
+      else resolve();
+    };
     const timer = setTimeout(() => child.kill('SIGKILL'), 180000);
     if (input)
       pipeline(
         Readable.from(input, { objectMode: false, highWaterMark: 128 * 1024 }),
         child.stdin,
       ).catch((error) => {
+        if (
+          error?.code === 'EPIPE' ||
+          error?.code === 'ERR_STREAM_PREMATURE_CLOSE'
+        )
+          return;
         child.kill('SIGKILL');
-        reject(error);
+        finish(error);
       });
     child.stderr.on('data', (chunk) => {
       detail = (detail + chunk).slice(-2000);
     });
-    child.once('error', (error) => {
-      clearTimeout(timer);
-      reject(error);
-    });
+    child.once('error', (error) => finish(error));
     child.once('close', (code) => {
-      clearTimeout(timer);
-      if (code === 0) resolve();
-      else reject(new Error('Audio conversion failed: ' + detail));
+      if (code === 0) finish();
+      else finish(new Error('Audio conversion failed: ' + detail));
     });
   });
 }
@@ -115,7 +124,7 @@ export async function render(directory, resolve = createSoundCloud().resolve) {
     '-framerate',
     String(plan.fps),
     '-i',
-    file('poster.jpg'),
+    file('poster.png'),
     '-f',
     'f32le',
     '-ar',
@@ -170,14 +179,31 @@ export async function render(directory, resolve = createSoundCloud().resolve) {
   );
 }
 
+export function publicWorkerError(error) {
+  const text = String(error?.message || '');
+  if (/conversion failed/i.test(text))
+    return 'The audio could not be converted. Try another track.';
+  if (error?.name === 'TimeoutError' || error?.name === 'AbortError')
+    return 'Track download timed out. Try again.';
+  if (
+    !error?.code &&
+    text &&
+    text.length <= 200 &&
+    !/[\\/]|\b(?:ENOENT|EACCES|EPIPE|ENOSPC|EMFILE|EISDIR)\b/.test(text) &&
+    /^(?:A full track|The (?:audio|rendered)|SoundCloud |Unsupported audio|This stream|Too many audio|Adjusted |Track |Enter a |Use a |Preview )/.test(
+      text,
+    )
+  )
+    return text;
+  return 'Rendering failed. Try another track.';
+}
+
 if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   render(process.argv[2]).catch(async (error) => {
-    const message = /conversion failed/.test(error.message)
-      ? 'The audio could not be converted. Try another track.'
-      : error.message;
+    const message = publicWorkerError(error);
     await writeFile(
       path.join(process.argv[2], 'error.json'),
       JSON.stringify({ error: message }),

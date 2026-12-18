@@ -12,6 +12,7 @@ import {
   updateOpticalGlassPrismColors,
 } from '../appearance/optical-glass.js';
 import { initThemesTab } from './tempo-themes-ui.js';
+import { initOnboarding } from './tempo-onboarding.js';
 import { initShadersUi } from './tempo-shaders-ui.js';
 import { initPitchOptionsUi } from './tempo-audio-ui.js';
 import {
@@ -73,6 +74,7 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
   const uiAmbientEl = get('#ui-ambient-glow');
   const uiHideUpsellsEl = get('#ui-hide-upsells');
   const themesTab = initThemesTab({ root, appearance: services.appearance });
+  const onboardingUi = initOnboarding({ root, appearance: services.appearance });
   const pitchOptionsUi = initPitchOptionsUi({ root, ui, services, actions });
   const pitchEngineEl = get('#pitch-engine');
   const outputMaxEl = get('#output-max-db');
@@ -404,6 +406,7 @@ export function createTempoExtrasUi({ ui, root, playback, services, actions }) {
     if (uiAmbientEl) uiAmbientEl.checked = Boolean(app.ambientGlow?.());
     if (uiHideUpsellsEl) uiHideUpsellsEl.checked = Boolean(app.hideUpsells?.());
     themesTab?.sync();
+    onboardingUi?.sync();
   }
   syncAppearanceExtras();
 

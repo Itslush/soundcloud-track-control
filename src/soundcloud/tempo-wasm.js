@@ -21,7 +21,6 @@ import {
 } from './wasm-master-bus.js';
 
 export function createWasmAudio({
-  audioModules,
   outputLevel,
   seekOutput = () => null,
   createStretchNode,
@@ -161,7 +160,6 @@ export function createWasmAudio({
     const audio = state.audio.deref();
     return (
       epoch === state.epoch &&
-      !state.buffered &&
       !state.failed &&
       state.wanted &&
       audio &&
@@ -189,7 +187,7 @@ export function createWasmAudio({
   }
 
   async function prepare(state) {
-    if (state.loading || state.failed || state.buffered) return;
+    if (state.loading || state.failed) return;
     state.loading = true;
     const epoch = state.epoch;
     try {
@@ -290,7 +288,6 @@ export function createWasmAudio({
         state.connected);
     const changed = state.wanted !== wanted;
     state.wanted = wanted;
-    if (state.buffered) return false;
     if (!wanted || audio.seeking || audio.paused) {
       if (!wanted) state.muteDry = false;
       if (
@@ -322,59 +319,13 @@ export function createWasmAudio({
     return state.active;
   }
 
-  function bufferedHooks(state, name, command) {
-    const owner = state.buffered;
-    if (!owner)
-      throw new DOMException('Buffered ownership ended', 'AbortError');
-    if (name === 'restoreNative') clear(state);
-    return owner.hooks[name](command);
-  }
-
-  function makeGate(state) {
-    const context = state.source.context;
-    const nativeMix = context.createGain();
-    const reference = state.audio;
-    const audio = () => {
-      const current = reference.deref();
-      if (!current) throw new Error('Audio element is unavailable.');
-      return current;
-    };
-    let gate;
-    try {
-      gate = audioModules.createPlaybackGate({
-        context,
-        nativeInput: nativeMix,
-        destination: state.output,
-        levels: {
-          read: () => outputLevel.readLevel(audio()),
-          subscribe: (callback) =>
-            outputLevel.subscribeLevel(audio(), callback),
-        },
-        parkNative: (command) => bufferedHooks(state, 'parkNative', command),
-        restoreNative: (command) =>
-          bufferedHooks(state, 'restoreNative', command),
-      });
-      return { gate, nativeMix };
-    } catch (error) {
-      try {
-        disconnect.call(nativeMix);
-      } catch (cleanup) {
-        throw new AggregateError(
-          [error, cleanup],
-          'Buffered route allocation failed',
-        );
-      }
-      throw error;
-    }
-  }
-
-  function moveNative(state, nativeMix) {
+  function moveNative(state, target) {
     const changed = [];
     const previous = state.fade || state.output;
     try {
       for (const node of [state.dry, state.wet]) {
         changed.push({ node, removed: false });
-        connect.call(node, nativeMix);
+        connect.call(node, target);
       }
       for (const entry of changed) {
         entry.removed = true;
@@ -384,7 +335,7 @@ export function createWasmAudio({
       const errors = [error];
       for (const { node, removed } of changed) {
         try {
-          disconnect.call(node, nativeMix);
+          disconnect.call(node, target);
         } catch (cleanup) {
           errors.push(cleanup);
         }
@@ -404,79 +355,11 @@ export function createWasmAudio({
     }
   }
 
-  function acquireBuffered(audio, hooks) {
-    const state = states.get(audio);
-    if (!state || state.source.context.state === 'closed')
-      throw new Error('An active native audio graph is required.');
-    if (
-      !hooks ||
-      typeof hooks.parkNative !== 'function' ||
-      typeof hooks.restoreNative !== 'function'
-    )
-      throw new TypeError('Native ownership hooks are required.');
-    if (state.buffered)
-      throw new Error('Buffered playback already has an owner.');
-    const owner = {
-      hooks: {
-        parkNative: hooks.parkNative,
-        restoreNative: hooks.restoreNative,
-      },
-      releasePromise: null,
-    };
-    state.buffered = owner;
-    let created;
-    let lease;
-    try {
-      if (!state.gate) created = makeGate(state);
-      const gate = state.gate || created.gate;
-      lease = gate.acquire();
-      state.muteDry = false;
-      clear(state);
-      if (created) {
-        moveNative(state, created.nativeMix);
-        state.gate = created.gate;
-        state.nativeMix = created.nativeMix;
-      }
-    } catch (error) {
-      state.buffered = null;
-      try {
-        created?.gate.dispose();
-      } catch (cleanup) {
-        throw new AggregateError(
-          [error, cleanup],
-          'Buffered route allocation failed',
-        );
-      }
-      throw error;
-    }
-    return Object.freeze({
-      context: state.source.context,
-      input: lease.input,
-      ready: lease.ready,
-      release(position, options) {
-        if (owner.releasePromise) return owner.releasePromise;
-        const result = lease.release(position, options);
-        owner.releasePromise = result
-          .then((snapshot) => {
-            if (state.buffered === owner) state.buffered = null;
-            return snapshot;
-          })
-          .catch((error) => {
-            owner.releasePromise = null;
-            throw error;
-          });
-        owner.releasePromise.catch(() => {});
-        return owner.releasePromise;
-      },
-    });
-  }
-
   function crossfadeReady(audio, { preserve, shift, rate }) {
     const state = states.get(audio);
     return Boolean(
       state &&
         state.source.context.state === 'running' &&
-        !state.buffered &&
         !state.loading &&
         !state.stopping &&
         (!(shift || (preserve && rate !== 1)) ||
@@ -486,7 +369,6 @@ export function createWasmAudio({
   }
 
   function fadeNode(state) {
-    if (state.gate) return state.nativeMix;
     if (!state.fade) {
       const fade = state.source.context.createGain();
       connect.call(fade, state.output);
@@ -588,7 +470,6 @@ export function createWasmAudio({
     const state = states.get(audio);
     if (
       !state ||
-      state.buffered ||
       state.loading ||
       state.stopping ||
       state.source.context.state !== 'running' ||
@@ -657,7 +538,7 @@ export function createWasmAudio({
       levelAudio = target;
     }
     function restore(target) {
-      const fade = target.nativeMix || target.fade;
+      const fade = target.fade;
       if (!fade || target.source.context.state === 'closed') return;
       fade.gain.cancelScheduledValues(target.source.context.currentTime);
       fade.gain.setValueAtTime(1, target.source.context.currentTime);
@@ -845,7 +726,7 @@ export function createWasmAudio({
     for (const event of ['seeking', 'emptied', 'loadstart', 'ended']) {
       audio.addEventListener(event, () => {
         state.flushAt = state.source.context.currentTime;
-        state.muteDry = Boolean(state.wanted && !state.failed && !state.buffered);
+        state.muteDry = Boolean(state.wanted && !state.failed);
         clear(state);
       });
     }
@@ -855,12 +736,6 @@ export function createWasmAudio({
       stopBoost();
       const current = reference.deref();
       if (current) {
-        try {
-          current.gate?.dispose();
-        } catch (error) {
-          console.warn(error);
-        }
-        current.buffered = null;
         try {
           current.masterFx?.dispose();
           if (!current.masterFx) current.spectrumTap?.dispose();
@@ -956,7 +831,6 @@ export function createWasmAudio({
     beginCrossfade,
     prepareIncoming,
     contextFor: (audio) => states.get(audio)?.source.context,
-    acquireBuffered,
     hasGraph: (audio) => {
       const state = states.get(audio);
       return Boolean(state && state.source.context.state !== 'closed');

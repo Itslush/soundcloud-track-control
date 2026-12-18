@@ -336,6 +336,8 @@ export function buildRevampPagesCss(ui, lightUi, host) {
         margin: 0 !important;
         padding: 0 !important;
         float: none !important;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 236px;
       }
 
       /* Flat matte album, playlist & artist tiles across Home, Discover & Library */

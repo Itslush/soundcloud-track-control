@@ -79,7 +79,7 @@ ${prefix} .soundBadge:not(.compact) .soundTitle__username { font-size:calc(14 * 
 ${prefix} .soundBadge__playButton { visibility:visible !important; }
 ${prefix} .soundBadge__playButton .sc-button-play { min-width:calc(44 * var(--tc-phone-unit)); min-height:calc(44 * var(--tc-phone-unit)); }
 ${prefix} :is(.soundBadge__actions,.soundActions__mine) { visibility:visible !important; }
-${prefix} :focus-visible { outline:calc(2 * var(--tc-phone-unit)) solid currentColor; outline-offset:calc(2 * var(--tc-phone-unit)); }
+${prefix} :focus-visible { outline:none; }
 `;
 
 export function createMobileLayout(document) {

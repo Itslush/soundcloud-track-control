@@ -19,6 +19,7 @@ import {
   defaultPitchSettings,
   validPitchSettings,
 } from '../controls/tempo-pitch-settings.js';
+import { validKeybinds } from '../controls/tempo-keybinds.js';
 
 export function createTempoStore(api) {
   const speedPrefix = 'soundcloud.tempo.track.';
@@ -38,7 +39,6 @@ export function createTempoStore(api) {
     oilSpill: false,
     uiRevamp: false,
     hideUpsells: false,
-    focusFeed: false,
     ambientGlow: true,
     controlStyle: 'slider',
     tempoIncrement: defaultTempoIncrement,
@@ -242,20 +242,6 @@ export function createTempoStore(api) {
     return result;
   }
 
-  function validKeybindsPref(value) {
-    if (!value || typeof value !== 'object' || Array.isArray(value))
-      return false;
-    const entries = Object.entries(value);
-    if (entries.length > 32) return false;
-    return entries.every(
-      ([action, chord]) =>
-        typeof action === 'string' &&
-        /^[a-zA-Z0-9_-]{1,40}$/.test(action) &&
-        typeof chord === 'string' &&
-        chord.length <= 40,
-    );
-  }
-
   function validPresetsPref(value) {
     if (!Array.isArray(value) || value.length > 24) return false;
     return value.every(
@@ -296,7 +282,7 @@ export function createTempoStore(api) {
       return Number.isFinite(value) && Math.abs(value) <= 12;
     if (name === 'outputMaxDb') return validOutputDb(value) && value >= -12;
     if (name === 'fx') return validFxSettings(value);
-    if (name === 'keybinds') return validKeybindsPref(value);
+    if (name === 'keybinds') return validKeybinds(value);
     if (name === 'presets') return validPresetsPref(value);
     if (name === 'starredArtists')
       return (
@@ -544,36 +530,39 @@ export function createTempoLibrary(api) {
     const line = document.createElement('div');
     line.className = 'saved-setting';
     line.dataset.type = type;
-    const label = document.createElement('label');
-    label.className = 'saved-switch';
-    const enabled = document.createElement('input');
-    enabled.type = 'checkbox';
-    enabled.checked = saved.enabled;
-    enabled.setAttribute('aria-label', `Use saved ${type} for ${entry.track}`);
-    const name = type === 'speed' ? 'Speed' : 'Timeline';
-    label.append(enabled);
-    enabled.addEventListener('change', () => {
-      const previous = !enabled.checked;
-      const latest = readLatest(entry.track, type);
-      if (
-        !latest ||
-        !mutate(
-          entry.track,
-          type,
-          { ...latest, enabled: enabled.checked },
-          `${name} ${enabled.checked ? 'enabled' : 'disabled'}.${type === 'speed' ? ' Applies next visit.' : ''}`,
-          false,
-        )
-      ) {
-        enabled.checked = latest?.enabled ?? previous;
-        return;
-      }
-    });
-    line.append(label);
+    const name =
+      type === 'speed' ? 'Speed' : type === 'timeline' ? 'Timeline' : 'Hot cues';
+    if (type !== 'cues') {
+      const label = document.createElement('label');
+      label.className = 'saved-switch';
+      const enabled = document.createElement('input');
+      enabled.type = 'checkbox';
+      enabled.checked = saved.enabled;
+      enabled.setAttribute('aria-label', `Use saved ${type} for ${entry.track}`);
+      label.append(enabled);
+      enabled.addEventListener('change', () => {
+        const previous = !enabled.checked;
+        const latest = readLatest(entry.track, type);
+        if (
+          !latest ||
+          !mutate(
+            entry.track,
+            type,
+            { ...latest, enabled: enabled.checked },
+            `${name} ${enabled.checked ? 'enabled' : 'disabled'}.${type === 'speed' ? ' Applies next visit.' : ''}`,
+            false,
+          )
+        ) {
+          enabled.checked = latest?.enabled ?? previous;
+          return;
+        }
+      });
+      line.append(label);
+    }
     if (type === 'speed') {
       const input = document.createElement('input');
       input.type = 'number';
-      input.min = '0.025';
+      input.min = '0.25';
       input.max = '4';
       input.step = '0.001';
       input.value = String(saved.rate);
@@ -613,12 +602,20 @@ export function createTempoLibrary(api) {
       unit.setAttribute('aria-hidden', 'true');
       value.append(input, unit);
       line.append(value);
-    } else {
+    } else if (type === 'timeline') {
       line.append(
         button('Timeline', `Edit timeline for ${entry.track}`, () =>
           api.edit(entry.track),
         ),
       );
+    } else {
+      const count = Array.isArray(saved)
+        ? saved.filter((point) => typeof point === 'number').length
+        : 0;
+      const summary = document.createElement('span');
+      summary.className = 'saved-value';
+      summary.textContent = `Hot cues (${count})`;
+      line.append(summary);
     }
     const remove = button('', `Remove saved ${type} for ${entry.track}`, () => {
       removeSetting(entry.track, type, name);
@@ -666,6 +663,7 @@ export function createTempoLibrary(api) {
       row.append(link);
       appendSetting(row, entry, 'speed');
       appendSetting(row, entry, 'timeline');
+      appendSetting(row, entry, 'cues');
       list.append(row);
     }
     get('.saved-more').hidden = entries.length <= shown;

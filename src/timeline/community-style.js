@@ -95,7 +95,7 @@ html:is([data-tempo-glass-off],[data-tempo-solid-player]) .tempo-community-panel
 .tempo-community-panel .tc-review .tc-tools{margin-top:16px;justify-content:flex-end}
 .tempo-community-panel .tc-review button{margin:0;width:auto;height:36px}
 .tempo-community-panel .tempo-community-status:empty{display:none}
-.tempo-community-panel :is(button,input,a,summary):focus-visible,.tempo-community-control button:focus-visible,.tempo-community-chip:focus-visible{outline:2px solid var(--tempo-revamp-accent,#f50);outline-offset:2px}
+.tempo-community-panel :is(button,input,a,summary):focus-visible,.tempo-community-control button:focus-visible,.tempo-community-chip:focus-visible{outline:none}
 @media (forced-colors:active){.tempo-community-panel .tc-switch input{appearance:auto}.tempo-community-panel .tc-switch input::before{display:none}}
 @media(max-width:390px){.tempo-community-panel{padding-inline:13px}.tempo-community-panel .tc-tools{margin-left:46px}.tempo-community-panel .tc-review .tc-tools{margin-left:0}}
 `;

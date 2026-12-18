@@ -36,9 +36,6 @@ export function createNoopWasmAudio(readEngine, preservesKey) {
     active: () => false,
     hasGraph: () => false,
     crossfadeReady: () => false,
-    acquireBuffered() {
-      throw new Error('Web Audio is unavailable.');
-    },
     label: () =>
       preservesKey()
         ? 'Browser fallback · Web Audio is unavailable.'

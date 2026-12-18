@@ -35,8 +35,7 @@ const ARTWORK_CONTAINERS = `
   .searchItem__artwork,
   .station__artwork,
   .relatedSounds__artwork,
-  .notificationBadge__target,
-  [data-tempo-story-modal="true"]
+  .notificationBadge__target
 `;
 
 const AVATAR_CONTAINERS = `
@@ -59,7 +58,6 @@ const AVATAR_CONTAINERS = `
   .creatorSubscription__avatar,
   .playableTile.m-artist .playableTile__artwork,
   .MuiAvatar-root,
-  [data-tempo-story-sidebar="true"],
   .image__rounded
 `;
 
@@ -76,6 +74,7 @@ html[data-tempo-artwork-color="true"] .image__full:where(.sc-artwork:not(.image_
 html[data-tempo-artwork-color="true"] img:where([src*="artworks-"], [src*="visuals-"], [src*="playlist-"]):where(:not([alt*="Avatar" i])),
 html[data-tempo-artwork-color="true"] .sc-artwork:where([style*="artworks-"], [style*="visuals-"], [style*="playlist-"]),
 html[data-tempo-artwork-color="true"] .image:where([style*="artworks-"], [style*="visuals-"], [style*="playlist-"]),
+html[data-tempo-artwork-color="true"] .visuals__container,
 html[data-tempo-artwork-color="true"] :where(section[aria-label="Track header"]) img:where(:not([alt*="Avatar" i]):not([sizes="24px"]):not([sizes="32px"])),
 html[data-tempo-artwork-color="true"] .soundcloud-tempo-crossfade-artwork,
 html[data-tempo-artwork-color="true"] .soundcloud-tempo-page-hue {
@@ -113,16 +112,6 @@ html[data-tempo-avatar-color="true"]:not([data-tempo-artwork-color="true"]) ${AW
 html[data-tempo-avatar-color="true"]:not([data-tempo-artwork-color="true"]) ${AW} .image:where(:empty):where(:not(.image__rounded)),
 html[data-tempo-avatar-color="true"]:not([data-tempo-artwork-color="true"]) :where(section[aria-label="Track header"]) img:where(:not([alt*="Avatar" i]):not([sizes="24px"]):not([sizes="32px"])) {
   filter: none !important;
-}
-
-/* 5. Re-assert PFP grading inside story modal header/sidebar when ONLY Theme PFPs is on (0,4,1 / 0,3,2) */
-html[data-tempo-avatar-color="true"]:not([data-tempo-artwork-color="true"]) [data-tempo-story-modal="true"] .image__rounded,
-html[data-tempo-avatar-color="true"]:not([data-tempo-artwork-color="true"]) [data-tempo-story-modal="true"] img:where([alt*="Avatar" i]),
-html[data-tempo-avatar-color="true"]:not([data-tempo-artwork-color="true"]) [data-tempo-story-modal="true"] :where([data-tempo-story-sidebar="true"]) .image__full,
-html[data-tempo-avatar-color="true"]:not([data-tempo-artwork-color="true"]) [data-tempo-story-modal="true"] :where([data-tempo-story-sidebar="true"]) img,
-html[data-tempo-avatar-color="true"]:not([data-tempo-artwork-color="true"]) [data-tempo-story-modal="true"] :where([data-tempo-story-sidebar="true"]) .sc-artwork:where([style*="background-image"], :empty),
-html[data-tempo-avatar-color="true"]:not([data-tempo-artwork-color="true"]) [data-tempo-story-modal="true"] :where([data-tempo-story-sidebar="true"]) .image:where(:empty) {
-  filter: url(#tempo-theme-grade) !important;
 }
 
 @media (forced-colors: active) {

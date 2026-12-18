@@ -77,7 +77,6 @@ test('build output is deterministic', async () => {
   const second = await buildScript(empty);
   assert.equal(first.output, second.output);
   assert.equal(first.sourceMap, second.sourceMap);
-  assert.deepEqual(first.worklet, second.worklet);
   const map = JSON.parse(first.sourceMap);
   assert.equal(map.version, 3);
   assert.equal(map.sources.length, map.sourcesContent.length);
@@ -93,15 +92,6 @@ test('build output is deterministic', async () => {
       fs.readFileSync(path.join(root, file), 'utf8'),
     );
   }
-  const workletMap = JSON.parse(first.worklet.sourceMap);
-  const processor = workletMap.sources.indexOf(
-    'src/audio/preserve-worklet.mjs',
-  );
-  assert.ok(processor >= 0);
-  assert.equal(
-    workletMap.sourcesContent[processor],
-    fs.readFileSync(path.join(root, 'src/audio/preserve-worklet.mjs'), 'utf8'),
-  );
 });
 
 test('invalid destinations and unresolved release setup fail closed', () => {

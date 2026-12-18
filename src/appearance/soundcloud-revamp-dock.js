@@ -6,16 +6,16 @@
 
 export function buildRevampDockCss(lightUi, host) {
   return `
-      /* 3. Floating Optical Liquid Glass Player Dock (fluidly synced with --tempo-rail-w) */
+      /* 3. Floating Optical Liquid Glass Player Dock (fluidly synced with --tempo-rail-w, full main-viewport width) */
       ${host} .playControls.playControls {
         position: fixed !important;
-        left: calc(var(--tempo-rail-w, 224px) + 14px) !important;
-        right: 14px !important;
+        left: calc(var(--tempo-rail-w, 224px) + 16px) !important;
+        right: 16px !important;
         bottom: 0 !important;
         width: auto !important;
-        max-width: 1624px !important;
+        max-width: none !important;
         height: auto !important;
-        margin-inline: auto !important;
+        margin-inline: 0 !important;
         border-radius: 20px !important;
         border: 0 !important;
         background: transparent !important;
@@ -52,12 +52,6 @@ export function buildRevampDockCss(lightUi, host) {
           right: 12px !important;
         }
         ${host} .playControls.playControls.m-visible { bottom: 10px !important; }
-      }
-      /* Leave the strongest part of the spectrum below the labels and seek bar. */
-      @media (min-height: 431px) and (min-width: 561px) {
-        ${host} .playControls.playControls:has(.tempo-player-spectrum) {
-          --tempo-spectrum-space: 8px;
-        }
       }
       ${host} .playControls .tempo-player-spectrum {
         z-index: 0 !important;
@@ -123,7 +117,7 @@ export function buildRevampDockCss(lightUi, host) {
         max-width: none !important;
         height: auto !important;
         min-height: 68px !important;
-        padding: 10px 12px calc(10px + var(--tempo-spectrum-space, 0px)) !important;
+        padding: 10px 12px !important;
         margin: 0 !important;
         box-sizing: border-box !important;
       }
@@ -207,7 +201,7 @@ export function buildRevampDockCss(lightUi, host) {
           column-gap: 6px !important;
           row-gap: 8px !important;
           min-height: 0 !important;
-          padding: 12px 12px calc(12px + var(--tempo-spectrum-space, 0px)) !important;
+          padding: 12px 12px !important;
           flex-wrap: nowrap !important;
         }
         ${host} .playControls__elements.playControls__elements > .playControls__soundBadge { grid-column: 1 / 3 !important; grid-row: 1 !important; min-width: 0 !important; max-width: none !important; padding-right: 12px !important; }
@@ -249,7 +243,7 @@ export function buildRevampDockCss(lightUi, host) {
           grid-template-columns: 26px 26px 36px 26px 26px minmax(0, 1fr) 28px !important;
           column-gap: 4px !important;
           row-gap: 7px !important;
-          padding: 9px 12px calc(9px + var(--tempo-spectrum-space, 0px)) !important;
+          padding: 9px 12px !important;
         }
         ${host} .playControls__elements.playControls__elements > .playControls__soundBadge { grid-column: 1 / -1 !important; grid-row: 1 !important; padding-right: 0 !important; }
         ${host} .playControls__elements.playControls__elements > .playControls__shuffle { grid-column: 1 !important; grid-row: 2 !important; justify-self: center !important; }
@@ -381,9 +375,11 @@ export function buildRevampDockCss(lightUi, host) {
         button.playbackSoundBadge__follow, .playbackSoundBadge__showQueue,
         .playbackSoundBadge__actions button
       ) {
+        width: 28px !important;
         height: 28px !important;
         min-width: 28px !important;
-        padding: 0 5px !important;
+        min-height: 28px !important;
+        padding: 0 !important;
         border-radius: 999px !important;
         display: inline-flex !important;
         align-items: center !important;

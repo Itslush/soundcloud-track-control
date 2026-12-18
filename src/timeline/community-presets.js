@@ -635,19 +635,22 @@ export function createCommunityPresets({
   }
   const layoutObserver = new win.MutationObserver((records) => {
     if (!open && !chipVisible) return;
-    if (
-      records.some((record) =>
-        [...record.addedNodes, ...record.removedNodes].some(
-          (node) =>
-            node.nodeType === 1 &&
-            (node.matches('.artistShortcutsModal, .fullScreenOverlay') ||
-              node.querySelector('.artistShortcutsModal, .fullScreenOverlay')),
-        ),
-      )
-    )
-      position();
+    for (const record of records) {
+      for (const node of [...record.addedNodes, ...record.removedNodes]) {
+        if (node.nodeType !== 1) continue;
+        const cl = node.classList;
+        if (
+          cl.contains('artistShortcutsModal') ||
+          cl.contains('fullScreenOverlay') ||
+          node.querySelector('.artistShortcutsModal, .fullScreenOverlay')
+        ) {
+          position();
+          return;
+        }
+      }
+    }
   });
-  layoutObserver.observe(doc.body, { childList: true, subtree: true });
+  layoutObserver.observe(doc.body, { childList: true });
   function keydown(event) {
     if (open && event.key === 'Escape') {
       event.preventDefault();

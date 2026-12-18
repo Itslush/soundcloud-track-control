@@ -105,14 +105,17 @@ export const tempoDialStyle = `
     box-shadow: inset 0 1px 1px rgb(255 255 255 / 9%), 0 1px 2px rgb(0 0 0 / 16%);
   }
   #rate-dial:is(:hover, :focus-visible)::before {
-    border-color: color-mix(in srgb, var(--tempo-accent) 75%, var(--tempo-fg));
+    border-color: color-mix(in srgb, var(--tempo-fg) 32%, transparent);
   }
   #rate-dial .dial-track { stroke: color-mix(in srgb, var(--tempo-fg) 24%, transparent); }
   #rate-dial .dial-fill {
     stroke: var(--tempo-accent);
-    stroke-dasharray: 100;
-    stroke-dashoffset: var(--dial-unfilled, 100);
+    stroke-dasharray: 100 120;
+    stroke-dashoffset: var(--dial-unfilled, 105);
     transform-origin: center;
+  }
+  #rate-dial[data-unity] .dial-fill {
+    stroke-dashoffset: 105;
   }
   #rate-dial[data-slower] .dial-fill { transform: scaleX(-1); }
   #rate-dial .dial-hand {

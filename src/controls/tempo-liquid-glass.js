@@ -32,17 +32,18 @@ export const tempoLiquidGlassStyle = `
     backdrop-filter: url(#tempo-shadow-crystal-panel) blur(calc(6px * var(--tempo-glass-i, 1))) saturate(calc(100% + 45% * var(--tempo-glass-i, 1)));
   }
 
-  /* Prism Warp: RGB chromatic dispersion rim + crisp interior */
+  /* Prism Warp: crisp charles-liquid-glass RGB chromatic dispersion rim + clear optical interior */
   :host([data-tempo-glass='prism']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover], .copy-link-menu) {
-    background: color-mix(in srgb, var(--tempo-surface, #202020) 80%, transparent);
-    -webkit-backdrop-filter: blur(calc(4px * var(--tempo-glass-i, 1))) saturate(calc(100% + 75% * var(--tempo-glass-i, 1))) contrast(1.04);
-    backdrop-filter: blur(calc(4px * var(--tempo-glass-i, 1))) saturate(calc(100% + 75% * var(--tempo-glass-i, 1))) contrast(1.04);
+    background: color-mix(in srgb, var(--tempo-surface, #202020) 68%, transparent);
+    -webkit-backdrop-filter: blur(calc(1.5px * var(--tempo-glass-i, 1))) saturate(calc(100% + 45% * var(--tempo-glass-i, 1))) contrast(1.04);
+    backdrop-filter: blur(calc(1.5px * var(--tempo-glass-i, 1))) saturate(calc(100% + 45% * var(--tempo-glass-i, 1))) contrast(1.04);
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent),
-      0 22px 54px rgb(0 0 0 / 50%);
+      inset 0 1px 0 color-mix(in srgb, #ffffff 42%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, #ffffff 14%, transparent),
+      0 22px 54px rgb(0 0 0 / 48%);
   }
   :host([data-tempo-optics='svg'][data-tempo-glass='prism']) :is(.settings, .tempo-editor:not(.tempo-editor-inline), .tempo-choice-list, #tempo-fader[popover], .copy-link-menu) {
-    backdrop-filter: url(#tempo-shadow-prism-panel) blur(calc(3px * var(--tempo-glass-i, 1))) saturate(calc(100% + 65% * var(--tempo-glass-i, 1)));
+    backdrop-filter: blur(calc(0.6px * var(--tempo-glass-i, 1))) url(#tempo-shadow-prism-panel) saturate(calc(100% + 35% * var(--tempo-glass-i, 1)));
   }
 
   /* Deep Dome: heavy sculpted frosted core + deep curved lens bend at rim */
@@ -248,8 +249,8 @@ export const tempoLiquidGlassStyle = `
       0 1px 2px rgb(0 0 0 / 24%);
   }
   .settings .appearance-options label:has(input:focus-visible) {
-    outline: 2px solid var(--tempo-accent);
-    outline-offset: 1px;
+    outline: none;
+    border-color: color-mix(in srgb, var(--tempo-fg) 32%, transparent);
   }
 
   /* Custom search field & disclosure chrome */

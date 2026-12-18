@@ -264,8 +264,7 @@ export function buildStoryCss(host) {
     ${strip} :is(.tileGallery__sliderPanelSlide:hover, .tempo-nt-arrow:enabled:hover) { background: var(--tempo-btn-bg-hover); }
     ${strip} [data-tempo-previewing] { background: color-mix(in srgb, var(--tempo-revamp-accent) 18%, transparent); }
     ${strip} button:focus-visible, ${panel} :is(button,input,a):focus-visible {
-      outline: 2px solid var(--tempo-revamp-accent) !important;
-      outline-offset: -2px;
+      outline: none !important;
     }
 
     /* Let Home receive pointer and scroll events outside the clip controls. */

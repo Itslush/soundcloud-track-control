@@ -53,4 +53,5 @@ export function createPitchOutput(
   input: GainNode;
   setEnabled(enabled: boolean, mode?: PeakProtectionMode): void;
   setMode(mode: PeakProtectionMode): void;
+  dispose(): void;
 };

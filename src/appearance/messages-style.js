@@ -76,7 +76,7 @@ export function buildMessagesCss(host) {
       box-shadow:inset 0 1px var(--tempo-revamp-hairline);
     }
     ${host} .inboxItem.active .conversationBadge__image {
-      border-radius:50%; outline:2px solid var(--tempo-revamp-accent); outline-offset:2px;
+      border-radius:50%; box-shadow:0 0 0 1px color-mix(in srgb,var(--tempo-revamp-ink) 22%,transparent);
     }
     ${host} .inboxItem.active .conversationBadge__senderName { font-weight:750; }
     ${host} .inbox .inboxItem .conversationBadge { background:transparent !important; }
@@ -186,7 +186,7 @@ export function buildMessagesCss(host) {
       box-shadow:inset 0 1px var(--tempo-revamp-hairline);
       transition:border-color .15s;
     }
-    ${composer}:focus-within { border-color:color-mix(in srgb,var(--tempo-revamp-accent) 56%,transparent) !important; }
+    ${composer}:focus-within { border-color:color-mix(in srgb,var(--tempo-revamp-ink) 26%,transparent) !important; }
     ${composer} :is(.textfield,.textfield__inputWrapper,label,.textfield__label,.sc-form-field-label) {
       margin:0 !important; padding:0 !important; background:none !important;
       border:0 !important; box-shadow:none !important; min-width:0;

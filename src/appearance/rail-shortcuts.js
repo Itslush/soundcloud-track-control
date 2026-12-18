@@ -21,6 +21,7 @@ export function createRailShortcuts(doc) {
   let nav = null;
   let observer = null;
   let homeObserver = null;
+  let homeFrame = 0;
   let promotedMod = null;
   let promotedAnchor = null;
   const newTracks = createNewTracks(doc, win);
@@ -45,6 +46,10 @@ export function createRailShortcuts(doc) {
     promotedAnchor = null;
     homeObserver?.disconnect();
     homeObserver = null;
+    if (homeFrame) {
+      win.cancelAnimationFrame?.(homeFrame);
+      homeFrame = 0;
+    }
   }
 
   function promoteNewTracks() {
@@ -75,7 +80,18 @@ export function createRailShortcuts(doc) {
       if (!homeObserver && typeof MutationObserver === 'function') {
         const root = doc.querySelector('#content') || doc.body;
         if (root) {
-          homeObserver = new MutationObserver(() => promoteNewTracks());
+          let misses = 0;
+          homeObserver = new MutationObserver(() => {
+            if (homeFrame) return;
+            homeFrame = win.requestAnimationFrame(() => {
+              homeFrame = 0;
+              promoteNewTracks();
+              if (!promotedMod && ++misses >= 20) {
+                homeObserver?.disconnect();
+                homeObserver = null;
+              }
+            });
+          });
           homeObserver.observe(root, { childList: true, subtree: true });
         }
       }
@@ -89,6 +105,10 @@ export function createRailShortcuts(doc) {
     newTracks.attach(mod);
     homeObserver?.disconnect();
     homeObserver = null;
+    if (homeFrame) {
+      win.cancelAnimationFrame?.(homeFrame);
+      homeFrame = 0;
+    }
   }
 
   function syncActive() {
@@ -103,7 +123,25 @@ export function createRailShortcuts(doc) {
     }
   }
 
+  function syncSearchPlaceholder() {
+    const input = doc.querySelector('.headerSearch__input');
+    if (!input) return;
+    const current = input.getAttribute('placeholder') || '';
+    if (current && current !== 'Search' && !input.hasAttribute('data-tempo-orig-placeholder')) {
+      input.setAttribute('data-tempo-orig-placeholder', current);
+      input.setAttribute('placeholder', 'Search');
+    }
+  }
+
+  function restoreSearchPlaceholder() {
+    const input = doc.querySelector('.headerSearch__input[data-tempo-orig-placeholder]');
+    if (!input) return;
+    input.setAttribute('placeholder', input.getAttribute('data-tempo-orig-placeholder'));
+    input.removeAttribute('data-tempo-orig-placeholder');
+  }
+
   function mount() {
+    syncSearchPlaceholder();
     if (nav?.isConnected) return syncActive();
     const headerInner = doc.querySelector('.header__inner');
     const loggedIn = doc.querySelector('.header__userNav');
@@ -171,6 +209,7 @@ export function createRailShortcuts(doc) {
     observer?.disconnect();
     observer = null;
     restoreNewTracks();
+    restoreSearchPlaceholder();
     removeSiteLinks();
     removeViews();
     removeWaveforms();

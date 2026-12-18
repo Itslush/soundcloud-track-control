@@ -218,7 +218,6 @@ export const APPEARANCE_KEYS = Object.freeze({
   oilSpill: 'soundcloud.tempo.oilSpill',
   uiRevamp: 'soundcloud.tempo.uiRevamp',
   hideUpsells: 'soundcloud.tempo.hideUpsells',
-  focusFeed: 'soundcloud.tempo.focusFeed',
   ambientGlow: 'soundcloud.tempo.ambientGlow',
 });
 

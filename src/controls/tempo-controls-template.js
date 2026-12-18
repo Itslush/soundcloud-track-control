@@ -2,6 +2,7 @@ import { controlsStyle } from './tempo-controls-style.js';
 import { iconMarkup, LUCIDE, memoryButtonSvg } from './tempo-ui-icons.js';
 import { themesPanelMarkup } from './tempo-themes-ui.js';
 import { shadersPanelMarkup } from './tempo-shaders-ui.js';
+import { onboardingMarkup } from './tempo-onboarding.js';
 import {
   peakModeMarkup,
   pitchEngineOptionsMarkup,
@@ -59,7 +60,7 @@ export function controlsTemplate({
         </div>
         <div class="slider-wrap"
           ><button id="rate-dial" type="button" role="slider" aria-label="Playback speed dial" aria-orientation="vertical"
-            aria-valuemin="${MIN}" aria-valuemax="${MAX}" aria-valuenow="1" aria-describedby="dial-help" hidden>
+            aria-valuemin="${MIN}" aria-valuemax="${MAX}" aria-valuenow="1" aria-describedby="dial-help" data-unity hidden>
             <svg viewBox="0 0 32 32" aria-hidden="true">
               <path class="dial-track" d="M6.45 25.55a13.5 13.5 0 1 1 19.1 0"/>
               <path class="dial-fill" pathLength="100" d="M16 2.5a13.5 13.5 0 0 1 9.55 23.05"/>
@@ -199,8 +200,8 @@ export function controlsTemplate({
           ></header
         >
         <p class="control-setup-intro" hidden
-          >Choose a tempo control and whether to show key shift in the player.
-          You can change both later in Appearance.</p
+          >Set up your player controls, theme, and audio engine. Everything can
+          be changed anytime in Settings.</p
         >
         <div class="settings-tabs" role="tablist" aria-label="Settings sections">
           <button
@@ -852,6 +853,7 @@ export function controlsTemplate({
                     <option value="vertical">Vertical slider</option>
                   </select></label
                 >
+                ${onboardingMarkup()}
                 <label class="increment-label"
                   >Default tempo increment
                   <input

@@ -93,7 +93,8 @@ export function installWaveforms(doc) {
   doc.querySelectorAll(SCENE).forEach((scene) => size.observe(scene));
   const layers = new win.MutationObserver((records) => {
     for (const { target, addedNodes } of records) {
-      if (addedNodes.length && target.matches?.(SCENE)) size.observe(target);
+      if (addedNodes.length && target.classList?.contains('waveform__scene'))
+        size.observe(target);
     }
   });
   layers.observe(doc.body, { subtree: true, childList: true });

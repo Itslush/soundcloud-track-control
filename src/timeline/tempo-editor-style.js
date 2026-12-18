@@ -361,8 +361,7 @@ export const editorStyle = `
           cursor: default;
         }
         .tempo-editor :focus-visible {
-          outline: 2px solid var(--tempo-accent);
-          outline-offset: 2px;
+          outline: none;
         }
         .editor-point-picker {
           max-width: 100%;

@@ -342,7 +342,8 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
       rate = automated;
     }
     try {
-      if (!bufferedAudio?.sync(audio)) applyNative(audio);
+      bufferedAudio?.observe(audio);
+      applyNative(audio);
     } catch (error) {
       if (!failure) {
         console.warn('[SoundCloud Tempo]', error);
@@ -730,7 +731,6 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   });
   const outputLevel = createOutputLevel({ references, readUI: () => ui });
   wasmAudio = createWasmAudio({
-    audioModules,
     peakProtection: readPeakProtection(),
     outputLevel,
     seekOutput: (audio, context, source) =>
@@ -744,37 +744,13 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
     apply,
     discover,
     onGraphReady: (audio) => {
-      bufferedAudio?.graphReady(audio);
+      bufferedAudio?.select(audio);
       if (!audio.paused) { crossfade?.select(audio); appearance?.wakeSpectrum(); }
     },
   });
   bufferedAudio = createBufferedPlayback({
     modules: audioModules,
-    graph: wasmAudio,
-    readSettings: (audio) => ({
-      track: trackKey,
-      rate,
-      mode: preservesKey() ? 'preserve' : 'natural',
-      wasm: useWasm,
-      schedule: timeline.playbackSchedule(audio),
-    }),
-    media: function* () {
-      for (const reference of references) {
-        const audio = reference.deref();
-        if (audio) yield audio;
-      }
-    },
-    applyNative,
-    onState: render,
-    recoverNative(audio) {
-      timeline?.suspend();
-      rate = 0.25;
-      applyNative(audio);
-    },
-    onFailure(message) {
-      failure = message;
-      announce(message);
-    },
+    readSettings: () => ({ track: trackKey }),
   });
   crossfade = createCrossfade({
     modules: audioModules,
@@ -953,7 +929,7 @@ import { installClipboardSharing } from '../sharing/clipboard.js';
   });
   observeHostMutations({
     document, readControl: () => ui?.host, isAudio, apply,
-    markDirty: pageArtwork.markDirty, scheduleRefresh,
+    markDirty: pageArtwork.markDirty, scheduleRefresh, scheduleArtwork: pageArtwork.schedule,
   });
   window.addEventListener('storage', (event) => extras?.handleStorage(event));
   window.addEventListener('resize', syncTheme);

@@ -1,5 +1,9 @@
 import { writeRawClipboardText } from '../sharing/clipboard.js';
-import { savedSitePalette } from '../appearance/soundcloud-themes.js';
+import {
+  APPEARANCE_KEYS,
+  savedSitePalette,
+} from '../appearance/soundcloud-themes.js';
+import { normalizeCardStyle } from '../sharing/share-palette.js';
 
 const EMBED_COOLDOWN_MS = 5 * 60 * 1000;
 const COOLDOWN_KEY = 'soundcloud.tempo.embedCooldownUntil';
@@ -42,6 +46,23 @@ function writeCooldownUntil(until) {
 function readThemePalette() {
   try {
     return savedSitePalette(window.localStorage);
+  } catch {
+    return undefined;
+  }
+}
+
+function readCardStyle() {
+  try {
+    const s = window.localStorage;
+    if (!s) return undefined;
+    const rawIntensity = s.getItem(APPEARANCE_KEYS.glassIntensity);
+    return normalizeCardStyle({
+      solidPlayer: s.getItem(APPEARANCE_KEYS.solidPlayer) === 'true',
+      artworkGlass: s.getItem(APPEARANCE_KEYS.artworkGlass) === 'true',
+      artworkColor: s.getItem(APPEARANCE_KEYS.artworkColor) === 'true',
+      glassStyle: s.getItem(APPEARANCE_KEYS.glassStyle) || 'crystal',
+      glassIntensity: rawIntensity === null ? 100 : Number(rawIntensity),
+    });
   } catch {
     return undefined;
   }
@@ -550,9 +571,13 @@ export function initCopyLinkMenu({
       }
     };
 
-    const payload = theme
-      ? { code, publish: true, theme }
-      : { code, publish: true };
+    const style = readCardStyle();
+    const payload = {
+      code,
+      publish: true,
+      ...(theme ? { theme } : {}),
+      ...(style ? { style } : {}),
+    };
     await runRequest(api.href, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

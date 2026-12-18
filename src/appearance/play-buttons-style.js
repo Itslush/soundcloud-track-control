@@ -14,7 +14,8 @@ export function buildPlayButtonsCss(ui, icons) {
       --tempo-track-icon:${icons.play};
       --tempo-track-icon-size:63%;
       --tempo-track-offset:0%;
-      contain:paint;
+      contain:layout style;
+      overflow:visible !important;
       box-sizing:border-box !important; padding:0 !important;
       background:var(--tempo-play-contrast,none) var(--tempo-play-bg,transparent) !important;
       border:0 !important; border-radius:50% !important; box-shadow:none !important;
@@ -38,7 +39,7 @@ export function buildPlayButtonsCss(ui, icons) {
         transform:translateX(var(--tempo-track-offset)) !important; pointer-events:none;
         transition:scale 140ms var(--tempo-ease-out);
       }
-      &:focus-visible { outline:2px solid var(--tempo-revamp-accent); outline-offset:2px; }
+      &:focus-visible { outline:none; }
       @media (hover:hover) and (pointer:fine) {
         &:enabled:hover, &[href]:hover { background-color:var(--tempo-btn-bg-hover) !important; }
         &:hover::after { scale:1.06; }

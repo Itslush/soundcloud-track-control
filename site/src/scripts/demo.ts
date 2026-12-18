@@ -339,6 +339,29 @@ export function initDemo(sharedProfile?: TempoProfile) {
     syncMode();
   }
 
+  function scaleLane<T extends { t: number; d: number }>(
+    points: T[],
+    scale: number,
+    maxTime: number,
+  ): T[] {
+    if (scale === 1) return points;
+    const result: T[] = [];
+    for (let index = 0; index < points.length; index++) {
+      const point = points[index];
+      if (index === 0) {
+        result.push({ ...point, t: 0, d: 0 });
+        continue;
+      }
+      const previous = result[result.length - 1];
+      const t = Math.min(maxTime, round(point.t * scale));
+      if (t <= previous.t) continue;
+      const maxFade = Math.max(0, round(t - previous.t));
+      const d = Math.min(maxFade, Math.max(0, round(point.d * scale)));
+      result.push({ ...point, t, d });
+    }
+    return result;
+  }
+
   function finalizeTrack(next: number) {
     if (next < 1 || next > 86400)
       throw new Error('Use audio between one second and 24 hours long.');
@@ -349,22 +372,15 @@ export function initDemo(sharedProfile?: TempoProfile) {
     const track = trackPath || '/demo/local-audio';
     editor.changeTrack(track);
     editor.observe(preview.audio);
+    const targetDuration = sharedProfile ? data!.duration : duration;
     editor.loadDraft({
       ...data,
       track,
-      duration: sharedProfile ? data!.duration : duration,
-      points: data!.points.map((point) => ({
-        ...point,
-        t: round(point.t * scale),
-        d: round(point.d * scale),
-      })),
+      duration: targetDuration,
+      points: scaleLane(data!.points, scale, targetDuration),
       ...(data!.pitchPoints
         ? {
-            pitchPoints: data!.pitchPoints.map((point) => ({
-              ...point,
-              t: round(point.t * scale),
-              d: round(point.d * scale),
-            })),
+            pitchPoints: scaleLane(data!.pitchPoints, scale, targetDuration),
           }
         : {}),
     });

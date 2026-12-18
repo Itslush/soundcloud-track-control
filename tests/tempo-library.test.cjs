@@ -94,7 +94,6 @@ test('fractional pitch, automation and pitch preferences survive a backup round 
   input.preferences.oilSpill = true;
   input.preferences.uiRevamp = true;
   input.preferences.hideUpsells = true;
-  input.preferences.focusFeed = true;
   input.preferences.ambientGlow = false;
   input.preferences.starredArtists = ['sewerslvt', 'oxy'];
   input.preferences.peakProtection = false;
@@ -143,7 +142,6 @@ test('fractional pitch, automation and pitch preferences survive a backup round 
   );
   assert.equal(second.map.get('soundcloud.tempo.uiRevamp'), 'true');
   assert.equal(second.map.get('soundcloud.tempo.hideUpsells'), 'true');
-  assert.equal(second.map.get('soundcloud.tempo.focusFeed'), 'true');
   assert.equal(second.map.get('soundcloud.tempo.ambientGlow'), 'false');
   assert.equal(second.map.get('soundcloud.tempo.peakProtection'), 'false');
   assert.equal(second.map.get('soundcloud.tempo.tempoIncrement'), '0.125');

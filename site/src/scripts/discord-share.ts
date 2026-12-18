@@ -76,7 +76,7 @@ export function initDiscordShare(
       ...options,
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
     });
-    const value: unknown = await response.json();
+    const value: unknown = await response.json().catch(() => null);
     if (started !== epoch) return;
     if ([404, 410].includes(response.status)) job = '';
     if (!value || typeof value !== 'object')

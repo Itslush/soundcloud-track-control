@@ -69,12 +69,54 @@ export function installTrackViews(doc) {
   let query = '';
   let likes = false;
   let releaseCovers;
+  let releaseArtClick;
   const playlist = () => list?.matches('.trackList, .systemPlaylistTrackList');
+
+  function bindGridArtworkPlay(target) {
+    const onClick = (event) => {
+      if (
+        view !== 'grid' ||
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const el = event.target;
+      if (!el?.closest) return;
+      if (
+        el.closest(
+          '.playButton, .sc-button-play, .sc-button-pause, button, .tempo-dj-pill, .tempo-dj-pills',
+        )
+      )
+        return;
+      const art = el.closest(
+        '.sound__artwork, .sound__coverArt, .trackItem__image, .playableTile__artwork',
+      );
+      if (!art || !target.contains(art)) return;
+      const card = art.closest(
+        '.soundList__item, .trackList__item, .systemPlaylistTrackList__item, .playableTile',
+      );
+      const playBtn = card?.querySelector(
+        '.soundTitle__playButton .playButton, .soundTitle__playButton .sc-button-play, .soundTitle__playButton .sc-button-pause, .trackItem__play .playButton, .trackItem__play .sc-button-play, .trackItem__play .sc-button-pause, .playableTile__playButton .playButton, .playableTile__playButton .sc-button-play, .playableTile__playButton .sc-button-pause, .sc-button-play, .sc-button-pause',
+      );
+      if (!playBtn) return;
+      event.preventDefault();
+      event.stopPropagation();
+      playBtn.click();
+    };
+    target.addEventListener('click', onClick, true);
+    return () => target.removeEventListener('click', onClick, true);
+  }
 
   function clearList() {
     if (!list) return;
     releaseCovers?.();
     releaseCovers = undefined;
+    releaseArtClick?.();
+    releaseArtClick = undefined;
     list.removeAttribute('data-tempo-track-view');
     list
       .querySelector('.listDisplayToggle')
@@ -185,6 +227,7 @@ export function installTrackViews(doc) {
       query = event.target.value.trim().toLocaleLowerCase();
       update();
     });
+    releaseArtClick = bindGridArtworkPlay(list);
     update();
     nativeView();
   }

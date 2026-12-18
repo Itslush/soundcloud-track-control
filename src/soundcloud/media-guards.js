@@ -102,16 +102,8 @@ export function createMediaGuards({
         readServices().bufferedAudio.select(this);
         readServices().crossfade?.select(this);
         apply(this);
-        return readServices().bufferedAudio.play(this, () =>
-          Reflect.apply(play, this, args),
-        );
       }
       return Reflect.apply(play, this, args);
-    };
-    const pause = proto.pause;
-    proto.pause = function (...args) {
-      if (isAudio(this) && readServices().bufferedAudio.pause(this)) return;
-      return Reflect.apply(pause, this, args);
     };
     for (const event of ['play', 'loadedmetadata']) {
       document.addEventListener(

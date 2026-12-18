@@ -23,7 +23,7 @@ export function createApp({
   origin = process.env.PUBLIC_ORIGIN ||
     (siteUrl && new URL(siteUrl).origin) ||
     'http://127.0.0.1:4322',
-  basePath = siteUrl ? new URL(siteUrl).pathname : '/',
+  basePath = process.env.BASE_PATH || (siteUrl ? new URL(siteUrl).pathname : '/'),
   siteRoot = root,
   staticOptions,
   trustLoopbackProxy = process.env.TRUST_LOOPBACK_PROXY === '1',

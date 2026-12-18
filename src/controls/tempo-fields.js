@@ -232,7 +232,7 @@ export function enhanceTempoFields(root, { positionMenu } = {}) {
 export const tempoFieldStyle = `
 :is(:host, .tempo-editor) input:is([type='text'], [type='number'], [type='search'], [type='url'], :not([type])):focus {
   outline: none;
-  box-shadow: inset 0 0 0 1.5px var(--tempo-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tempo-fg) 26%, transparent);
   border-radius: 5px;
 }
 @media (forced-colors: active) {
@@ -258,6 +258,6 @@ export const tempoFieldStyle = `
 .tempo-choice-list .tempo-choice-check { flex:none; opacity:0; color:var(--tempo-accent-ink,var(--tempo-accent)); }
 .tempo-choice-list [aria-selected="true"] { color:var(--tempo-fg); font-weight:600; background:color-mix(in srgb,var(--tempo-fg) 6%,transparent); }
 .tempo-choice-list [aria-selected="true"] .tempo-choice-check { opacity:1; }
-.tempo-number-arrows button:focus-visible,.tempo-choice button:focus-visible { outline:2px solid var(--tempo-accent); outline-offset:1px; }
+.tempo-number-arrows button:focus-visible,.tempo-choice button:focus-visible { outline:none; background:color-mix(in srgb,var(--tempo-fg) 10%,transparent); }
 .tempo-number-arrows button:disabled { opacity:.35; }
 `;

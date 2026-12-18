@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.6
+
+- **Grid & Compact view fixes:** Fixed play button left-edge clipping, restored click-to-play on cover artwork, hid duplicate visual banners (`.visuals`) and dark scrim overlays on `.visualSound` tracks, and normalized their headers.
+- **Player dock polish:** Expanded the bottom dock across the full main viewport width with balanced side padding, removed the extra visualizer bottom padding so controls stay vertically centered, fixed the double-rendered queue icon, and fixed the orange cap dot artifact at 1× on the tempo dial.
+- **Prism Warp & glass:** Rebuilt Prism Warp displacement maps and RGB dispersion to match `charles-liquid-glass`, removed post-refraction blur smear, and restored crisp optical edges across wide docks and panels.
+- **Search bar & focus cleanup:** Removed harsh orange focus outlines and focus-within borders across the page and controls, shortened the truncated rail placeholder to `Search`, matched the search bar radius to the rail (`8px`), and centered the leading search icon.
+- **Themes, private pages & onboarding:** Extended Experimental UI theme styling (including private track embeds `/n/.../s-...`), redesigned the Themes tab with search, categories, and accurate mini-UI previews, and expanded first-time setup to introduce recent features and customization options.
+- **Discord embed card & compression:** Redesigned the embed card with the official Track Control logo, cleaner single-accent waveform, theme/glass/artwork style syncing, crisp `-t500x500` Lanczos rendering, flush drop shadows, and multi-stage >48 MiB compression (`480p -> 360p -> 240p` + adaptive AAC rate/channels + overshoot retry).
+- **Performance & readability:** Reduced infinite-scroll hitching on Likes and Home (incremental artwork grading, decoupled mutation refreshes, `content-visibility: auto`, root-scoped DJ decoration), embedded the Track Control logo as the userscript `@icon`, split `tempo-controls-render.js`, and added AST-aware blank-line spacing + Prettier formatting to both unminified builds.
+- Updated the `soundcloud-rpc` desktop plugin (`soundcloud_tempo_control.js`) to v1.4.6.
+
 ## 1.4.5
 
 - Added pitch engine quality options under Audio: quality, tonality limit, formant shift and base, peak mode and WAV bit depth.

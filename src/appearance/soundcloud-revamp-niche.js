@@ -118,6 +118,42 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         ${trackEmbed} ul[aria-label="Comments"] > li:hover { background: var(--tempo-btn-bg) !important; }
       }
       ${trackEmbed} .MuiTypography-h2 { font-variant-numeric: tabular-nums !important; letter-spacing: -0.02em !important; }
+      ${trackEmbed} :is(.MuiMenu-paper, .MuiPopover-paper, .MuiDialog-paper) {
+        background: var(--tempo-revamp-glass-panel) !important;
+        -webkit-backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+        backdrop-filter: var(--tempo-revamp-filter-panel-css) !important;
+        color: var(--tempo-revamp-ink) !important;
+        border: 1px solid var(--tempo-revamp-hairline-strong) !important;
+        border-radius: var(--tempo-r-lg) !important;
+        box-shadow: var(--tempo-revamp-shadow-popover) !important;
+      }
+      ${trackEmbed} :is(.MuiTabs-root, .MuiAppBar-root) { background: transparent !important; border-color: var(--tempo-revamp-hairline) !important; color: var(--tempo-revamp-ink) !important; box-shadow: none !important; }
+      ${trackEmbed} .MuiTab-root { color: var(--tempo-revamp-muted) !important; font-weight: 600 !important; text-transform: none !important; }
+      ${trackEmbed} .MuiTab-root.Mui-selected { color: var(--tempo-revamp-ink) !important; }
+      ${trackEmbed} .MuiTabs-indicator { background-color: var(--tempo-revamp-accent) !important; }
+      ${trackEmbed} :is(.MuiChip-root, .MuiAlert-root) {
+        background: var(--tempo-btn-bg) !important;
+        color: var(--tempo-revamp-ink) !important;
+        border: 1px solid var(--tempo-revamp-hairline-strong) !important;
+        border-radius: var(--tempo-r-sm) !important;
+      }
+      ${trackEmbed} :is(.MuiOutlinedInput-root, .MuiFilledInput-root, .MuiInputBase-root) {
+        background: var(--tempo-input-bg) !important;
+        color: var(--tempo-revamp-ink) !important;
+        border-radius: var(--tempo-r-sm) !important;
+      }
+      ${trackEmbed} .MuiOutlinedInput-notchedOutline { border-color: var(--tempo-revamp-border-input) !important; }
+      ${trackEmbed} :is(.MuiAccordion-root, .MuiTableContainer-root) {
+        background: var(--tempo-card-bg) !important;
+        color: var(--tempo-revamp-ink) !important;
+        border: 1px solid var(--tempo-revamp-hairline) !important;
+        border-radius: var(--tempo-r-md) !important;
+        box-shadow: none !important;
+      }
+      ${trackEmbed} .MuiTableCell-root { color: var(--tempo-revamp-ink) !important; border-color: var(--tempo-revamp-hairline) !important; }
+      @media (hover: hover) and (pointer: fine) {
+        ${trackEmbed} :is(.MuiListItemButton-root, .MuiMenuItem-root):hover { background: var(--tempo-btn-bg) !important; }
+      }
       ${trackEmbed}[data-tempo-hide-upsells="true"] :is(a[href*="/checkout"], a[href*="checkout.soundcloud"], a[href*="/pro"], [class*="upsell" i]) { display: none !important; }
 
       /* Global 1:1 circular avatar guard (kills stretched oval PFPs everywhere) */
@@ -255,7 +291,7 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         min-height: 30px !important;
         box-sizing: border-box !important;
       }
-      ${host} .sc-button.sc-button-icon:not(.sc-button-play, .sc-button-pause, .playButton) > div {
+      ${host} .sc-button.sc-button-icon:not(.sc-button-play, .sc-button-pause, .playButton, .playbackSoundBadge__showQueue) > div {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -371,6 +407,52 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         border: 1px solid var(--tempo-revamp-hairline) !important;
         text-align: center !important;
       }
+      /* Private track badges/banners, Charts, Stations, Upload, Tags, Search People & Settings */
+      ${host} .sc-label-private {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        padding: 3px 10px !important;
+        border-radius: 999px !important;
+        background: color-mix(in srgb, var(--tempo-revamp-accent) 16%, var(--tempo-card-bg)) !important;
+        border: 1px solid color-mix(in srgb, var(--tempo-revamp-accent) 38%, transparent) !important;
+        color: var(--tempo-revamp-ink) !important;
+        font-size: 11.5px !important;
+        font-weight: 650 !important;
+      }
+      ${host} :is(.secretTokenBanner, .privateTrackBanner, .listenEngagement__secretLink, .secretLinkField) {
+        padding: 12px 16px !important;
+        margin-bottom: 14px !important;
+        border-radius: var(--tempo-r-md) !important;
+        background: var(--tempo-card-bg) !important;
+        border: 1px solid var(--tempo-revamp-hairline-strong) !important;
+        color: var(--tempo-revamp-ink) !important;
+      }
+      ${host} :is(.g-box-full, .l-settings .settingsMain__content, .accountSettings, .connectedApps, .subscriptionSettings, .stationHeader, .stationInfo, .tagHeader, .uploadMain__chooserContainer, .chooseFiles, .quotaMeter, .editTrackItem, .userNetworkTop) {
+        border-radius: var(--tempo-r-lg) !important;
+        background: var(--tempo-card-bg) !important;
+        border: 1px solid var(--tempo-revamp-hairline) !important;
+        color: var(--tempo-revamp-ink) !important;
+        box-shadow: none !important;
+      }
+      ${host} :is(.chartsMain__filters, .chartTracks, .stationTrackList) {
+        border-radius: var(--tempo-r-lg) !important;
+        background: var(--tempo-card-bg) !important;
+        border: 1px solid var(--tempo-revamp-hairline) !important;
+        padding: 12px !important;
+      }
+      ${host} :is(.chartTrack, .userItem) {
+        padding: 12px 14px !important;
+        border-radius: var(--tempo-r-md) !important;
+        border-bottom: 1px solid var(--tempo-revamp-hairline) !important;
+        background: transparent !important;
+        transition: background-color 140ms var(--tempo-ease-out);
+      }
+      ${host} :is(.chartTrack, .userItem):last-child { border-bottom: 0 !important; }
+      ${host} .chartTrack__position { color: var(--tempo-revamp-muted) !important; font-variant-numeric: tabular-nums; font-weight: 700 !important; }
+      @media (hover: hover) and (pointer: fine) {
+        ${host} :is(.chartTrack, .userItem):hover { background: var(--tempo-card-bg-hover) !important; }
+      }
 
       /* 18. TASTEFUL COMPOSITE-ONLY MOTION SYSTEM (Emil Kowalski / better-motion / choreograph) */
       ${ui}[data-tempo-switching="true"] *,
@@ -429,12 +511,11 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         animation: tempo-rise-in 220ms var(--tempo-ease-out) 50ms backwards;
       }
 
-      /* Non-uniform shrinking-gap wave on first 4 Home shelves (<= 290ms total) */
-      ${host} .mixedModularHome__item { animation: tempo-rise-in 230ms var(--tempo-ease-out) backwards; }
+      /* Non-uniform shrinking-gap wave on first 3 above-the-fold Home shelves only (zero mid-scroll GPU layer spikes) */
+      ${host} .mixedModularHome__item { content-visibility: auto; contain-intrinsic-size: auto 340px; }
+      ${host} .mixedModularHome__item:nth-child(-n+3) { animation: tempo-rise-in 230ms var(--tempo-ease-out) backwards; }
       ${host} .mixedModularHome__item:nth-child(2) { animation-delay: 45ms; }
       ${host} .mixedModularHome__item:nth-child(3) { animation-delay: 80ms; }
-      ${host} .mixedModularHome__item:nth-child(4) { animation-delay: 105ms; }
-      ${host} .mixedModularHome__item:nth-child(n+5) { animation-delay: 105ms; }
 
       /* Pointer-gated tactile micro-motion on compact controls (skip dense grid artwork & tile play-button transitions to prevent nested GPU layer thrashing) */
       ${host} .playbackTimeline__progressHandle {
@@ -560,7 +641,6 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         box-shadow: inset 0 1px 0 var(--tempo-revamp-rim) !important;
       }
       ${host}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(
-        .headerSearch__input,
         .collectionSection .textfield__input,
         .collectionSection .sc-input,
         .collectionSection .listDisplayToggle__options,
@@ -574,7 +654,6 @@ export function buildRevampNicheAndMotionCss(ui, lightUi, host) {
         box-shadow: inset 0 1px 0 var(--tempo-revamp-rim), inset 0 -1px 0 color-mix(in srgb, var(--tempo-revamp-ink) 5%, transparent), 0 4px 12px rgb(0 0 0 / 18%) !important;
       }
       ${lightUi}:is([data-tempo-oil-spill="true"], [data-tempo-bg-fx="true"]) :is(
-        .headerSearch__input,
         .collectionSection .textfield__input,
         .collectionSection .sc-input,
         .collectionSection .listDisplayToggle__options,

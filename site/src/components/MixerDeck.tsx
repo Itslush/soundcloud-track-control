@@ -40,20 +40,17 @@ type EqValues = Record<EqBand, number>;
 
 const flatEq: EqValues = { low: 0, mid: 0, high: 0 };
 
+import { parseSoundCloudTrackUrl } from '../../../src/sharing/soundcloud-url.js';
+
 function trackUrl(value: string) {
-  const url = new URL(value);
-  if (
-    url.protocol !== 'https:' ||
-    !['soundcloud.com', 'www.soundcloud.com', 'm.soundcloud.com'].includes(
-      url.hostname,
-    ) ||
-    url.username ||
-    url.password ||
-    url.port ||
-    !/^\/[\w-]+\/[\w-]+\/?$/.test(url.pathname)
-  )
-    throw new Error('Enter a public SoundCloud track URL.');
-  return 'https://soundcloud.com' + url.pathname;
+  const parsed = parseSoundCloudTrackUrl(value);
+  if (!parsed.ok)
+    throw new Error(
+      parsed.reason === 'not-track'
+        ? 'Use a single public track, not a playlist or profile.'
+        : 'Enter a public SoundCloud track URL.',
+    );
+  return parsed.url;
 }
 
 function formatDb(value: number) {
@@ -476,10 +473,11 @@ export function MixerDeck({
             className="deck-tone-reset"
             hidden={!toneAltered}
             onClick={() => {
+              const resetGain = Math.min(0, gainCapDb);
               setEq(flatEq);
               setDjFilter(0);
-              setGainDb(0);
-              setGainDraft('0');
+              setGainDb(resetGain);
+              setGainDraft(String(resetGain));
             }}
           >
             Reset EQ
@@ -507,8 +505,9 @@ export function MixerDeck({
                 } as CSSProperties
               }
               onDoubleClick={() => {
-                setGainDb(0);
-                setGainDraft('0');
+                const resetGain = Math.min(0, gainCapDb);
+                setGainDb(resetGain);
+                setGainDraft(String(resetGain));
               }}
               onChange={(e) => {
                 const v = e.target.valueAsNumber;

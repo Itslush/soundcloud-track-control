@@ -295,6 +295,24 @@ export function createPitchOutput(
     applyRoute();
   }
 
+  function dispose() {
+    if (connected) {
+      try {
+        input.disconnect(connected);
+      } catch {}
+      connected = null;
+    }
+    if (connectedBranch) {
+      try {
+        connectedBranch.tail.disconnect(destination);
+      } catch {}
+      connectedBranch = null;
+    }
+    try {
+      input.disconnect();
+    } catch {}
+  }
+
   applyRoute();
-  return { input, setEnabled, setMode };
+  return { input, setEnabled, setMode, dispose };
 }

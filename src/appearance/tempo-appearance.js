@@ -81,7 +81,6 @@ export function createTempoAppearance({
   let spectrum;
   let uiRevamp = false;
   let hideUpsells = false;
-  let focusFeed = false;
   let ambientGlow = true;
   let adaptivePalette = null;
   let lastArtworkSeed = '';
@@ -116,7 +115,6 @@ export function createTempoAppearance({
     oilSpill = Boolean(bgFx.oil.enabled);
     uiRevamp = storage.getItem(APPEARANCE_KEYS.uiRevamp) === 'true';
     hideUpsells = storage.getItem(APPEARANCE_KEYS.hideUpsells) === 'true';
-    focusFeed = storage.getItem(APPEARANCE_KEYS.focusFeed) === 'true';
     const savedAmbient = storage.getItem(APPEARANCE_KEYS.ambientGlow);
     if (savedAmbient === 'false') ambientGlow = false;
   } catch {}
@@ -664,7 +662,6 @@ export function createTempoAppearance({
     }
     syncBool(APPEARANCE_KEYS.uiRevamp, uiRevamp, (v) => (uiRevamp = v));
     syncBool(APPEARANCE_KEYS.hideUpsells, hideUpsells, (v) => (hideUpsells = v));
-    syncBool(APPEARANCE_KEYS.focusFeed, focusFeed, (v) => (focusFeed = v));
     syncBool(APPEARANCE_KEYS.ambientGlow, ambientGlow, (v) => (ambientGlow = v), true);
     if (syncBgFxEvent(bgFx, event)) {
       oilSpill = Boolean(bgFx.oil.enabled);
@@ -901,15 +898,6 @@ export function createTempoAppearance({
       persistKey(APPEARANCE_KEYS.hideUpsells, value);
       return true;
     },
-    focusFeed: () => focusFeed,
-    setFocusFeed(next) {
-      const value = Boolean(next);
-      if (disposed || focusFeed === value) return false;
-      focusFeed = value;
-      applyAndNotify();
-      persistKey(APPEARANCE_KEYS.focusFeed, value);
-      return true;
-    },
     ambientGlow: () => ambientGlow,
     setAmbientGlow(next) {
       const value = Boolean(next);
@@ -941,7 +929,6 @@ export function createTempoAppearance({
         oilSpill = Boolean(bgFx.oil.enabled);
         uiRevamp = storage.getItem(APPEARANCE_KEYS.uiRevamp) === 'true';
         hideUpsells = storage.getItem(APPEARANCE_KEYS.hideUpsells) === 'true';
-        focusFeed = storage.getItem(APPEARANCE_KEYS.focusFeed) === 'true';
         ambientGlow = storage.getItem(APPEARANCE_KEYS.ambientGlow) !== 'false';
       } catch {}
       applyAndNotify();

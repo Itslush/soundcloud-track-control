@@ -4,6 +4,17 @@ export const MAX_EMBED_BYTES = 48 * 1024 * 1024;
 export const TARGET_EMBED_BYTES = Math.floor(46.5 * 1024 * 1024);
 
 /**
+ * Pick sample rate & channel count that maximize perceptual AAC clarity at a
+ * given bitrate instead of starving 44.1 kHz stereo.
+ */
+export function selectAudioProfile(kbps) {
+  const rate = Math.max(20, Math.min(192, Math.floor(Number(kbps) || 64)));
+  if (rate >= 72) return { kbps: rate, sampleRate: 44100, channels: 2 };
+  if (rate >= 40) return { kbps: rate, sampleRate: 32000, channels: 2 };
+  return { kbps: rate, sampleRate: 24000, channels: 1 };
+}
+
+/**
  * Audio-first bitrate and video encoding planner for Discord's 48 MiB limit.
  * Keeps audio at the highest transparent AAC bitrate that fits the duration,
  * squeezing video resolution/FPS/CRF before ever reducing audio fidelity.
@@ -32,7 +43,7 @@ export function planEmbedEncoding({
           ? 128
           : totalKbps >= 96 + minVideoKbps + 8
             ? 96
-            : Math.max(48, totalKbps - minVideoKbps);
+            : Math.max(24, totalKbps - minVideoKbps);
 
   const availableVideoKbps = Math.max(
     minVideoKbps,
@@ -40,17 +51,17 @@ export function planEmbedEncoding({
   );
 
   // Single-track embeds are static studio cards: huge GOP + stillimage tune keeps
-  // a 30-minute 640x640 video stream well under 1 MiB.
+  // a sharp CRF 19 video stream tiny (~150 KiB) while preserving crisp text & artwork.
   if (!isSet) {
     const tight = availableVideoKbps < 80;
-    const videoMaxKbps = Math.min(tight ? 48 : 160, availableVideoKbps);
+    const videoMaxKbps = Math.min(tight ? 64 : 280, availableVideoKbps);
     return {
       audioKbps: preferredAudio,
       videoMaxKbps,
-      videoBufKbps: Math.max(64, videoMaxKbps * 2),
+      videoBufKbps: Math.max(96, videoMaxKbps * 2),
       fps: 1,
       gop: 600,
-      crf: tight ? 32 : 28,
+      crf: tight ? 24 : 19,
       preset: 'medium',
       size: 640,
     };
@@ -78,9 +89,10 @@ export function planEmbedEncoding({
 
 /**
  * Post-encode safety net: if the rendered MP4 still exceeds Discord's 48 MiB cap,
- * first re-compress ONLY the video stream (`-c:a copy`, zero audio degradation),
- * and only if the raw audio stream itself exceeds the cap, fit audio cleanly to
- * the exact remaining byte budget.
+ * first re-compress ONLY the video stream (`-c:a copy`, zero audio degradation)
+ * across 480p -> 360p -> 240p still-video tiers, and only if the audio stream
+ * itself exceeds the cap, fit audio using sample-rate/channel-adapted AAC with
+ * a closed-loop overshoot retry down to 20 kbps mono so renders fit reliably.
  */
 export async function fitEmbedToLimit({
   inputPath,
@@ -95,92 +107,115 @@ export async function fitEmbedToLimit({
   if (currentSize <= maxBytes) return { size: currentSize, passes: 0 };
 
   const safeDuration = Math.max(1, Number(durationSeconds) || 1);
-  // Pass 1: Squeeze video only while preserving the encoded audio stream bit-for-bit.
+  // Video-only compression passes preserve the encoded audio stream bit-for-bit.
   const videoOnlyPasses = [
-    { size: 480, crf: 34, fps: isSet ? 2 : 1, maxKbps: isSet ? 48 : 20 },
-    { size: 360, crf: 38, fps: 1, maxKbps: isSet ? 28 : 12 },
+    { size: 480, crf: 34, fps: isSet ? 2 : 1, maxKbps: isSet ? 48 : 20, gop: 600, still: !isSet },
+    { size: 360, crf: 38, fps: 1, maxKbps: isSet ? 28 : 12, gop: 600, still: !isSet },
+    { size: 240, crf: 42, fps: 1, maxKbps: isSet ? 16 : 8, gop: 900, still: true },
   ];
   let passes = 0;
-  for (const pass of videoOnlyPasses) {
-    passes++;
-    await runFfmpeg([
-      '-y',
-      '-i',
-      inputPath,
-      '-map',
-      '0:v:0',
-      '-map',
-      '0:a:0',
-      '-vf',
-      `scale=${isSet ? `${pass.size}:${pass.size}` : `${pass.size}:-2`}:flags=lanczos,fps=${pass.fps}`,
-      '-c:v',
-      'libx264',
-      '-threads',
-      '1',
-      '-preset',
-      'medium',
-      ...(isSet ? [] : ['-tune', 'stillimage']),
-      '-crf',
-      String(pass.crf),
-      '-g',
-      '600',
-      '-maxrate',
-      `${pass.maxKbps}k`,
-      '-bufsize',
-      `${pass.maxKbps * 2}k`,
-      '-pix_fmt',
-      'yuv420p',
-      '-c:a',
-      'copy',
-      '-movflags',
-      '+faststart',
-      tempPath,
-    ]);
-    await rename(tempPath, inputPath);
-    currentSize = (await stat(inputPath)).size;
-    if (currentSize <= maxBytes) return { size: currentSize, passes };
-  }
-
-  // Pass 2 (last resort): audio itself exceeded the 48 MiB limit even with tiny video.
-  // Keep video copied and compute the exact highest AAC bitrate that fits targetBytes.
-  passes++;
-  const reservedVideoBytes =
-    Math.ceil((20 * 1000 * safeDuration) / 8) + 512 * 1024;
-  const audioBudgetBytes = Math.max(
-    256 * 1024,
-    targetBytes - reservedVideoBytes,
-  );
-  const exactAudioKbps = Math.max(
-    48,
-    Math.min(192, Math.floor((audioBudgetBytes * 8) / (safeDuration * 1000))),
-  );
   try {
-    await runFfmpeg([
-      '-y',
-      '-i',
-      inputPath,
-      '-map',
-      '0:v:0',
-      '-map',
-      '0:a:0',
-      '-c:v',
-      'copy',
-      '-c:a',
-      'aac',
-      '-b:a',
-      `${exactAudioKbps}k`,
-      '-movflags',
-      '+faststart',
-      tempPath,
-    ]);
-    await rename(tempPath, inputPath);
-    currentSize = (await stat(inputPath)).size;
+    for (const pass of videoOnlyPasses) {
+      passes++;
+      await runFfmpeg([
+        '-y',
+        '-i',
+        inputPath,
+        '-map',
+        '0:v:0',
+        '-map',
+        '0:a:0',
+        '-vf',
+        `scale=${isSet ? `${pass.size}:${pass.size}` : `${pass.size}:-2`}:flags=lanczos,fps=${pass.fps}`,
+        '-c:v',
+        'libx264',
+        '-threads',
+        '1',
+        '-preset',
+        'medium',
+        ...(pass.still ? ['-tune', 'stillimage'] : []),
+        '-crf',
+        String(pass.crf),
+        '-g',
+        String(pass.gop),
+        '-maxrate',
+        `${pass.maxKbps}k`,
+        '-bufsize',
+        `${pass.maxKbps * 2}k`,
+        '-pix_fmt',
+        'yuv420p',
+        '-c:a',
+        'copy',
+        '-movflags',
+        '+faststart',
+        tempPath,
+      ]);
+      await rename(tempPath, inputPath);
+      currentSize = (await stat(inputPath)).size;
+      if (currentSize <= maxBytes) return { size: currentSize, passes };
+    }
+
+    // Audio compression (only when audio alone exceeds the 48 MiB budget even at 240p video).
+    const finalPassVideoKbps = isSet ? 16 : 8;
+    const reservedVideoBytes =
+      Math.ceil((finalPassVideoKbps * 1000 * safeDuration) / 8) + 384 * 1024;
+    const audioBudgetBytes = Math.max(
+      192 * 1024,
+      targetBytes - reservedVideoBytes,
+    );
+    let profile = selectAudioProfile(
+      Math.floor((audioBudgetBytes * 8) / (safeDuration * 1000)),
+    );
+
+    const encodeAudioPass = async (audioProfile) => {
+      passes++;
+      await runFfmpeg([
+        '-y',
+        '-i',
+        inputPath,
+        '-map',
+        '0:v:0',
+        '-map',
+        '0:a:0',
+        '-c:v',
+        'copy',
+        '-c:a',
+        'aac',
+        '-b:a',
+        `${audioProfile.kbps}k`,
+        '-ar',
+        String(audioProfile.sampleRate),
+        '-ac',
+        String(audioProfile.channels),
+        '-movflags',
+        '+faststart',
+        tempPath,
+      ]);
+      await rename(tempPath, inputPath);
+      currentSize = (await stat(inputPath)).size;
+    };
+
+    await encodeAudioPass(profile);
+
+    // Closed-loop overshoot safety pass: if AAC VBR variance still exceeded maxBytes,
+    // scale bitrate proportionally using measured output size.
+    if (currentSize > maxBytes && profile.kbps > 20) {
+      const ratio = (targetBytes / currentSize) * 0.94;
+      profile = selectAudioProfile(Math.min(profile.kbps - 4, Math.floor(profile.kbps * ratio)));
+      await encodeAudioPass(profile);
+    }
+
+    if (currentSize > maxBytes) {
+      throw new Error('The rendered file exceeds the sharing limit.');
+    }
+    return {
+      size: currentSize,
+      passes,
+      audioKbps: profile.kbps,
+      sampleRate: profile.sampleRate,
+      channels: profile.channels,
+    };
   } finally {
     await rm(tempPath, { force: true }).catch(() => {});
   }
-
-  if (currentSize > maxBytes) {
-    throw new Error('The rendered file exceeds the sharing limit.');
-  }
-  return { size: currentSize, passes, audioKbps: exactAudioKbps };
 }

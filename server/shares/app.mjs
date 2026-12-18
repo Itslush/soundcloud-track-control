@@ -217,7 +217,11 @@ export function createSharesApp({
               400,
               'Confirm that this audio may be published.',
             );
-          const data = await store.create(value.code, value.theme);
+          const data = await store.create(
+            value.code,
+            value.theme,
+            value.style,
+          );
           created = true;
           return send(
             response,

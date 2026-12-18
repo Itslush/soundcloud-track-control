@@ -88,7 +88,7 @@ const style = `
 :host([data-touch-player]) .settings .appearance-options input[type=radio] { width:100%; height:100%; }
 :host([data-touch-player]) label:has(input[type=checkbox],input[type=radio]) { min-height:44px; align-items:center; }
 :host([data-touch-player]) ::selection { color:var(--tempo-surface); background:var(--tempo-fg); }
-:host([data-touch-player]) :focus-visible { outline:2px solid var(--tempo-accent); outline-offset:2px; }
+:host([data-touch-player]) :focus-visible { outline:none; }
 `;
 
 export function createMobilePlayer({

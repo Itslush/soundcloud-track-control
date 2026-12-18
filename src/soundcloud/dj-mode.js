@@ -99,8 +99,7 @@ html[data-tempo-light-theme="true"] .tempo-dj-pill:focus-visible {
   color: #fff;
 }
 .tempo-dj-pill:focus-visible {
-  outline: 2px solid var(--tempo-page-accent, #ff5500);
-  outline-offset: 2px;
+  outline: none;
 }
 @media (forced-colors: active) {
   .tempo-dj-pill {
@@ -159,10 +158,25 @@ export function createDjMode({
     (doc.head || doc.documentElement).append(style);
   }
 
-  function decorate(doc) {
+  function decorate(doc, roots = null) {
     if (!enabled || disposed) return;
     ensureStyle(doc);
-    for (const button of doc.querySelectorAll(PLAY_BUTTON_SELECTOR)) {
+    let buttons;
+    if (roots) {
+      const seen = new Set();
+      for (const root of roots) {
+        if (!root?.isConnected) continue;
+        if (root.matches?.(PLAY_BUTTON_SELECTOR)) seen.add(root);
+        if (root.querySelectorAll) {
+          for (const btn of root.querySelectorAll(PLAY_BUTTON_SELECTOR))
+            seen.add(btn);
+        }
+      }
+      buttons = seen;
+    } else {
+      buttons = doc.querySelectorAll(PLAY_BUTTON_SELECTOR);
+    }
+    for (const button of buttons) {
       if (
         button.classList.contains('tempo-dj-pill') ||
         button.closest(`.${PILLS_CLASS}`) ||
@@ -207,18 +221,23 @@ export function createDjMode({
       clearTimeout(entry.timer);
       entry.timer = 0;
     }
+    entry.pendingRoots?.clear();
   }
 
   function startDocObserver(doc, entry) {
-    if (entry.observer || !doc.body && !doc.documentElement) return;
+    if (entry.observer || (!doc.body && !doc.documentElement)) return;
+    entry.pendingRoots = new Set();
     const schedule = () => {
       if (entry.timer || !enabled || disposed) return;
       entry.timer = setTimeout(() => {
         entry.timer = 0;
-        if (enabled && !disposed) decorate(doc);
+        const roots = entry.pendingRoots.size ? [...entry.pendingRoots] : null;
+        entry.pendingRoots.clear();
+        if (enabled && !disposed && roots) decorate(doc, roots);
       }, 80);
     };
     entry.observer = new MutationObserver((mutations) => {
+      let queued = false;
       for (const m of mutations) {
         for (const node of m.addedNodes) {
           if (
@@ -226,11 +245,12 @@ export function createDjMode({
             !node.classList?.contains(PILLS_CLASS) &&
             node.id !== STYLE_ID
           ) {
-            schedule();
-            return;
+            entry.pendingRoots.add(node);
+            queued = true;
           }
         }
       }
+      if (queued) schedule();
     });
     entry.observer.observe(doc.body || doc.documentElement, {
       childList: true,

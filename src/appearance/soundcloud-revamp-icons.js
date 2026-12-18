@@ -121,8 +121,22 @@ const ICONS = Object.freeze({
 
 function iconRule(ui, selector, mask, size = 15, extra = '', child = '> div') {
   return `
-      ${ui} ${selector} ${child} { position: relative !important; min-width: ${size}px !important; min-height: ${size}px !important; }
-      ${ui} ${selector} ${child} svg { opacity: 0 !important; }
+      ${ui} ${selector}::before { content: none !important; display: none !important; }
+      ${ui} ${selector} ${child} {
+        position: relative !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: none !important;
+        width: ${size}px !important;
+        height: ${size}px !important;
+        min-width: ${size}px !important;
+        min-height: ${size}px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      ${ui} ${selector} ${child}::before { content: none !important; display: none !important; }
+      ${ui} ${selector} ${child} svg { opacity: 0 !important; width: 100% !important; height: 100% !important; }
       ${ui} ${selector} ${child}::after {
         content: '';
         position: absolute;
@@ -173,26 +187,36 @@ export function buildRevampIconsCss(ui) {
       ${iconRule(ui, '.sc-button-like.sc-button-selected', ICONS.heartFilled, 15)}
       ${iconRule(ui, '.sc-button-follow:not(.sc-button-selected)', ICONS.userPlus, 15)}
       ${iconRule(ui, '.sc-button-follow.sc-button-selected', ICONS.userCheck, 15)}
-      ${ui} .playbackSoundBadge__showQueue { position: relative !important; }
-      ${ui} .playbackSoundBadge__showQueue > svg,
-      ${ui} .playbackSoundBadge__showQueue > div,
-      ${ui} .playbackSoundBadge__showQueue > span:not(.sc-visuallyhidden):not(.sc-button-label) { display: none !important; }
+      ${ui} .playbackSoundBadge__showQueue {
+        position: relative !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+        text-indent: 0 !important;
+      }
+      ${ui} .playbackSoundBadge__showQueue::before { content: none !important; display: none !important; }
+      ${ui} .playControls .playbackSoundBadge__showQueue > *:not(.sc-visuallyhidden),
+      ${ui} .playbackSoundBadge__showQueue > *:not(.sc-visuallyhidden),
+      ${ui} .playbackSoundBadge__showQueue :is(svg, .playbackSoundBadge__queueIcon, .playbackSoundBadge__queueCircle) {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+      }
       ${ui} .playbackSoundBadge__showQueue::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        margin: auto;
-        width: 16px;
-        height: 16px;
-        background-color: currentColor;
-        -webkit-mask: ${ICONS.queue} center / contain no-repeat;
-        mask: ${ICONS.queue} center / contain no-repeat;
-        pointer-events: none;
+        content: '' !important;
+        position: absolute !important;
+        inset: 0 !important;
+        margin: auto !important;
+        width: 16px !important;
+        height: 16px !important;
+        background-color: currentColor !important;
+        -webkit-mask: ${ICONS.queue} center / contain no-repeat !important;
+        mask: ${ICONS.queue} center / contain no-repeat !important;
+        pointer-events: none !important;
       }
       ${iconRule(ui, '.sc-button-repost', ICONS.repost, 15)}
       ${iconRule(ui, '.sc-button-share', ICONS.share, 14)}
       ${iconRule(ui, '.sc-button-copylink', ICONS.link, 15)}
-      ${iconRule(ui, '.sc-button-queue', ICONS.listPlus, 15)}
+      ${iconRule(ui, '.sc-button-queue:not(.playbackSoundBadge__showQueue)', ICONS.listPlus, 15)}
       ${iconRule(ui, '.sc-button-more', ICONS.more, 15)}
       ${iconRule(ui, '.headerSearch__submit', ICONS.search, 15)}
       ${iconRule(ui, '.header__userNavActivitiesButton', ICONS.bell, 16, '', '> :is(div, .notificationIcon)')}

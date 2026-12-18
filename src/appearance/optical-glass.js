@@ -139,37 +139,40 @@ function buildRoundedRectMap({ width, height, radius, bevel, curve, aimCentre })
 
 function getOpticalMaps() {
   if (cachedMaps) return cachedMaps;
+  // Exact charles-liquid-glass measured ratios:
+  // Crystal / Dome: bevel = 116.5 / 608.56 = 0.1914, curve = 3.53, radius = 140.66 / 608.56 = 0.2311
+  // Prism Warp:     bevel = 195.7 / 608.56 = 0.3216, curve = 3.593, radius = 140.3 / 608.56 = 0.2305
+  // Wide dock uses 512x64 aspect-matched SDF with inward rim normals so top/bottom/side bevels stay uniform across wide docks.
   cachedMaps = {
-    // Compact L1-cache-friendly rounded-rect SDF displacement maps
     crystalWide: buildRoundedRectMap({
-      width: 128,
-      height: 48,
-      radius: 0.24,
-      bevel: 0.28,
-      curve: 3.1,
+      width: 512,
+      height: 64,
+      radius: 0.2311,
+      bevel: 0.24,
+      curve: 3.53,
       aimCentre: false,
     }),
     crystalPanel: buildRoundedRectMap({
-      width: 96,
-      height: 96,
-      radius: 0.16,
-      bevel: 0.22,
-      curve: 3.2,
+      width: 192,
+      height: 192,
+      radius: 0.2311,
+      bevel: 0.1914,
+      curve: 3.53,
       aimCentre: false,
     }),
     prismWide: buildRoundedRectMap({
-      width: 128,
-      height: 48,
-      radius: 0.26,
-      bevel: 0.34,
-      curve: 3.4,
-      aimCentre: true,
+      width: 512,
+      height: 64,
+      radius: 0.2305,
+      bevel: 0.3216,
+      curve: 3.593,
+      aimCentre: false,
     }),
     prismPanel: buildRoundedRectMap({
-      width: 96,
-      height: 96,
-      radius: 0.2,
-      bevel: 0.26,
+      width: 192,
+      height: 192,
+      radius: 0.2305,
+      bevel: 0.3216,
       curve: 3.593,
       aimCentre: true,
     }),
@@ -187,9 +190,10 @@ function createCrystalFilterMarkup(id, mapUrl, scale) {
 function createPrismFilterMarkup(id, mapUrl, baseScale, prismColors = DEFAULT_PRISM_COLORS, themeA = '', themeB = '') {
   const mode = prismColors?.mode || 'rgb';
   if (mode === 'rgb') {
-    const rScale = (baseScale * 1.15).toFixed(2);
+    // Exact charles-liquid-glass measured RGB dispersion ratios: [1.094, 1.0, 0.9055]
+    const rScale = (baseScale * 1.094).toFixed(2);
     const gScale = baseScale.toFixed(2);
-    const bScale = (baseScale * 0.85).toFixed(2);
+    const bScale = (baseScale * 0.9055).toFixed(2);
     return `<filter id="${id}" data-prism-filter="true" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">` +
       `<feImage href="${mapUrl}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>` +
       `<feDisplacementMap in="SourceGraphic" in2="map" scale="${rScale}" data-base-scale="${rScale}" xChannelSelector="R" yChannelSelector="G" result="rRaw"/>` +
@@ -270,12 +274,12 @@ function waveformFilter() {
 function buildDefsMarkup(prefix, maps, prismColors, themeA, themeB) {
   return `<defs>${
     (prefix === 'tempo' ? waveformFilter() : '') +
-    createCrystalFilterMarkup(`${prefix}-crystal-bar`, maps.crystalWide, 20) +
-    createCrystalFilterMarkup(`${prefix}-crystal-panel`, maps.crystalPanel, 20) +
-    createPrismFilterMarkup(`${prefix}-prism-dock`, maps.prismWide, 26, prismColors, themeA, themeB) +
-    createPrismFilterMarkup(`${prefix}-prism-panel`, maps.prismPanel, 26, prismColors, themeA, themeB) +
-    createDomeFilterMarkup(`${prefix}-dome-bar`, maps.crystalWide, 30, 7) +
-    createDomeFilterMarkup(`${prefix}-dome-panel`, maps.crystalPanel, 32, 8)
+    createCrystalFilterMarkup(`${prefix}-crystal-bar`, maps.crystalWide, 24) +
+    createCrystalFilterMarkup(`${prefix}-crystal-panel`, maps.crystalPanel, 24) +
+    createPrismFilterMarkup(`${prefix}-prism-dock`, maps.prismWide, 38, prismColors, themeA, themeB) +
+    createPrismFilterMarkup(`${prefix}-prism-panel`, maps.prismPanel, 44, prismColors, themeA, themeB) +
+    createDomeFilterMarkup(`${prefix}-dome-bar`, maps.crystalWide, 32, 7) +
+    createDomeFilterMarkup(`${prefix}-dome-panel`, maps.crystalPanel, 34, 8)
   }</defs>`;
 }
 

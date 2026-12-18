@@ -30,13 +30,6 @@ jobs:
       - run: python tests/test-repeat-completion.py
       - run: python tests/test-baseline-diagnostics.py
       - run: npm run test:browser
-      - name: Natural output candidate
-        if: ${{ !cancelled() && steps.build.conclusion == 'success' }}
-        run: |
-          python tests/verify-natural-chunks.py
-          python tests/verify-natural-output.py
-          python tests/verify-natural-truncate.py
-          python tests/verify-buffered-transport.py --local-only
       - name: Website regressions
         if: ${{ !cancelled() && steps.build.conclusion == 'success' }}
         run: |

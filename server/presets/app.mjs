@@ -71,10 +71,10 @@ function canonicalProfile(profile) {
   ) {
     return JSON.stringify({
       rate: profile.points[0].r,
-      pitch: profile.pitch ?? null,
+      pitch: profile.pitch ?? 'natural',
       keyShift: profile.pitchPoints
         ? profile.pitchPoints[0].k
-        : (profile.keyShift ?? null),
+        : (profile.keyShift ?? 0),
     });
   }
   return JSON.stringify(profile);
@@ -125,6 +125,8 @@ export function createPresetHandler({
     db.exec('ALTER TABLE presets ADD COLUMN author TEXT');
   const limits = new Map();
   const count = (sql, ...args) => db.prepare(sql).get(...args).n;
+  let totalPresets = count('SELECT count(*) AS n FROM presets');
+  let totalVotes = count('SELECT count(*) AS n FROM votes');
 
   function list(track, voter) {
     const rows = db
@@ -272,7 +274,7 @@ export function createPresetHandler({
         )
           return send(409, { error: 'Preset already exists' });
         if (
-          count('SELECT count(*) AS n FROM presets') >= 100000 ||
+          totalPresets >= 100000 ||
           count('SELECT count(*) AS n FROM presets WHERE track = ?', track) >=
             256
         )
@@ -280,6 +282,7 @@ export function createPresetHandler({
         db.prepare(
           'INSERT INTO presets (track, owner, profile, canonical, author) VALUES (?, ?, ?, ?, ?)',
         ).run(track, voter, JSON.stringify(profile), canonical, byline);
+        totalPresets++;
       } else if (input.action !== 'list') {
         if (
           !Number.isSafeInteger(input.id) ||
@@ -298,23 +301,38 @@ export function createPresetHandler({
             'UPDATE presets SET author = ? WHERE track = ? AND id = ? AND owner = ?',
           ).run(byline, track, input.id, voter);
         } else if (input.action === 'remove') {
-          db.prepare('DELETE FROM presets WHERE id = ?').run(input.id);
-        } else if (input.up) {
-          if (
-            !db
-              .prepare('SELECT 1 FROM votes WHERE preset = ? AND voter = ?')
-              .get(input.id, voter) &&
-            count('SELECT count(*) AS n FROM votes') >= 1000000
-          )
-            return send(503, { error: 'Vote storage is full' });
-          db.prepare(
-            'INSERT OR IGNORE INTO votes (preset, voter) VALUES (?, ?)',
-          ).run(input.id, voter);
-        } else
-          db.prepare('DELETE FROM votes WHERE preset = ? AND voter = ?').run(
+          const cascadedVotes = count(
+            'SELECT count(*) AS n FROM votes WHERE preset = ?',
             input.id,
-            voter,
           );
+          const removed = db
+            .prepare('DELETE FROM presets WHERE id = ?')
+            .run(input.id);
+          if (removed.changes) {
+            totalPresets = Math.max(0, totalPresets - removed.changes);
+            totalVotes = Math.max(0, totalVotes - cascadedVotes);
+          }
+        } else if (input.up) {
+          const alreadyVoted = Boolean(
+            db
+              .prepare('SELECT 1 FROM votes WHERE preset = ? AND voter = ?')
+              .get(input.id, voter),
+          );
+          if (!alreadyVoted && totalVotes >= 1000000)
+            return send(503, { error: 'Vote storage is full' });
+          const inserted = db
+            .prepare(
+              'INSERT OR IGNORE INTO votes (preset, voter) VALUES (?, ?)',
+            )
+            .run(input.id, voter);
+          if (inserted.changes) totalVotes += inserted.changes;
+        } else {
+          const removed = db
+            .prepare('DELETE FROM votes WHERE preset = ? AND voter = ?')
+            .run(input.id, voter);
+          if (removed.changes)
+            totalVotes = Math.max(0, totalVotes - removed.changes);
+        }
       }
       return send(200, list(track, voter));
     } catch {
@@ -329,7 +347,10 @@ if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const server = createServer(createPresetHandler());
+  const handler = createPresetHandler();
+  const server = createServer(handler);
   server.requestTimeout = 15000;
   server.listen(Number(process.env.PORT || 4326), '127.0.0.1');
+  for (const signal of ['SIGTERM', 'SIGINT'])
+    process.once(signal, () => server.close(() => handler.close()));
 }

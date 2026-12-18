@@ -144,30 +144,40 @@ export async function renderSet(
       text(settingsFile, fit(settings, 16), 591, ink, 38),
       ...(notice ? [text(noticeFile, 12, 622, muted, 24)] : []),
     ].join(',');
-    const input = track.artwork
-      ? ['-protocol_whitelist', 'file,pipe', '-i', file('artwork.image')]
-      : ['-f', 'lavfi', '-i', `color=c=${ground}:s=640x640`];
-    if (track.artwork)
-      await downloadMedia(track.artwork, file('artwork.image'), {
-        maxBytes: 5 * 1024 * 1024,
-        signal: AbortSignal.timeout(20000),
-      });
+    const fallbackInput = ['-f', 'lavfi', '-i', `color=c=${ground}:s=640x640`];
     const rgb = file(`artwork-${index}.rgb`);
-    await convert([
-      '-max_alloc',
-      '67108864',
-      ...input,
-      '-vf',
-      filters,
-      '-frames:v',
-      '1',
-      '-pix_fmt',
-      'rgb24',
-      '-f',
-      'rawvideo',
-      rgb,
-    ]);
-    if (track.artwork) await rm(file('artwork.image'));
+    const renderCover = (input) =>
+      convert([
+        '-max_alloc',
+        '67108864',
+        ...input,
+        '-vf',
+        filters,
+        '-frames:v',
+        '1',
+        '-pix_fmt',
+        'rgb24',
+        '-f',
+        'rawvideo',
+        rgb,
+      ]);
+    let rendered = false;
+    if (track.artwork) {
+      const imagePath = file('artwork.image');
+      try {
+        await downloadMedia(track.artwork, imagePath, {
+          maxBytes: 5 * 1024 * 1024,
+          signal: AbortSignal.timeout(20000),
+        });
+        await renderCover(['-protocol_whitelist', 'file,pipe', '-i', imagePath]);
+        rendered = true;
+      } catch {
+        // Fall back to a solid themed card if a track's artwork is missing or corrupt.
+      } finally {
+        await rm(imagePath, { force: true }).catch(() => {});
+      }
+    }
+    if (!rendered) await renderCover(fallbackInput);
     artwork.push(rgb);
     tracks.push({
       title: track.title,
@@ -274,6 +284,9 @@ export async function renderSet(
       '0:v:0',
       '-map',
       '1:a:0',
+      ...(plan.size && plan.size < 640
+        ? ['-vf', `scale=${plan.size}:${plan.size}:flags=lanczos`]
+        : []),
       '-c:v',
       'libx264',
       '-threads',

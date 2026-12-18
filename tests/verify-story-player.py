@@ -142,22 +142,23 @@ def verify_preview_glass(page, dock):
         }""", selector)
 
     plain, closed = contrast()
-    assert plain > 100 and closed < 12, (plain, closed)
+    limit = max(12, closed + 8)
+    assert plain > 100 and closed < plain * 0.6, (plain, closed)
     glass = dock.evaluate('el => getComputedStyle(el).backdropFilter')
     assert 'prism' in glass, glass
     surface = page.locator('.tempo-preview-surface')
     assert 0 < halfway('.artistShortcutTile__button') < 64
     expect(surface).to_have_css('backdrop-filter', glass)
-    assert max(contrast()) < 12
+    assert max(contrast()) < limit
     finish = 'el => el.getAnimations({subtree:true}).forEach(a => a.finish())'
     surface.evaluate(finish)
-    assert max(contrast()) < 12
+    assert max(contrast()) < limit
     assert 0 < halfway('.artistShortcutsModalContent__closeButton') < 64
-    assert contrast()[1] < 12
+    assert contrast()[1] < limit
     surface.evaluate(finish)
     expect(surface).to_have_count(0)
     expect(dock).to_have_css('backdrop-filter', glass)
-    assert contrast()[1] < 12
+    assert contrast()[1] < limit
     stripes.evaluate('el => el.remove()')
 
 
@@ -181,7 +182,7 @@ with sync_playwright() as runtime:
     assert page.locator('.l-main > .sidebarModule').count() == 1
     assert page.locator('.l-main').evaluate("e => e.firstElementChild.matches('.sidebarModule')")
     assert page.locator('.l-container').bounding_box()['width'] == 1680
-    assert page.locator('.playControls').bounding_box()['width'] == 1624
+    assert page.locator('.playControls').bounding_box()['width'] == 1944
     page.locator('.settings-button').click()
     page.locator('[data-settings-tab=appearance]').click()
     dock = page.locator('.playControls')

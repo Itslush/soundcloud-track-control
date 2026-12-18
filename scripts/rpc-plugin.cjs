@@ -1,14 +1,4 @@
 function rpcPluginSource(userscript, version, siteUrl) {
-  const content = `(() => {
-    if (location.protocol !== 'https:' ||
-        !['soundcloud.com', 'm.soundcloud.com'].includes(location.hostname) ||
-        window !== window.top || window.__soundCloudTempoControlV1) return;
-    ${userscript}
-    // The audio hooks belong to this document and require a reload to remove.
-    window.__scrpc_cleanup_soundcloud_tempo_control = () => {
-      window.setTimeout(() => window.location.reload(), 0);
-    };
-  })();`;
   return `/**
  * @name SoundCloud Track Control
  * @author Itslush
@@ -17,8 +7,28 @@ function rpcPluginSource(userscript, version, siteUrl) {
  * @license MIT
  * @homepage ${siteUrl}
  */
+function runSoundCloudTempoControl() {
+  if (
+    location.protocol !== 'https:' ||
+    !['soundcloud.com', 'm.soundcloud.com'].includes(location.hostname) ||
+    window !== window.top ||
+    window.__soundCloudTempoControlV1
+  ) {
+    return;
+  }
+
+${userscript}
+
+  // The audio hooks belong to this document and require a reload to remove.
+  window.__scrpc_cleanup_soundcloud_tempo_control = () => {
+    window.setTimeout(() => window.location.reload(), 0);
+  };
+}
+
 module.exports = {
-  contentScript() { return ${JSON.stringify(content)}; }
+  contentScript() {
+    return \`(\${runSoundCloudTempoControl.toString()})();\`;
+  },
 };
 `;
 }

@@ -2,9 +2,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const esbuild = require('esbuild');
-const { workletAssets, writeWorkletArtifact } = require('./worklet-assets.cjs');
 const { root, readConfig, validateConfig } = require('./config.cjs');
+const { formatBundle } = require('./format-bundle.cjs');
 const { rpcPluginSource } = require('./rpc-plugin.cjs');
+
+function userscriptIcon() {
+  const svg = fs
+    .readFileSync(path.join(root, 'site/public/favicon.svg'), 'utf8')
+    .trim();
+  return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
+}
 
 function userscriptMetadata(config, version) {
   const entries = [
@@ -15,6 +22,7 @@ function userscriptMetadata(config, version) {
       'description',
       'Playback speed, optional key preservation, saved tempos and shareable timelines.',
     ],
+    ['icon', userscriptIcon()],
     ['license', 'MIT'],
     ['match', 'https://soundcloud.com/*'],
     ['match', 'https://m.soundcloud.com/*'],
@@ -72,16 +80,10 @@ async function buildScript(
     );
   verifySignalsmith();
   const metadata = userscriptMetadata(config, version);
-  let worklet;
   const result = await esbuild.build({
     absWorkingDir: root,
     entryPoints: ['src/userscript/tempo-inline-source.js'],
     inject,
-    plugins: [
-      workletAssets((artifact) => {
-        worklet = artifact;
-      }),
-    ],
     outfile: 'soundcloud-tempo-control.user.js',
     bundle: true,
     format: 'iife',
@@ -89,7 +91,6 @@ async function buildScript(
     target: 'es2022',
     treeShaking: true,
     legalComments: 'none',
-    banner: { js: metadata.trimEnd() },
     define: {
       __TEMPO_VERSION__: JSON.stringify(version),
       __TEMPO_WEBSITE__: JSON.stringify(config.siteUrl),
@@ -103,16 +104,17 @@ async function buildScript(
   });
   if (result.warnings.length)
     throw new Error(result.warnings.map(({ text }) => text).join('\n'));
-  const output = result.outputFiles.find(({ path }) =>
+  const rawBody = result.outputFiles.find(({ path }) =>
     path.endsWith('.user.js'),
   ).text;
+  const formattedBody = await formatBundle(rawBody);
+  const output = `${metadata.trimEnd()}\n\n${formattedBody}`;
   const sourceMap = result.outputFiles.find(({ path }) =>
     path.endsWith('.map'),
   ).text;
   return {
     output,
     sourceMap,
-    worklet,
     metadata,
     version,
     updatesConfigured: Boolean(config.siteUrl),
@@ -138,7 +140,6 @@ async function main() {
   for (const directory of ['dist', 'site/public/downloads']) {
     const destination = path.join(root, directory);
     fs.mkdirSync(destination, { recursive: true });
-    writeWorkletArtifact(destination, build.worklet);
     fs.writeFileSync(
       path.join(destination, 'soundcloud-tempo-control.user.js'),
       build.output,

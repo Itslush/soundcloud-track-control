@@ -230,7 +230,7 @@ export function buildPlaylistCss(host) {
     ${list}[data-tempo-track-view="grid"] :is(.trackList__list,.systemPlaylistTrackList__list)::after { display:none !important; }
     ${list}[data-tempo-track-view="grid"] :is(.trackList__item,.systemPlaylistTrackList__item) { min-width:0; padding:10px !important; }
     ${list}[data-tempo-track-view="grid"] .trackItem { grid-template-columns:24px minmax(0,1fr); gap:8px; padding:0 !important; }
-    ${list}[data-tempo-track-view="grid"] .trackItem__image { grid-area:1 / 1 / 2 / -1; width:100% !important; height:auto !important; aspect-ratio:1; }
+    ${list}[data-tempo-track-view="grid"] .trackItem__image { grid-area:1 / 1 / 2 / -1; width:100% !important; height:auto !important; aspect-ratio:1; cursor:pointer; }
     ${list}[data-tempo-track-view="grid"] .trackItem__image .image { position:absolute !important; inset:0; }
     ${list}[data-tempo-track-view="grid"] .trackItem__numberWrapper { grid-area:2 / 1; }
     ${list}[data-tempo-track-view="grid"] .trackItem__content { grid-area:2 / 2; }
